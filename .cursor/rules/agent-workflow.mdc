@@ -1,5 +1,5 @@
 ---
-description: Honesty, verification, and finishing work — agent workflow
+description: Honesty, verification, and finishing work - agent workflow
 alwaysApply: true
 ---
 
@@ -7,7 +7,7 @@ alwaysApply: true
 
 ## Before you claim anything
 
-- **Did not verify → do not assert.** If you did not run the check, open the UI, or inspect the real runtime, say that. Never imply success.
+- **Did not verify? Do not assert.** If you did not run the check, open the UI, or inspect the real runtime, say that. Never imply success.
 - **Right environment.** Prove behavior where the user experiences it (their browser, their server, their command). Passing unit tests in a different runtime is not proof the UI works.
 - **User contradiction wins.** If they say it is broken or missing, reproduce first. Do not argue from tests or theory.
 

@@ -16,7 +16,7 @@ This repository's style guide overrides generic TypeScript advice. When in confl
 
 DO NOT TYPECAST!
 I repeat: DO NOT TYPECAST!
-Consider the keyword `as` to be forbidden (unless using it on a list via `as const`)
+Consider the keyword `as` to be forbidden (unless using it on a list via `as const`, or `{} as T` for context/event types in XState `setup()`)
 
 DO NOT USE `any`
 I repeat: DO NOT USE `any`
@@ -56,7 +56,7 @@ Consider the keyword `any` to be forbidden, with NO EXCEPTIONS!
   - `/app/frontend/pages` for top-level Inertia pages (entry point for each route from the server).
   - `/app/frontend/queries` for async react-query methods, following `/app/frontend/queries/index.ts`.
   - `/app/frontend/types` for globally used types or serializer custom types. Do not modify `types/serializers` (auto generated).
-- Avoid default exports everywhere else. Inertia page entry components under `app/frontend/pages` MUST use a default export — the `urlParams` type generators depend on that pattern.
+- Avoid default exports everywhere else. Inertia page entry components under `app/frontend/pages` MUST use a default export; the `urlParams` type generators depend on that pattern.
 
 ### React Component Architecture
 
@@ -76,9 +76,9 @@ Consider the keyword `any` to be forbidden, with NO EXCEPTIONS!
 
 ## Testing
 
-- Write tests using Vitest, React Testing Library, and Playwright.
+- Write tests using Vitest and React Testing Library.
 - Put test files in `app/frontend/tests` in a folder structure which matches the file's location.
-- Playwright e2e tests go in `app/frontend/tests/e2e`. Do not mock the server; assume it runs in the test environment.
+- Tests that need a real browser are named `*.browser.test.ts(x)` and run through Vitest browser mode (Playwright provider) with `yarn test:browser`.
 
 ## Internationalization (i18n)
 

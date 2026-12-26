@@ -4,7 +4,7 @@ Architecture and non-obvious gotchas for this app. File names, CSS, Puck field s
 
 ## Domain
 
-- Circle-specific config lives in `circles.settings` jsonb (`Circle::Settings`). Site-wide config belongs in `rails-settings-cached` when that is added.
+- Circle-specific config lives in `circles.settings` jsonb (`Circle::Settings`). Site-wide config belongs in `rails-settings-cached` (in the Gemfile, not used yet).
 - Presentations have a slide deck (room display) and optional Interactions (member input). The public page `/:circle_slug/p/:presentation_slug` is display-only. Member input is `.../interact` (signed-in membership required).
 - At most one interaction per presentation may have `accepting_responses: true`. Open/close is only from Active Presentation Controls, not Interaction Show.
 - Member screens are Puck layouts in `member_ui` jsonb. `Interactions::MemberUiCompiler` compiles placed inputs into interaction `config` on save. Slide and member editors share one Visual Editor shell and differ by Puck config.
@@ -18,7 +18,6 @@ Architecture and non-obvious gotchas for this app. File names, CSS, Puck field s
 
 ## Persistence and routes
 
-- Serialize presentations through the `slides` association, not the JSONB `slides` column.
 - Slide editor URLs use FriendlyId slugs. Numeric indices 404.
 - Destroying a slide nullifies `active_slide_id` and `SlideParent` rows in model callbacks so FK order stays valid.
 - Thumbnails are captured in the editor at save (client `html-to-image`) and attached on `Slide`. Do not screenshot from a job.
@@ -68,7 +67,6 @@ Architecture and non-obvious gotchas for this app. File names, CSS, Puck field s
 - Under jsdom, Mantine DataTable markup is often incomplete; do not assert the full grid DOM.
 - Vitest must not `mergeConfig` the Rails `vite.config.ts`. That leaves file watchers open after `vitest run`.
 - Node 25+ experimental global `localStorage` breaks jsdom Storage. Unit Vitest passes `--no-webstorage`.
-- TypeScript 7 has no stable programmatic API; `typescript` stays aliased to TypeScript 6 for eslint, with `@typescript/native` for `tsc`.
 - ESLint 10: `eslint-plugin-import` needs `@eslint/compat` `fixupConfigRules`, scoped to JS/TS files. Global ignores belong in a top-level `{ ignores }` object (generated serializers and coverage).
 - Vitest mocks of `@inertiajs/react` must provide `useFormContext` or `Form` tests throw.
 - Validation copy stays in Rails YAML and is excluded from the frontend i18n export. Do not hardcode English in `errors.add`.

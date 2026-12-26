@@ -15,7 +15,7 @@ alwaysApply: false
 
 ## Query objects
 
-- Ruby query objects belong in `app/queries/` and must be listed on `autoload_paths` and `eager_load_paths` in `config/application.rb` (not on the default autoload path). Example: `RecentThemes` in `app/queries/recent_themes.rb`.
+- Ruby query objects belong in `app/queries/`, which Rails autoloads by default. Example: `RecentThemes` in `app/queries/recent_themes.rb`.
 
 ## Internationalization (i18n)
 
@@ -28,7 +28,7 @@ alwaysApply: false
 - RSpec + FactoryBot.
 - Avoid `let` for local setup; prefer explicit arrange in each example (see `rspec.mdc`).
 - Inertia request specs: use the inertia RSpec helpers.
-- For pages with lazy props, assert the Inertia component and props — not only `be_successful` (a bare success can miss a broken lazy evaluation).
+- `be_successful` is enough for ordinary Inertia pages. For pages with lazy props, also assert the component and props (a bare success can miss a broken lazy evaluation).
 
 ## Prefer
 
