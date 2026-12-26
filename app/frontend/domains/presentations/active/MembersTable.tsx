@@ -1,3 +1,4 @@
+import { router } from "@inertiajs/react"
 import { useTranslation } from "react-i18next"
 
 import { Menu, Money, Table, type TableColumn } from "@/components"
@@ -5,6 +6,7 @@ import { Routes } from "@/lib"
 
 interface MembersTableProps {
 	circleSlug: string
+	themeSlug: string
 	presentationSlug: string
 	finalistInteractionSlug?: string | null
 	records: Schema.PresentationsActiveMember[]
@@ -12,6 +14,7 @@ interface MembersTableProps {
 
 export function MembersTable({
 	circleSlug,
+	themeSlug,
 	presentationSlug,
 	finalistInteractionSlug,
 	records,
@@ -66,7 +69,7 @@ export function MembersTable({
 			accessor: "actions",
 			title: t("presentations.active.members.columns.actions"),
 			sortable: false,
-			render: () => (
+			render: (member) => (
 				<Menu position="bottom-end">
 					<Menu.Target />
 					<Menu.Dropdown>
@@ -76,6 +79,14 @@ export function MembersTable({
 						>
 							{ t("presentations.active.members.actions.interactions") }
 						</Menu.Link>
+						<Menu.Item
+							color="red"
+							onClick={ () => router.delete(
+								Routes.themePresentationMembership(circleSlug, themeSlug, presentationSlug, member.id),
+							) }
+						>
+							{ t("presentations.active.members.actions.remove") }
+						</Menu.Item>
 					</Menu.Dropdown>
 				</Menu>
 			),

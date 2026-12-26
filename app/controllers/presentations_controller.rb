@@ -66,9 +66,22 @@ class PresentationsController < ApplicationController
   def activate
     authorize presentation
 
-    presentation.activate unless presentation.active?
+    unless presentation.active?
+      presentation.activate
+      ActivePresentation::Cache.refresh_now(presentation)
+    end
 
     redirect_to theme_presentation_controls_url(params[:circle_slug], params[:theme_slug], params[:presentation_slug])
+  end
+
+  # @route POST /:circle_slug/themes/:theme_slug/presentations/:presentation_slug/deactivate (theme_presentation_deactivate)
+  def deactivate
+    authorize presentation
+
+    presentation.deactivate
+    ActivePresentation::Cache.refresh_now(presentation)
+
+    redirect_to theme_presentation_path(params[:circle_slug], params[:theme_slug], presentation), notice: t("presentations.notices.ended")
   end
 
   # @route POST /:circle_slug/themes/:theme_slug/presentations (theme_presentations)

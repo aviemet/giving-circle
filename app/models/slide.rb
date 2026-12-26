@@ -23,7 +23,7 @@ class Slide < ApplicationRecord
   include PgSearchable
 
   extend FriendlyId
-  friendly_id :title, use: [:history, :scoped], scope: :parent
+  friendly_id :title, use: [:history, :scoped], scope: :deck_key
 
   before_update :increment_template_version
 
@@ -49,6 +49,13 @@ class Slide < ApplicationRecord
 
   def parent
     template || presentation
+  end
+
+  # Slugs are unique per deck, so the scope must be stable across requests.
+  def deck_key
+    return if parent.nil?
+
+    "#{parent.class.name}:#{parent.id}"
   end
 
   def copy_thumbnail_from(source)

@@ -1,8 +1,15 @@
-import { MantineProvider } from "@mantine/core"
 import { router } from "@inertiajs/react"
+import { MantineProvider } from "@mantine/core"
 import { act, renderHook } from "@testing-library/react"
 import { type ReactNode } from "react"
 import { beforeEach, describe, expect, test, vi } from "vitest"
+
+const { showNotificationMock } = vi.hoisted(() => ({ showNotificationMock: vi.fn() }))
+
+vi.mock("@mantine/notifications", async (importOriginal) => ({
+	...await importOriginal<typeof import("@mantine/notifications")>(),
+	showNotification: showNotificationMock,
+}))
 
 import { EditorSave, useEditorSave } from "@/components/VisualEditor/lib/EditorSave"
 import {
@@ -165,6 +172,20 @@ describe("components/VisualEditor/EditorSave", () => {
 
 		expect(result.current.saveStatus).toBe(EDITOR_SAVE_STATUS.unsaved)
 		expect(readEditorDraft(storageKey)).not.toBeNull()
+	})
+
+	test("save failure tells the user", async () => {
+		const { result } = renderEditorSave({
+			onSave: async () => {
+				throw new Error("persist failed")
+			},
+		})
+
+		await act(async () => {
+			await result.current.handleSave(headingSlide("Unsaved"))
+		})
+
+		expect(showNotificationMock).toHaveBeenCalledWith(expect.objectContaining({ color: "red" }))
 	})
 
 	test("save without onSave does not mark the document saved", async () => {

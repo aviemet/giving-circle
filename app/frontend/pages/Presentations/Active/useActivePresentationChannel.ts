@@ -11,13 +11,13 @@ interface ActivePresentationInteractionSnapshot {
 interface ActivePresentationSnapshot {
 	interactions?: ActivePresentationInteractionSnapshot[]
 	element_controls?: ElementControlsPayload
+	active_slide_id?: string | null
+	deck_version?: string
 }
 
 interface ActivePresentationMessage {
-	type: "slide_switched" | "slide_updated" | "active_presentation_updated"
+	type: "slide_switched" | "active_presentation_updated"
 	active_slide?: string
-	slide_id?: string
-	content?: string
 	active_presentation?: ActivePresentationSnapshot
 }
 
@@ -25,7 +25,6 @@ interface UseActivePresentationChannelOptions {
 	presentationId: string
 	enabled?: boolean
 	onSlideSwitched?: (slideId: string) => void
-	onSlideUpdated?: (slideId: string, content: string) => void
 	onActivePresentationUpdated?: (snapshot: ActivePresentationSnapshot) => void
 	onConnected?: () => void
 	onDisconnected?: () => void
@@ -35,7 +34,6 @@ export const useActivePresentationChannel = ({
 	presentationId,
 	enabled = true,
 	onSlideSwitched,
-	onSlideUpdated,
 	onActivePresentationUpdated,
 	onConnected,
 	onDisconnected,
@@ -53,11 +51,6 @@ export const useActivePresentationChannel = ({
 						onSlideSwitched(data.active_slide)
 					}
 					break
-				case "slide_updated":
-					if(data.slide_id && data.content && onSlideUpdated) {
-						onSlideUpdated(data.slide_id, data.content)
-					}
-					break
 				case "active_presentation_updated":
 					if(data.active_presentation && onActivePresentationUpdated) {
 						onActivePresentationUpdated(data.active_presentation)
@@ -70,22 +63,10 @@ export const useActivePresentationChannel = ({
 	})
 
 	const switchSlide = (slideId: string) => {
-		perform("switch_slide", {
-			presentation_id: presentationId,
-			slide_id: slideId,
-		})
-	}
-
-	const updateSlide = (slideId: string, content: string) => {
-		perform("update_slide", {
-			presentation_id: presentationId,
-			slide_id: slideId,
-			content,
-		})
+		perform("switch_slide", { slide_id: slideId })
 	}
 
 	return {
 		switchSlide,
-		updateSlide,
 	}
 }

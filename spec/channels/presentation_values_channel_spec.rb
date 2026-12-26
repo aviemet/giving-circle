@@ -5,6 +5,9 @@ RSpec.describe PresentationValuesChannel, type: :channel do
   let(:org) { create(:org, circle: presentation.circle) }
 
   before do
+    user = create(:user)
+    user.add_role(:editor, presentation.circle)
+    stub_connection(current_user: user)
     PresentationValues::RedisStore.reset!
     create(:presentations_org, presentation: presentation, org: org)
     create(:presentation_interaction, presentation: presentation)
@@ -51,5 +54,13 @@ RSpec.describe PresentationValuesChannel, type: :channel do
         },
       },
     )
+  end
+
+  it "rejects outsiders" do
+    stub_connection(current_user: create(:user))
+
+    subscribe(presentation_id: presentation.id)
+
+    expect(subscription).to be_rejected
   end
 end

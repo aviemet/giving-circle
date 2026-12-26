@@ -1,3 +1,4 @@
+import { showNotification } from "@mantine/notifications"
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -51,6 +52,7 @@ function useEditorSaveState({
 	initialLoad,
 	serverSavedData,
 }: Omit<EditorSaveProps, "returnTo" | "children">) {
+	const { t } = useTranslation()
 	const savedDataRef = useRef<PuckSlideData>(structuredClone(serverSavedData))
 	const latestDataRef = useRef<PuckSlideData>(initialLoad.data)
 	const closingRef = useRef(false)
@@ -74,11 +76,15 @@ function useEditorSaveState({
 			clearEditorDraft(slideKey)
 			return true
 		} catch{
+			showNotification({
+				message: t("slides.editor.header.save_failed"),
+				color: "red",
+			})
 			return false
 		} finally {
 			setIsSaving(false)
 		}
-	}, [onSave, slideKey])
+	}, [onSave, slideKey, t])
 
 	const handleSave = useCallback(async (data: PuckSlideData) => {
 		await persistSave(data)

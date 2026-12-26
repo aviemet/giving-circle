@@ -1,6 +1,8 @@
 class PresentationValuesChannel < ApplicationCable::Channel
   def subscribed
     presentation = Presentation.find(params[:presentation_id])
+    return reject unless PresentationPolicy.new(current_user, presentation).subscribe?
+
     stream_for presentation
 
     values = PresentationValues::Cache.fetch(presentation.id)

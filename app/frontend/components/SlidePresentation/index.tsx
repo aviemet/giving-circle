@@ -19,7 +19,7 @@ interface SlidePresentationPageProps extends PageProps {
 
 interface SlidePresentationProps {
 	presentation?: Schema.PresentationsPresentation
-	activeSlide: Omit<Schema.SlidesPresentation, "data"> & {
+	activeSlide?: Omit<Schema.SlidesPresentation, "data"> & {
 		data: Schema.SlidesPresentation["data"] | null
 	}
 	circle?: Schema.CirclesPersisted
@@ -28,7 +28,7 @@ interface SlidePresentationProps {
 	transitionDuration?: number
 }
 
-function useSlidePresentationContext(props: SlidePresentationProps) {
+function useSlidePresentationContext(props: Pick<SlidePresentationProps, "circle" | "theme" | "presentation">) {
 	const { props: pageProps } = usePage<SlidePresentationPageProps>()
 
 	return {
@@ -81,12 +81,11 @@ export function SlidePresentation({
 }: SlidePresentationProps) {
 	const { circle, presentation } = useSlidePresentationContext({
 		presentation: presentationProp,
-		activeSlide,
 		circle: circleProp,
 		theme: themeProp,
 	})
 
-	if(!circle || !presentation) {
+	if(!circle || !presentation || !activeSlide) {
 		return (
 			<Box style={ { width: "100%", height: "100%", backgroundColor: "#000" } } />
 		)

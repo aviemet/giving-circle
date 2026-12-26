@@ -1,11 +1,16 @@
 class ActivePresentationChannel < ApplicationCable::Channel
   def subscribed
     presentation = Presentation.find(params[:presentation_id])
+    return reject unless PresentationPolicy.new(current_user, presentation).subscribe?
+
     stream_for presentation
+
+    # The cached snapshot is only refreshed while active, and slide switches bypass it.
+    snapshot = presentation.active? ? ActivePresentation::Cache.fetch(presentation.id) : ActivePresentation::Snapshot.call(presentation)
 
     transmit({
       type: "active_presentation_updated",
-      active_presentation: ActivePresentation::Cache.fetch(presentation.id),
+      active_presentation: snapshot.merge(active_slide_id: presentation.active_slide_id),
     })
   end
 
@@ -14,27 +19,16 @@ class ActivePresentationChannel < ApplicationCable::Channel
   end
 
   def switch_slide(data)
-    presentation = Presentation.find(data["presentation_id"])
+    presentation = Presentation.find(params[:presentation_id])
+    return unless PresentationPolicy.new(current_user, presentation).switch_slide?
+
     slide = presentation.slides.find(data["slide_id"])
 
-    presentation.update(active_slide: slide)
+    presentation.update!(active_slide: slide)
 
     ActivePresentationChannel.broadcast_to(presentation, {
       type: "slide_switched",
       active_slide: slide.id
-    })
-  end
-
-  def update_slide(data)
-    presentation = Presentation.find(data["presentation_id"])
-    slide = presentation.slides.find(data["slide_id"])
-
-    slide.update!(data: data["content"] || data["data"])
-
-    ActivePresentationChannel.broadcast_to(presentation, {
-      type: "slide_updated",
-      slide_id: slide.id,
-      content: slide.data
     })
   end
 

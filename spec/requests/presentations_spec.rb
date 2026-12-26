@@ -244,6 +244,35 @@ RSpec.describe "/presentations", type: :request do
     end
   end
 
+  describe "POST /deactivate" do
+    context "when logged in as a circle admin" do
+      login_user(:admin)
+
+      it "ends the presentation" do
+        circle = @user.roles.first.resource
+        presentation = create(:presentation, theme: create(:theme, circle:), active: true)
+
+        post theme_presentation_deactivate_url(circle, presentation.theme, presentation)
+
+        expect(response).to redirect_to(theme_presentation_url(circle, presentation.theme, presentation))
+        expect(presentation.reload.active).to be(false)
+      end
+    end
+
+    context "when not an admin" do
+      login_user(:editor)
+
+      it "leaves the presentation running" do
+        circle = @user.roles.first.resource
+        presentation = create(:presentation, theme: create(:theme, circle:), active: true)
+
+        post theme_presentation_deactivate_url(circle, presentation.theme, presentation)
+
+        expect(presentation.reload.active).to be(true)
+      end
+    end
+  end
+
   describe "POST /save_as_template" do
     login_super_admin
 

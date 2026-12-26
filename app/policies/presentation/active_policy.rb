@@ -4,9 +4,9 @@ class Presentation::ActivePolicy < ApplicationPolicy
   end
 
   def public_show?
-    return false unless record&.active?
-
-    return true if user.has_role?(:super_admin)
+    return false unless record
+    return true if user.has_role?(:super_admin) || user.has_role?(:admin, record.circle)
+    return false unless record.active?
 
     user.circles.include?(record.circle)
   end

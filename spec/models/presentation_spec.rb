@@ -124,4 +124,55 @@ RSpec.describe Presentation do
       expect(copied.thumbnail.blob).to eq(slide.thumbnail.blob)
     end
   end
+
+  describe "participants" do
+    it "adds active circle memberships with their funds on create" do
+      circle = create(:circle)
+      member = create(:membership, circle:, funds_cents: 75_000)
+      create(:membership, circle:, active: false)
+
+      presentation = create(:presentation, theme: create(:theme, circle:))
+
+      expect(presentation.memberships).to contain_exactly(member)
+      expect(presentation.available_funds_for(member).cents).to eq(75_000)
+    end
+
+    it "gives later additions a place in existing interactions" do
+      presentation = create(:presentation)
+      interaction = create(:presentation_interaction, presentation:)
+      member = create(:membership, circle: presentation.circle)
+
+      presentation.add_memberships([member])
+      presentation.add_memberships([member])
+
+      expect(presentation.presentations_memberships.count).to eq(1)
+      expect(interaction.interaction_memberships.pluck(:membership_id)).to eq([member.id])
+    end
+  end
+
+  describe "#deactivate" do
+    it "ends the presentation and closes open interactions" do
+      presentation = create(:presentation, active: true)
+      interaction = create(:presentation_interaction, presentation:, accepting_responses: true)
+
+      presentation.deactivate
+
+      expect(presentation.reload).not_to be_active
+      expect(interaction.reload).not_to be_accepting_responses
+    end
+  end
+
+  describe "#deck_version" do
+    it "changes when a slide is added or edited" do
+      presentation = create(:presentation)
+      slide = create(:slide)
+      empty = presentation.deck_version
+      presentation.slides << slide
+      added = described_class.find(presentation.id).deck_version
+      slide.update!(title: "Edited")
+      edited = described_class.find(presentation.id).deck_version
+
+      expect([empty, added, edited].uniq.length).to eq(3)
+    end
+  end
 end

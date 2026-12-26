@@ -12,7 +12,7 @@ import { useLayoutStore } from "@/store"
 
 interface EditSlidesProps {
 	template: Schema.TemplatesFormData
-	slide: Schema.SlidesFormData
+	slide: Schema.SlidesEdit
 }
 
 // @path: /settings/:circle_slug/templates/:template_slug/slides/:slug/edit
@@ -53,7 +53,7 @@ const EditSlides = ({ template, slide }: EditSlidesProps) => {
 					initialData={ withStarterSlideContent(slide?.data || {}) }
 					slideTitle={ slideTitle }
 					onSave={ handleSave }
-					slideKey={ slide.slug ?? params.slug }
+					slideKey={ slide.id }
 					returnTo={ returnTo }
 					puckConfig={ slidePuckConfig }
 				/>

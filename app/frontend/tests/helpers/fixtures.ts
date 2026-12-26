@@ -201,6 +201,7 @@ export function createPresentationPresentation(overrides?: Partial<Schema.Presen
 		orgs: [createPresentationOrgPersisted()],
 		slides: [createSlidePresentation()],
 		active_slide_id: "slide-1",
+		deck_version: "deck-1",
 		element_controls: {},
 		...overrides,
 	}

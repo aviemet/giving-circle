@@ -490,6 +490,7 @@ en:
         revert: Revert to last save
         save: Save
         save_and_close: Save and close
+        save_failed: The slide could not be saved. Your changes are kept in this browser. Try again.
         save_status:
           recovered: Recovered local draft (not saved to server)
           saved: Saved to server

@@ -45,7 +45,7 @@ describe("pages/Templates/Slides/Edit", () => {
 			settings: {},
 		}
 
-		const slide: Schema.SlidesFormData = {
+		const slide: Schema.SlidesEdit = {
 			id: "slide-1",
 			slug: "slide-1",
 			data: createSlideData(),

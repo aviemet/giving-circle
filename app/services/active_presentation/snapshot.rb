@@ -10,6 +10,7 @@ module ActivePresentation
           }
         },
         element_controls: presentation.element_controls,
+        deck_version: presentation.deck_version,
       }
     end
   end

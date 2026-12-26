@@ -53,13 +53,13 @@ RSpec.describe "Presentations::Interact", type: :request do
       expect(inertia.props[:active_interaction]).to be_nil
     end
 
-    it "denies access when the presentation is inactive" do
+    it "shows the waiting state when the presentation is inactive" do
       presentation.update!(active: false)
 
-      get circle_presentation_interact_path(circle, presentation),
-        headers: { "HTTP_REFERER" => circle_path(circle) }
+      get circle_presentation_interact_path(circle, presentation)
 
-      expect(response).to redirect_to(circle_path(circle))
+      expect(response).to be_successful
+      expect(inertia.props[:active_interaction]).to be_nil
     end
 
     it "denies access when the user has no presentation membership" do

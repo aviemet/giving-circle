@@ -41,7 +41,7 @@ describe("pages/Presentations/Slides/Edit/index", () => {
 			settings: { finalist_count: 5 },
 		}
 
-		const slide: Schema.SlidesFormData = {
+		const slide: Schema.SlidesEdit = {
 			id: "slide-1",
 			slug: "slide-1",
 			data: createSlideData(),
@@ -63,7 +63,7 @@ describe("pages/Presentations/Slides/Edit/index", () => {
 			settings: { finalist_count: 5 },
 		}
 
-		const slide: Schema.SlidesFormData = {
+		const slide: Schema.SlidesEdit = {
 			id: "slide-1",
 			slug: "slide-1",
 			data: createSlideData(),

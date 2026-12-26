@@ -2,7 +2,7 @@ class Api::Templates::SlidesController < Api::ApiController
   expose :template, id: -> { params[:template_slug] }, scope: ->(scope){ scope.includes_associated }, find_by: :slug
 
   expose :slides, -> { template.slides.includes_associated }
-  expose :slide, id: -> { params[:slug] }, scope: -> { template.slides }, find_by: :slug
+  expose :slide, id: -> { params[:slug] }, scope: -> { template.slides }, find: ->(id, scope) { scope.friendly.find(id) }
 
   strong_params :slide, permit: [:title, :thumbnail, data: {}]
 

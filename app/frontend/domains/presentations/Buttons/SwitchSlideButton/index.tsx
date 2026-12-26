@@ -1,6 +1,7 @@
 import clsx from "clsx"
+import { useTranslation } from "react-i18next"
 
-import { Card, Text } from "@/components"
+import { Badge, Card, Text } from "@/components"
 import { SlideThumbnail } from "@/features/Cards"
 
 import * as classes from "./SwitchSlideButton.css"
@@ -12,6 +13,8 @@ interface SwitchSlideButtonProps {
 }
 
 export const SwitchSlideButton = ({ slide, onClick, active }: SwitchSlideButtonProps) => {
+	const { t } = useTranslation()
+
 	return (
 		<Card
 			withBorder
@@ -31,6 +34,7 @@ export const SwitchSlideButton = ({ slide, onClick, active }: SwitchSlideButtonP
 				<Text fw={ 500 } truncate="end">
 					{ slide.title || "Untitled Slide" }
 				</Text>
+				{ active && <Badge color="red" size="sm">{ t("presentations.active.controls.live") }</Badge> }
 			</Card.Section>
 		</Card>
 	)

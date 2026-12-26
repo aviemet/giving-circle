@@ -2,7 +2,7 @@ class Api::Presentations::SlidesController < Api::ApiController
   expose :presentation, id: -> { params[:presentation_slug] }, scope: ->(scope){ scope.includes_associated }, find_by: :slug
 
   expose :slides, -> { presentation.slides.includes_associated }
-  expose :slide, id: -> { params[:slug] }, scope: -> { presentation.slides }, find_by: :slug
+  expose :slide, id: -> { params[:slug] }, scope: -> { presentation.slides }, find: ->(id, scope) { scope.friendly.find(id) }
 
   strong_params :slide, permit: [:title, :thumbnail, data: {}]
 
@@ -13,6 +13,7 @@ class Api::Presentations::SlidesController < Api::ApiController
     slide.presentation = presentation
 
     if slide.save
+      ActivePresentation::Cache.schedule_refresh(presentation.id)
       render json: slide, status: :created
     else
       render json: { errors: slide.errors }, status: :unprocessable_content
@@ -25,6 +26,7 @@ class Api::Presentations::SlidesController < Api::ApiController
     authorize slide, policy_class: Presentation::SlidePolicy
 
     if slide.update(slide_params)
+      ActivePresentation::Cache.schedule_refresh(presentation.id)
       render json: slide, status: :accepted
     else
       render json: { errors: slide.errors }, status: :unprocessable_content

@@ -62,4 +62,29 @@ RSpec.describe Slide, type: :model do
       expect(presentation.reload.active_slide_id).to be_nil
     end
   end
+
+  describe "slugs" do
+    def create_slide_in(deck, title)
+      Slide.new(title:).tap do |slide|
+        slide.public_send("#{deck.model_name.singular}=", deck.class.find(deck.id))
+        slide.save!
+      end
+    end
+
+    it "are unique within a deck across separate requests" do
+      presentation = create(:presentation)
+
+      first = create_slide_in(presentation, "Intro")
+      second = create_slide_in(presentation, "Intro")
+
+      expect(second.slug).not_to eq(first.slug)
+    end
+
+    it "can repeat in different decks" do
+      first = create_slide_in(create(:presentation), "Intro")
+      second = create_slide_in(create(:template), "Intro")
+
+      expect(second.slug).to eq(first.slug)
+    end
+  end
 end

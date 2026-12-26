@@ -25,6 +25,7 @@ describe("pages/Presentations/Active/Members/index", () => {
 					settings: { finalist_count: 5 },
 				} }
 				members={ [] }
+				available_memberships={ [] }
 			/>,
 		)
 

@@ -76,11 +76,35 @@ class Presentation < ApplicationRecord
   belongs_to :template, optional: true
 
   after_create :sync_orgs_from_theme
+  after_create :add_circle_memberships
 
   scope :includes_associated, -> { includes([:theme, :memberships, :presentations_orgs, :slides, :template]) }
 
   def activate
     self.update(active: true)
+  end
+
+  def deactivate
+    transaction do
+      interactions.accepting_responses.find_each(&:close_responses!)
+      update!(active: false)
+    end
+  end
+
+  # Changes whenever a slide is added, removed, or edited.
+  def deck_version
+    Digest::SHA256.hexdigest(slides.map { |slide| "#{slide.id}:#{slide.updated_at.to_f}" }.sort.join(","))
+  end
+
+  def add_memberships(new_memberships)
+    existing_ids = presentations_memberships.pluck(:membership_id)
+
+    transaction do
+      new_memberships.reject { |membership| existing_ids.include?(membership.id) }.each do |membership|
+        presentations_memberships.create!(membership: membership, funds: membership.funds)
+      end
+      interactions.find_each(&:sync_interaction_memberships!)
+    end
   end
 
   def accepting_interaction
@@ -112,15 +136,14 @@ class Presentation < ApplicationRecord
     template.transaction do
       template.slides.each do |slide|
         new_slide = slide.dup
-
-        self.slides << new_slide
-
+        new_slide.presentation = self
         new_slide.source_slide = slide
         new_slide.slug = nil
         new_slide.save!
         new_slide.copy_thumbnail_from(slide)
       end
 
+      slides.reset
       update(template_version: template.version)
     end
   end
@@ -183,5 +206,11 @@ class Presentation < ApplicationRecord
     return unless theme.present? && orgs.empty?
 
     orgs << theme.orgs
+  end
+
+  def add_circle_memberships
+    return if circle.blank?
+
+    add_memberships(circle.memberships.where(active: true))
   end
 end

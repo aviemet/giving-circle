@@ -13,6 +13,8 @@ en:
         update: Update presentation action
     active:
       controls:
+        connected: Connected
+        disconnected: Connection lost. Reconnecting...
         element_controls:
           leveragebar:
             label: Leverage bar
@@ -22,12 +24,26 @@ en:
             label: Timer
             minutes: Minutes
             seconds: Seconds
+        end:
+          body: This closes any open interaction. Members can no longer respond.
+          cancel: Cancel
+          confirm: End presentation
+          title: End this presentation?
         interactions: Interactions
+        live: Live
+        next_slide: Next slide
         no_interactions: No interactions configured for this presentation.
+        previous_slide: Previous slide
+        rehearsal: 'Rehearsal: members cannot see this yet'
         slides: Slides
       members:
         actions:
           interactions: Interactions
+          remove: Remove from presentation
+        add:
+          all: Add everyone
+          label: Add circle members
+          submit: Add
         columns:
           actions: Actions
           available: Available
@@ -36,7 +52,12 @@ en:
           name: Name
           number: Number
           votes: Votes
+        notices:
+          added: Members were added.
+          removed: Member was removed.
         title: Members
+        validations:
+          has_responses: This member has already responded and cannot be removed.
     alerts:
       no_source_template: This presentation is not linked to a Presentation Template.
     elements:
@@ -390,6 +411,7 @@ en:
     notices:
       created: Presentation was successfully created.
       destroyed: Presentation was successfully destroyed.
+      ended: Presentation ended.
       template_created: Presentation Template was successfully created.
       template_updated: Presentation Template was successfully updated.
       updated: Presentation was successfully updated.
@@ -405,6 +427,8 @@ en:
       cancel: Cancel
       defaultTitle: Presentation
       inactive: Inactive
+      members: Members
+      rehearse: Rehearse
       resumePresentation: Resume Presentation
       saveAsNewTemplateModal:
         confirm: Save

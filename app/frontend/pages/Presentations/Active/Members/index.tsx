@@ -1,13 +1,15 @@
 import { useTranslation } from "react-i18next"
 
-import { Page, Title } from "@/components"
+import { Page, Stack, Title } from "@/components"
+import { AddMembers } from "@/domains/presentations/active/AddMembers"
 import { MembersTable } from "@/domains/presentations/active/MembersTable"
-import { withLayout } from "@/lib"
+import { Routes, withLayout } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
 
 interface ActivePresentationMembersProps {
 	presentation: Schema.PresentationsPersisted
 	members: Schema.PresentationsActiveMember[]
+	available_memberships: Schema.MembershipsPersisted[]
 	finalist_interaction_slug?: string | null
 }
 
@@ -16,6 +18,7 @@ interface ActivePresentationMembersProps {
 const ActivePresentationMembers = ({
 	presentation,
 	members,
+	available_memberships,
 	finalist_interaction_slug,
 }: ActivePresentationMembersProps) => {
 	const { t } = useTranslation()
@@ -27,12 +30,19 @@ const ActivePresentationMembers = ({
 			title={ title }
 			heading={ <Title>{ title }</Title> }
 		>
-			<MembersTable
-				circleSlug={ params.circle_slug }
-				presentationSlug={ presentation.slug }
-				finalistInteractionSlug={ finalist_interaction_slug }
-				records={ members }
-			/>
+			<Stack>
+				<AddMembers
+					href={ Routes.themePresentationMemberships(params.circle_slug, params.theme_slug, presentation.slug) }
+					memberships={ available_memberships }
+				/>
+				<MembersTable
+					circleSlug={ params.circle_slug }
+					themeSlug={ params.theme_slug }
+					presentationSlug={ presentation.slug }
+					finalistInteractionSlug={ finalist_interaction_slug }
+					records={ members }
+				/>
+			</Stack>
 		</Page>
 	)
 }

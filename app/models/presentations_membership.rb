@@ -25,4 +25,25 @@ class PresentationsMembership < ApplicationRecord
   belongs_to :membership
 
   monetize :funds_cents, allow_nil: true
+
+  before_destroy :keep_when_responses_exist, unless: :destroyed_by_association
+  after_destroy :remove_interaction_memberships
+
+  private
+
+  def keep_when_responses_exist
+    return unless Presentation::InteractionResponse.exists?(
+      membership_id: membership_id,
+      presentation_interaction_id: presentation.interactions.select(:id),
+    )
+
+    errors.add(:base, I18n.t("presentations.active.members.validations.has_responses"))
+    throw :abort
+  end
+
+  def remove_interaction_memberships
+    Presentation::InteractionMembership
+      .where(membership_id: membership_id, presentation_interaction_id: presentation.interactions.select(:id))
+      .destroy_all
+  end
 end

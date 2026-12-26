@@ -16,6 +16,7 @@ class Api::PresentationsController < Api::ApiController
     authorize presentation, :update?
 
     if presentation.sync_template_slides
+      ActivePresentation::Cache.schedule_refresh(presentation.id)
       render json: {}, status: :ok
     else
       render json: { error: "Failed to sync slides" }, status: :unprocessable_content

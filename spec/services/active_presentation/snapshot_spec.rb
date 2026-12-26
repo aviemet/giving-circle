@@ -16,4 +16,10 @@ RSpec.describe ActivePresentation::Snapshot do
 
     expect(result[:element_controls]).to eq(presentation.element_controls)
   end
+
+  it "includes the deck version so clients can notice slide edits" do
+    presentation = create(:presentation)
+
+    expect(described_class.call(presentation)[:deck_version]).to eq(presentation.deck_version)
+  end
 end

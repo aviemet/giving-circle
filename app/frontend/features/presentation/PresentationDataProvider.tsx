@@ -1,3 +1,4 @@
+import { router } from "@inertiajs/react"
 import { useCallback, useMemo, useState, type ReactNode } from "react"
 
 import { createContext } from "@/lib/hooks"
@@ -120,6 +121,10 @@ export function PresentationDataProvider({
 	const isEditor = value.isEditor === true
 	const isSubscribed = !isEditor && Boolean(presentationId)
 
+	const deckVersion = value.presentation && "deck_version" in value.presentation
+		? value.presentation.deck_version
+		: undefined
+
 	const [values, setValues] = useState<PresentationValuesPayload | undefined>(
 		() => initialPresentationValues(value, isEditor),
 	)
@@ -147,6 +152,17 @@ export function PresentationDataProvider({
 		onActivePresentationUpdated: (snapshot) => {
 			if(snapshot.element_controls !== undefined) {
 				setElementControls(snapshot.element_controls)
+			}
+			// Sent on every (re)connect, so a switch missed while offline is recovered here.
+			if(snapshot.active_slide_id) {
+				setActiveSlideId(snapshot.active_slide_id)
+			}
+			if(
+				snapshot.deck_version !== undefined
+				&& deckVersion !== undefined
+				&& snapshot.deck_version !== deckVersion
+			) {
+				router.reload({ only: ["presentation"] })
 			}
 		},
 	})

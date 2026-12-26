@@ -26,6 +26,14 @@ module ActivePresentation
         payload
       end
 
+      # For changes that must reach clients at once, or while the presentation is inactive.
+      def refresh_now(presentation)
+        snapshot = Snapshot.call(presentation)
+        return unless write_if_changed(presentation.id, snapshot)
+
+        ActivePresentationChannel.broadcast_state(presentation, snapshot)
+      end
+
       def schedule_refresh(presentation_id)
         presentation = Presentation.find_by(id: presentation_id)
         return unless presentation&.active?

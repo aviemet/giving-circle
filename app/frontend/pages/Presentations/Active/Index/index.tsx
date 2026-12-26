@@ -2,11 +2,13 @@ import clsx from "clsx"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Box, Page, Section, Stack, Title } from "@/components"
+import { Badge, Box, Group, Page, Section, Stack, Title } from "@/components"
+import { EndPresentationButton } from "@/domains/presentations/active/EndPresentationButton"
 import { InteractionToggles } from "@/domains/presentations/active/InteractionToggles"
 import { SlideControlColumn } from "@/domains/presentations/active/SlideControlColumn"
+import { SlideNavigation } from "@/domains/presentations/active/SlideNavigation"
 import { useElementControlsState } from "@/domains/presentations/active/useElementControlsState"
-import { withLayout } from "@/lib"
+import { Routes, withLayout } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
 import { type ElementControlsPayload } from "@/types/ElementControlsPayload"
 
@@ -27,8 +29,9 @@ const ActivePresentationControls = ({
 	const { t } = useTranslation()
 	const { params } = usePageProps<"themePresentationControls">()
 	const [activeSlideId, setActiveSlideId] = useState(
-		presentation.slides[0]?.id,
+		presentation.active_slide_id ?? presentation.slides[0]?.id,
 	)
+	const [isConnected, setIsConnected] = useState(false)
 	const [cableInteractions, setCableInteractions] = useState<Array<{
 		id: string
 		slug: string
@@ -46,7 +49,12 @@ const ActivePresentationControls = ({
 		onSlideSwitched: (slideId) => {
 			setActiveSlideId(slideId)
 		},
+		onConnected: () => setIsConnected(true),
+		onDisconnected: () => setIsConnected(false),
 		onActivePresentationUpdated: (snapshot) => {
+			if(snapshot.active_slide_id) {
+				setActiveSlideId(snapshot.active_slide_id)
+			}
 			if(snapshot.interactions) {
 				setCableInteractions(snapshot.interactions)
 			}
@@ -61,12 +69,32 @@ const ActivePresentationControls = ({
 	return (
 		<Page
 			title={ title }
-			heading={ <Title>{ title }</Title> }
+			heading={ <>
+				<Group gap="sm">
+					<Title>{ title }</Title>
+					<Badge color={ presentation.active ? "green" : "yellow" } variant="light">
+						{ presentation.active
+							? t("presentations.active.controls.live")
+							: t("presentations.active.controls.rehearsal") }
+					</Badge>
+				</Group>
+				{ presentation.active && (
+					<EndPresentationButton
+						href={ Routes.themePresentationDeactivate(params.circle_slug, params.theme_slug, params.presentation_slug) }
+					/>
+				) }
+			</> }
 		>
 			<Stack gap="xl">
 				<Section>
 					<Stack gap="md">
 						<Title order={ 3 }>{ t("presentations.active.controls.slides") }</Title>
+						<SlideNavigation
+							slides={ presentation.slides }
+							activeSlideId={ activeSlideId }
+							isConnected={ isConnected }
+							onSwitch={ switchSlide }
+						/>
 						<Box className={ clsx(classes.slides) }>
 							{ presentation.slides && presentation.slides.map((slide) => (
 								<SlideControlColumn

@@ -6,12 +6,20 @@ RSpec.describe Presentation::ActivePolicy, type: :policy do
   let(:presentation) { create(:presentation, theme:, active: true) }
 
   describe "#public_show?" do
-    it "denies inactive presentations" do
+    it "denies circle members before the presentation starts" do
       inactive = create(:presentation, theme:, active: false)
       user = create(:user)
-      user.add_role(:super_admin)
+      user.add_role(:editor, circle)
 
       expect(described_class.new(user, inactive).public_show?).to be(false)
+    end
+
+    it "lets circle admins rehearse before the presentation starts" do
+      inactive = create(:presentation, theme:, active: false)
+      user = create(:user)
+      user.add_role(:admin, circle)
+
+      expect(described_class.new(user, inactive).public_show?).to be(true)
     end
 
     it "allows super admins for active presentations" do

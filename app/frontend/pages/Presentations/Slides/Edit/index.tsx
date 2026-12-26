@@ -12,7 +12,7 @@ import { useLayoutStore } from "@/store"
 
 interface EditPresentationSlidesProps {
 	presentation: Schema.PresentationsFormData
-	slide: Schema.SlidesFormData
+	slide: Schema.SlidesEdit
 }
 
 // @path: /:circle_slug/themes/:theme_slug/presentations/:presentation_slug/slides/:slug/edit
@@ -73,7 +73,7 @@ const EditPresentationSlides = ({ presentation, slide }: EditPresentationSlidesP
 					slideTitle={ slideTitle }
 					presentation={ active_presentation }
 					onSave={ handleSave }
-					slideKey={ slide.slug ?? params.slug }
+					slideKey={ slide.id }
 					returnTo={ returnTo }
 					puckConfig={ slidePuckConfig }
 				/>

@@ -16,10 +16,10 @@ RSpec.describe Presentation::InteractPolicy, type: :policy do
       expect(described_class.new(user, presentation).show?).to be(true)
     end
 
-    it "denies inactive presentations" do
+    it "lets members wait while the presentation is inactive" do
       presentation.update!(active: false)
 
-      expect(described_class.new(user, presentation).show?).to be(false)
+      expect(described_class.new(user, presentation).show?).to be(true)
     end
 
     it "denies users without a presentation membership" do
@@ -34,6 +34,13 @@ RSpec.describe Presentation::InteractPolicy, type: :policy do
       create(:presentation_interaction, presentation:, accepting_responses: true)
 
       expect(described_class.new(user, presentation).upsert?).to be(true)
+    end
+
+    it "denies responses while the presentation is inactive" do
+      create(:presentation_interaction, presentation:, accepting_responses: true)
+      presentation.update!(active: false)
+
+      expect(described_class.new(user, presentation).upsert?).to be(false)
     end
 
     it "denies members when no interaction is accepting responses" do

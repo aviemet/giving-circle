@@ -43,9 +43,10 @@ class Templates::CopyFromPresentation
       new_slide = slide.dup
       new_slide.source_slide_id = nil
       new_slide.slug = nil
-      template.slides << new_slide
+      new_slide.template = template
       new_slide.save!
       new_slide.copy_thumbnail_from(slide)
     end
+    template.slides.reset
   end
 end

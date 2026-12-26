@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 
 import { Badge, Button, ButtonLink, Group, Link, Menu, Page, Section, Stack, Text, Title } from "@/components"
 import { TextInput } from "@/components/Inputs"
+import { EndPresentationButton } from "@/domains/presentations/active/EndPresentationButton"
 import { Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
 import { useSyncPresentationTemplateSlides } from "@/queries"
@@ -210,6 +211,26 @@ const ShowPresentation = ({ presentation }: ShowPresentationProps) => {
 								? t("presentations.show.resumePresentation")
 								: t("presentations.show.startPresentation") }
 						</Button>
+						{ presentation.active
+							? (
+								<EndPresentationButton
+									href={ Routes.themePresentationDeactivate(params.circle_slug, params.theme_slug, presentation.slug) }
+								/>
+							)
+							: (
+								<ButtonLink
+									variant="default"
+									href={ Routes.themePresentationControls(params.circle_slug, params.theme_slug, presentation.slug) }
+								>
+									{ t("presentations.show.rehearse") }
+								</ButtonLink>
+							) }
+						<ButtonLink
+							variant="default"
+							href={ Routes.themePresentationMembers(params.circle_slug, params.theme_slug, presentation.slug) }
+						>
+							{ t("presentations.show.members") }
+						</ButtonLink>
 						<ButtonLink
 							variant="default"
 							href={ Routes.themePresentationSlides(

@@ -2,7 +2,7 @@ class Presentations::SlidesController < ApplicationController
   expose :presentation, id: ->{ params[:presentation_slug] }, find_by: :slug
 
   expose :slides, ->{ search(presentation.slides.includes_associated) }
-  expose :slide, id: ->{ params[:slug] }, scope: ->{ presentation.slides }, find_by: :slug
+  expose :slide, id: ->{ params[:slug] }, scope: ->{ presentation.slides }, find: ->(id, scope) { scope.friendly.find(id) }
 
   strong_params :slide, permit: [:title, data: {}]
 
@@ -51,6 +51,7 @@ class Presentations::SlidesController < ApplicationController
     slide.presentation = presentation
 
     if slide.save
+      ActivePresentation::Cache.schedule_refresh(presentation.id)
       redirect_to theme_presentation_slide_url(
         params[:circle_slug],
         params[:theme_slug],
@@ -72,6 +73,7 @@ class Presentations::SlidesController < ApplicationController
     authorize slide, policy_class: Presentation::SlidePolicy
 
     if slide.update(slide_params)
+      ActivePresentation::Cache.schedule_refresh(presentation.id)
       redirect_to theme_presentation_slide_url(
         params[:circle_slug],
         params[:theme_slug],
@@ -93,6 +95,7 @@ class Presentations::SlidesController < ApplicationController
     authorize slide, policy_class: Presentation::SlidePolicy
 
     slide.destroy!
+    ActivePresentation::Cache.schedule_refresh(presentation.id)
     redirect_to theme_presentation_slides_url(params[:circle_slug], params[:theme_slug], params[:presentation_slug]), notice: t("slides.notices.destroyed")
   end
 

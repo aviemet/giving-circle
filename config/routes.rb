@@ -185,6 +185,12 @@ Rails.application.routes.draw do
             end
           end
 
+          resources :presentation_memberships,
+            path: "memberships",
+            as: :memberships,
+            controller: "presentations/memberships",
+            only: [:create, :destroy]
+
           # Active Presentation
           get "admin", as: :controls, to: "presentations/active#index"
           get "admin/overview", to: "presentations/active#overview", as: :overview
@@ -193,6 +199,7 @@ Rails.application.routes.draw do
           get "admin/settings", to: "presentations/active#settings", as: :admin_settings
 
           post "activate", to: "presentations#activate", as: :activate
+          post "deactivate", to: "presentations#deactivate", as: :deactivate
           get "settings", to: "presentations#settings", as: :settings
           post "save_as_template", to: "presentations#save_as_template", as: :save_as_template
         end

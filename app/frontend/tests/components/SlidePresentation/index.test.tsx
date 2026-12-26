@@ -57,6 +57,19 @@ describe("components/SlidePresentation", () => {
 		expect(container.firstChild).toBeTruthy()
 	})
 
+	test("shows a blank screen when the deck is empty", () => {
+		const circle = createCirclePersisted()
+		const presentation = createPresentationPresentation({ slides: [] })
+
+		const { container } = render(
+			<PresentationDataProvider value={ { circle, presentation } }>
+				<SlidePresentation presentation={ presentation } circle={ circle } />
+			</PresentationDataProvider>,
+		)
+
+		expect(container.firstChild).toBeTruthy()
+	})
+
 	test("resolves theme tags when presentation context is provided", () => {
 		const theme = createThemePersisted({ name: "Allocation Night Theme" })
 		const circle = createCirclePersisted({ name: "Battery Powered" })

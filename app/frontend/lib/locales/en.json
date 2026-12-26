@@ -816,6 +816,8 @@
       },
       "active": {
         "controls": {
+          "connected": "Connected",
+          "disconnected": "Connection lost. Reconnecting...",
           "element_controls": {
             "leveragebar": {
               "label": "Leverage bar",
@@ -828,13 +830,29 @@
               "seconds": "Seconds"
             }
           },
+          "end": {
+            "body": "This closes any open interaction. Members can no longer respond.",
+            "cancel": "Cancel",
+            "confirm": "End presentation",
+            "title": "End this presentation?"
+          },
           "interactions": "Interactions",
+          "live": "Live",
+          "next_slide": "Next slide",
           "no_interactions": "No interactions configured for this presentation.",
+          "previous_slide": "Previous slide",
+          "rehearsal": "Rehearsal: members cannot see this yet",
           "slides": "Slides"
         },
         "members": {
           "actions": {
-            "interactions": "Interactions"
+            "interactions": "Interactions",
+            "remove": "Remove from presentation"
+          },
+          "add": {
+            "all": "Add everyone",
+            "label": "Add circle members",
+            "submit": "Add"
           },
           "columns": {
             "actions": "Actions",
@@ -845,7 +863,14 @@
             "number": "Number",
             "votes": "Votes"
           },
-          "title": "Members"
+          "notices": {
+            "added": "Members were added.",
+            "removed": "Member was removed."
+          },
+          "title": "Members",
+          "validations": {
+            "has_responses": "This member has already responded and cannot be removed."
+          }
         }
       },
       "alerts": {
@@ -1264,6 +1289,7 @@
       "notices": {
         "created": "Presentation was successfully created.",
         "destroyed": "Presentation was successfully destroyed.",
+        "ended": "Presentation ended.",
         "template_created": "Presentation Template was successfully created.",
         "template_updated": "Presentation Template was successfully updated.",
         "updated": "Presentation was successfully updated."
@@ -1282,6 +1308,8 @@
         "cancel": "Cancel",
         "defaultTitle": "Presentation",
         "inactive": "Inactive",
+        "members": "Members",
+        "rehearse": "Rehearse",
         "resumePresentation": "Resume Presentation",
         "saveAsNewTemplateModal": {
           "confirm": "Save",
@@ -1949,6 +1977,7 @@
           "revert": "Revert to last save",
           "save": "Save",
           "save_and_close": "Save and close",
+          "save_failed": "The slide could not be saved. Your changes are kept in this browser. Try again.",
           "save_status": {
             "recovered": "Recovered local draft (not saved to server)",
             "saved": "Saved to server",

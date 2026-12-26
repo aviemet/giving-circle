@@ -712,6 +712,21 @@ export const urlParams = {
       "slug"
     ]
   },
+  "themePresentationMemberships": {
+    "params": [
+      "circle_slug",
+      "theme_slug",
+      "presentation_slug"
+    ]
+  },
+  "themePresentationMembership": {
+    "params": [
+      "circle_slug",
+      "theme_slug",
+      "presentation_slug",
+      "id"
+    ]
+  },
   "themePresentationControls": {
     "params": [
       "circle_slug",
@@ -748,6 +763,13 @@ export const urlParams = {
     ]
   },
   "themePresentationActivate": {
+    "params": [
+      "circle_slug",
+      "theme_slug",
+      "presentation_slug"
+    ]
+  },
+  "themePresentationDeactivate": {
     "params": [
       "circle_slug",
       "theme_slug",

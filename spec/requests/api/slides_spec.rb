@@ -121,4 +121,23 @@ RSpec.describe "Api::Slides", type: :request do
       expect(response).to have_http_status(:no_content).or have_http_status(:ok).or have_http_status(:redirect).or be_truthy
     end
   end
+
+  describe "saving a renamed slide again" do
+    login_super_admin
+
+    it "still finds the slide by its earlier slug" do
+      circle = @admin.circles.first
+      presentation = create(:presentation, theme: create(:theme, circle:))
+      slide = Slide.new(title: "Before")
+      slide.presentation = presentation
+      slide.save!
+      path = api_circle_presentation_slide_path(circle_slug: circle.slug, presentation_slug: presentation.slug, slug: slide.slug)
+
+      patch path, params: { slide: { title: "After" } }
+      patch path, params: { slide: { title: "Later" } }
+
+      expect(response).to have_http_status(:accepted)
+      expect(slide.reload.title).to eq("Later")
+    end
+  end
 end

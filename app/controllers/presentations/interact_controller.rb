@@ -14,7 +14,7 @@ class Presentations::InteractController < ApplicationController
     authorize presentation, policy_class: Presentation::InteractPolicy
 
     membership = presentation.membership_for_user(current_user)
-    active_interaction = presentation.accepting_interaction
+    active_interaction = presentation.accepting_interaction if presentation.active?
     active_interaction&.sync_interaction_memberships!
     response_record = nil
     if active_interaction && membership && !pledges_interaction?(active_interaction)

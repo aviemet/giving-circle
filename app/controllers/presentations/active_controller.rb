@@ -67,6 +67,9 @@ class Presentations::ActiveController < ApplicationController
     render inertia: "Presentations/Active/Members", props: {
       presentation: -> { presentation.render(:persisted) },
       members: -> { Presentations::Active::MemberSerializer.render(presentation_memberships) },
+      available_memberships: -> {
+        circle.memberships.where.not(id: presentation.memberships.select(:id)).order(:name).render(:persisted)
+      },
       finalist_interaction_slug: -> { finalist_interaction&.slug },
     }
   end

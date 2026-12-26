@@ -6,6 +6,25 @@ class PresentationPolicy < ApplicationPolicy
     circle_admin?
   end
 
+  def deactivate?
+    circle_admin?
+  end
+
+  def switch_slide?
+    circle_admin?
+  end
+
+  def manage_members?
+    circle_admin?
+  end
+
+  def subscribe?
+    return false unless user
+    return true if user.has_role?(:super_admin) || user.circles.include?(record.circle)
+
+    record.membership_for_user(user).present?
+  end
+
   def controls?
     circle_admin?
   end

@@ -13,6 +13,6 @@ module Authorization
 
   def user_not_authorized(exception)
     flash[:warning] = exception.message
-    redirect_to request.referer || root_path
+    redirect_to request.referer || home_path
   end
 end

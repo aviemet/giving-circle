@@ -4,6 +4,10 @@ class Presentations::PresentationSerializer < Presentations::PersistedSerializer
     element_controls: { type: "ElementControlsPayload" },
   )
 
+  attribute :deck_version, type: :string do
+    presentation.deck_version
+  end
+
   has_many :slides, serializer: Slides::PresentationSerializer
   has_many :orgs, serializer: Presentations::Orgs::PersistedSerializer
 
