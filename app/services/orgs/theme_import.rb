@@ -1,4 +1,4 @@
-# Adds rows from a file to a theme.
+# Adds orgs to a theme, from the rows of a file or from the form for a single org.
 #
 # An org keeps one record across every theme it takes part in, and each theme holds its own ask.
 # Sharing a name suggests, but does not prove, that two orgs are the same, so a person decides.
@@ -9,14 +9,26 @@ class Orgs::ThemeImport
 
   Match = Data.define(:row, :name, :repeated_in_file, :orgs)
 
-  attr_reader :row_errors, :added_count
+  # The messages for each failed row, by the field they belong to.
+  attr_reader :field_errors
+  attr_reader :added_orgs
 
   def initialize(theme:, rows:)
     @theme = theme
     @circle = theme.circle
     @rows = rows.map(&:with_indifferent_access)
     @row_errors = {}
-    @added_count = 0
+    @field_errors = {}
+    @added_orgs = []
+  end
+
+  # One sentence for each failed row.
+  def row_errors
+    @row_errors.transform_values(&:to_sentence)
+  end
+
+  def added_count
+    added_orgs.size
   end
 
   # Rows that share a name with an org in the circle, or with another row.
@@ -34,7 +46,7 @@ class Orgs::ThemeImport
     end
   end
 
-  # Saves every row, or none if any has an entry in row_errors, so a corrected file can be imported again.
+  # Saves every row, or none if any has an error, so a corrected file can be imported again.
   def save
     Org.transaction do
       # Keeps two imports from adding the same org at the same time.
@@ -44,7 +56,7 @@ class Orgs::ThemeImport
       @rows.each.with_index(1) do |row, number|
         save_row(row, number, needs_decision: undecided.include?(number))
       end
-      raise ActiveRecord::Rollback if @row_errors.any?
+      raise ActiveRecord::Rollback if @field_errors.any?
     end
   end
 
@@ -53,13 +65,13 @@ class Orgs::ThemeImport
   def save_row(row, number, needs_decision:)
     decision = row[:decision].presence
     return if decision == SKIP
-    return add_error(number, I18n.t("theme_orgs.errors.decision_needed", name: row[:name])) if needs_decision && decision.nil?
+    return add_name_error(number, I18n.t("theme_orgs.errors.decision_needed", name: row[:name])) if needs_decision && decision.nil?
 
     record = decision.nil? || decision == DIFFERENT ? new_org(row) : new_round(row, decision)
-    return add_error(number, I18n.t("theme_orgs.errors.org_not_found")) if record.nil?
-    return add_error(number, record.errors.full_messages.to_sentence) unless record.save
+    return add_name_error(number, I18n.t("theme_orgs.errors.org_not_found")) if record.nil?
+    return add_record_errors(number, record) unless record.save
 
-    @added_count += 1
+    @added_orgs << (record.is_a?(ThemesOrg) ? record.org : record)
   end
 
   def new_org(row)
@@ -72,8 +84,16 @@ class Orgs::ThemeImport
     ThemesOrg.new(theme: @theme, org:, ask: row[:ask].presence || 0) if org
   end
 
-  def add_error(number, message)
-    @row_errors[number] = message
+  def add_name_error(number, message)
+    @row_errors[number] = [message]
+    @field_errors[number] = { name: message }
+  end
+
+  def add_record_errors(number, record)
+    @row_errors[number] = record.errors.full_messages
+    @field_errors[number] = record.errors.to_hash.transform_values(&:to_sentence)
+    # The form has no theme field. An org that is already in the theme is found by its name.
+    @field_errors[number].transform_keys!(theme_id: :name)
   end
 
   def normalize(name)

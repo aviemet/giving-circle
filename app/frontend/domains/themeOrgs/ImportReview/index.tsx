@@ -1,10 +1,11 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Button, Group, Money, Stack, Table, Text, Title } from "@/components"
+import { Button, Group, Stack, Table, Text, Title } from "@/components"
 import { Select } from "@/components/Inputs"
 
-import { initialDecision, isInTheme, matchOptions, type Decisions } from "./decisions"
+import { initialDecision, matchOptions, type Decisions } from "./decisions"
+import { OrgHistory } from "../OrgHistory"
 
 interface ImportReviewProps {
 	matches: Schema.OrgsImportMatch[]
@@ -46,21 +47,7 @@ export function ImportReview({ matches, themeId, loading = false, onBack, onConf
 								) }
 							</Table.Cell>
 							<Table.Cell>
-								{ match.orgs.map((org) => (
-									<Stack key={ org.id } gap={ 0 }>
-										{ org.rounds.length === 0 && (
-											<Text>{ t("theme_orgs.import_review.no_history") }</Text>
-										) }
-										{ org.rounds.map((round) => (
-											<Text key={ round.id }>
-												{ round.theme_name }: <Money>{ round.ask }</Money>
-											</Text>
-										)) }
-										{ isInTheme(org, themeId) && (
-											<Text size="sm" fw="bold">{ t("theme_orgs.import_review.in_this_theme") }</Text>
-										) }
-									</Stack>
-								)) }
+								{ match.orgs.map((org) => <OrgHistory key={ org.id } org={ org } themeId={ themeId } />) }
 							</Table.Cell>
 							<Table.Cell>
 								<Select

@@ -19,3 +19,12 @@ const SANITIZE_CONFIG: Config = {
 export function sanitizeHtml(html: string) {
 	return DOMPurify.sanitize(html, SANITIZE_CONFIG)
 }
+
+const BLOCK_END = /<\/(?:p|div|li|h[1-6]|blockquote|td|th)>|<br\s*\/?>/gi
+
+/** The words alone, for places that can only show or search plain text. */
+export function htmlToText(html: string) {
+	const { body } = new DOMParser().parseFromString(html.replace(BLOCK_END, " $&"), "text/html")
+
+	return (body.textContent ?? "").replace(/\s+/g, " ").trim()
+}

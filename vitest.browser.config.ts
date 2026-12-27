@@ -2,6 +2,7 @@ import path from "path"
 
 import react from "@vitejs/plugin-react"
 import { playwright } from "@vitest/browser-playwright"
+import wyw from "@wyw-in-js/vite"
 import { defineConfig } from "vitest/config"
 
 const frontendRoot = path.resolve(import.meta.dirname, "app", "frontend")
@@ -13,7 +14,13 @@ const browserHeaded = ["1", "true", "yes"].includes(
 export default defineConfig({
 	root: frontendRoot,
 	base: "/",
-	plugins: [react()],
+	plugins: [
+		react(),
+		// Compiles the .css.ts files, so tests see the real styles.
+		wyw({
+			include: ["**/*.{ts,tsx}"],
+		}),
+	],
 	resolve: {
 		dedupe: ["axios"],
 		tsconfigPaths: true,

@@ -1,9 +1,11 @@
+import { useMantineTheme } from "@mantine/core"
 import clsx from "clsx"
 import { type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { ActionIcon, Box, Group, Text } from "@/components"
 import { KeyboardIcon } from "@/components/Icons"
+import { filledTextColorVar } from "@/lib/filledTextColor"
 
 import * as classes from "./OrgAmountCard.css"
 
@@ -25,9 +27,10 @@ export function OrgAmountCard({
 	children,
 }: OrgAmountCardProps) {
 	const { t } = useTranslation()
+	const { primaryColor } = useMantineTheme()
 
 	return (
-		<Box className={ clsx(classes.card) }>
+		<Box className={ clsx(classes.card) } c={ `var(${filledTextColorVar(primaryColor)})` }>
 			<Group
 				className={ clsx(classes.header) }
 				justify={ headerEnd === undefined ? "flex-end" : "space-between" }
@@ -35,7 +38,7 @@ export function OrgAmountCard({
 				<ActionIcon
 					className={ clsx(classes.iconButton) }
 					variant="transparent"
-					color="white"
+					color="currentColor"
 					aria-label={ keyboardMode
 						? t("presentations.interact.form.toggle_slider")
 						: t("presentations.interact.form.toggle_keyboard") }

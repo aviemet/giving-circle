@@ -1,4 +1,4 @@
-import { Title, Menu, Page, Section, Text, Money } from "@/components"
+import { DangerousHtml, Title, Menu, Page, Section, Text, Money } from "@/components"
 import { Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
 
@@ -32,7 +32,7 @@ const ShowThemeOrg = ({ org }: ShowThemeOrgProps) => {
 			<Section>
 				<Text>Asking: <Money>{ org.ask }</Money></Text>
 
-				<Text>{ org.description }</Text>
+				<DangerousHtml>{ org.description }</DangerousHtml>
 			</Section>
 
 		</Page>

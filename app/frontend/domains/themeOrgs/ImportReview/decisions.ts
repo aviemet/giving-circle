@@ -19,7 +19,8 @@ export function initialDecision(match: Schema.OrgsImportMatch, themeId: string) 
 	return isInTheme(org, themeId) ? SKIP_ROW : org.id
 }
 
-export function matchOptions(match: Schema.OrgsImportMatch, themeId: string, t: TFunction) {
+// The existing orgs that can still join the theme, and a separate org.
+export function orgOptions(match: Schema.OrgsImportMatch, themeId: string, t: TFunction) {
 	const sameOrgOptions = match.orgs
 		.filter((org) => !isInTheme(org, themeId))
 		.map((org) => {
@@ -34,6 +35,12 @@ export function matchOptions(match: Schema.OrgsImportMatch, themeId: string, t: 
 	return [
 		...sameOrgOptions,
 		{ value: DIFFERENT_ORG, label: t("theme_orgs.import_review.different") },
+	]
+}
+
+export function matchOptions(match: Schema.OrgsImportMatch, themeId: string, t: TFunction) {
+	return [
+		...orgOptions(match, themeId, t),
 		{ value: SKIP_ROW, label: t("theme_orgs.import_review.skip") },
 	]
 }

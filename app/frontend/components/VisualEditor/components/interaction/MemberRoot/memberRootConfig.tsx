@@ -1,10 +1,10 @@
 import { i18n } from "@/lib/i18n"
 
 import { type MemberRootProps } from "./MemberRoot"
+import { memberBackground } from "./memberSurface"
 import {
 	backgroundField,
 	boxModelField,
-	defaultBackgroundValue,
 	defaultFontValue,
 	flexField,
 	fontField,
@@ -80,7 +80,7 @@ export const memberRootFields = {
 
 export const memberRootDefaultProps: MemberRootProps = {
 	title: "Member screen",
-	background: defaultBackgroundValue("#ffffff"),
+	background: memberBackground(undefined),
 	font: defaultFontValue(),
 	spacing: {
 		margin: { top: 0, right: 0, bottom: 0, left: 0, unit: "px" },

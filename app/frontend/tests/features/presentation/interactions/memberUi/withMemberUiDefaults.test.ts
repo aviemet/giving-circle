@@ -21,7 +21,7 @@ function rootPropsFrom(result: Record<string, unknown>): Record<string, unknown>
 }
 
 describe("withMemberUiDefaults", () => {
-	test("fills white background when root props omit surface fields", () => {
+	test("leaves the background color unset when root props omit surface fields", () => {
 		const result = withMemberUiDefaults({
 			content: [{ type: "InteractionOrgMoneyMap", props: { id: "a" } }],
 			root: {
@@ -35,7 +35,7 @@ describe("withMemberUiDefaults", () => {
 
 		expect(rootProps.title).toBe("Pledges")
 		expect(rootProps.background).toEqual({
-			color: "#ffffff",
+			color: "",
 			image: {
 				url: "",
 				size: "cover",
@@ -86,6 +86,6 @@ describe("withMemberUiDefaults", () => {
 			throw new Error("expected background object")
 		}
 
-		expect(background.color).toBe("#ffffff")
+		expect(background.color).toBe("")
 	})
 })

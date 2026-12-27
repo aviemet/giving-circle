@@ -20,6 +20,18 @@ import {
 	typeStyleField,
 } from "../../fields"
 
+export const textDefaultProps: TextProps = {
+	content: i18n.t("slides.editor.components.text.default_content"),
+	font: defaultTextFontValue({
+		color: "#FFFFFF",
+		sizePreset: "xl",
+	}),
+	typeStyle: defaultTypeStyle(400),
+	alignment: "left",
+	flow: defaultTextFlow(true),
+	layout: defaultTextLayout(),
+}
+
 export const textConfig: ComponentConfig<TextProps> = {
 	label: i18n.t("slides.editor.components.text.label"),
 	inline: true,
@@ -41,17 +53,7 @@ export const textConfig: ComponentConfig<TextProps> = {
 		layout: textLayoutField(),
 	},
 
-	defaultProps: {
-		content: i18n.t("slides.editor.components.text.default_content"),
-		font: defaultTextFontValue({
-			color: "#FFFFFF",
-			sizePreset: "xl",
-		}),
-		typeStyle: defaultTypeStyle(400),
-		alignment: "left",
-		flow: defaultTextFlow(true),
-		layout: defaultTextLayout(),
-	},
+	defaultProps: textDefaultProps,
 
 	resolveData: ({ props }) => {
 		return {

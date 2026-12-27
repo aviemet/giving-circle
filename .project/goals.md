@@ -36,7 +36,7 @@ A SaaS product that any giving circle can sign up for and use to run its giving,
 - [x] Importing organizations from CSV saves every row, or none if a row has a problem
 - [x] An organization's ask is saved with its theme when added, edited, or imported
 - [x] An organization can return for funding: each theme keeps its own entry and ask, and importing a name the circle already has asks whether it is the same organization
-- [ ] **Now:** Adding a single organization to a theme offers the same choice as importing, so a returning organization is not added twice.
+- [x] Adding a single organization to a theme offers the same choice as importing, so a returning organization is not added twice.
 - [ ] **Next:** Members can see the funding activity of past themes: which organizations were considered, what they asked for, and what the official distribution gave them.
 
 ## Slides and templates
@@ -70,7 +70,7 @@ Websockets and the Redis cache are the two architecture choices that make a pres
 - [x] Opening and closing responses from the presenter controls
 - [x] Finalists chosen from vote results
 - [x] Member budgets and live member management
-- [ ] **Now:** Member screens are easy to read on a phone in light and dark mode. Today the text follows the app's color scheme while the screen keeps its own background, so dark mode (the default) shows pale text on white.
+- [x] Member screens are easy to read on a phone in light and dark mode. Without a chosen background color they match the member's mode; with one, the text contrasts with it.
 - [ ] Richer admin UI for orchestrating interactions across stages
 - [ ] Multi-select funding basis in the member screen editor
 - [ ] Stricter client-side submit gating tied to the partial-submit checkboxes

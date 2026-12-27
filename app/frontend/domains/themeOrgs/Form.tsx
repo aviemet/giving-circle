@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next"
 
 import { Grid } from "@/components"
-import { Form, Submit } from "@/components/Form"
+import { Form, Submit, type SubmitWith } from "@/components/Form"
 import { CurrencyInput, RichText, TextInput } from "@/components/Inputs"
 import { type HTTPVerb } from "@/lib/http"
 
-type ThemOrgFormData = {
+export type ThemeOrgFormData = {
 	org: Schema.ThemesOrgsFormData
 }
 
@@ -13,16 +13,18 @@ export interface ThemeOrgFormProps {
 	to: string
 	method?: HTTPVerb
 	org: Schema.ThemesOrgsFormData
+	submitWith?: SubmitWith<ThemeOrgFormData>
 }
 
-export const ThemeOrgForm = ({ to, method = "post", org }: ThemeOrgFormProps) => {
+export const ThemeOrgForm = ({ to, method = "post", org, submitWith }: ThemeOrgFormProps) => {
 	const { t } = useTranslation()
 
 	return (
-		<Form<ThemOrgFormData>
+		<Form<ThemeOrgFormData>
 			action={ to }
 			initialData={ { org } }
 			method={ method }
+			submitWith={ submitWith }
 		>
 			<Grid>
 

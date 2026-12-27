@@ -1,5 +1,4 @@
-import { memberRootDefaultProps } from "@/components/VisualEditor/components/interaction/MemberRoot"
-import { defaultBackgroundValue } from "@/components/VisualEditor/fields/backgroundImage"
+import { memberBackground, memberRootDefaultProps } from "@/components/VisualEditor/components/interaction/MemberRoot"
 import { type PuckSlideData } from "@/components/VisualEditor/lib/EditorSave/editorPersistence"
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -7,9 +6,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function mergeRootProps(props: Record<string, unknown>): Record<string, unknown> {
-	const background = isRecord(props.background)
-		? props.background
-		: memberRootDefaultProps.background ?? defaultBackgroundValue("#ffffff")
+	const background = memberBackground(isRecord(props.background) ? props.background : undefined)
 
 	return {
 		...memberRootDefaultProps,

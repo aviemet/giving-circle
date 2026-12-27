@@ -8,6 +8,7 @@ Architecture and non-obvious gotchas for this app. File names, CSS, Puck field s
 - Presentations have a slide deck (room display) and optional Interactions (member input). The public page `/:circle_slug/p/:presentation_slug` is display-only. Member input is `.../interact` (signed-in membership required).
 - At most one interaction per presentation may have `accepting_responses: true`. Open/close is only from Active Presentation Controls, not Interaction Show.
 - Member screens are Puck layouts in `member_ui` jsonb. `Interactions::MemberUiCompiler` compiles placed inputs into interaction `config` on save. Slide and member editors share one Visual Editor shell and differ by Puck config.
+- A member screen's text color is always worked out from its background color and never stored. An empty background color is meaningful: the screen follows each member's light or dark mode.
 - Interaction org fields always use `presentation.orgs`, never theme orgs. Live `finalist_org_ids` come from any interaction that outputs `org_vote_totals` (top N from `presentation.settings.finalist_count`); missing or empty responses means all presentation orgs. Do not shrink `presentations_orgs` when finalists change.
 - Responses are not unique on `(interaction, membership)`: some types (pledges) create many rows. Per-member interaction budgets live on `presentation_interaction_memberships.member_attributes`, not `presentations_memberships.funds` (presentation-scoped money only).
 - Models persist. Interaction runtime lives in `app/services/interactions/` as `Interactions::*`.

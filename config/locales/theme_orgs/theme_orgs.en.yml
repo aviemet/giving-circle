@@ -54,6 +54,13 @@ en:
       bulk_created: "%{count} Organizations successfully added to the theme"
       created: Organization was successfully added to the theme.
       destroyed: Organization was successfully removed from the theme.
+    returning:
+      back: Back
+      check_failed: The name could not be checked for matches. Nothing was saved.
+      confirm: Add to theme
+      explanation: This circle already has an organization with this name. If it is the same one, it joins this theme with the ask you entered, and keeps its current name and description.
+      explanation_in_theme: An organization with this name is already in this theme, and can only be added once. Go back unless you are adding a different organization.
+      title: Is %{name} the same organization?
     validations:
       match_owner: Theme owner and org owner must match
       uniqueness: An org may only be added to a theme once

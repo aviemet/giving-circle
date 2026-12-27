@@ -117,7 +117,7 @@ function AllocationOrgMoneyMap({
 					/>
 				)) }
 			</SimpleGrid>
-			<Text className={ clsx(classes.summary) }>
+			<Text>
 				{ t("presentations.interact.form.funds_left", { amount: remainingFormatter.format(remainingAmount) }) }
 			</Text>
 			<Checkbox
@@ -184,7 +184,7 @@ function VoteOrgMoneyMap({
 					/>
 				)) }
 			</SimpleGrid>
-			<Text className={ clsx(classes.summary) }>
+			<Text>
 				{ t("presentations.interact.form.votes_left", { votes: Math.max(remaining, 0) }) }
 			</Text>
 			<Checkbox

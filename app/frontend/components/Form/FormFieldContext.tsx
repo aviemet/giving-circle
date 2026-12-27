@@ -45,7 +45,7 @@ const SLOT_STATE_KEYS: (keyof FormComponentSlotProps)[] = [
 	"validating",
 ]
 
-function slotStateEqual(
+export function slotStateEqual(
 	a: FormComponentSlotProps | null,
 	b: FormComponentSlotProps | null
 ): boolean {

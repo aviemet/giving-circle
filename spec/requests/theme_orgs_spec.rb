@@ -107,6 +107,69 @@ RSpec.describe "ThemeOrgs", type: :request do
       expect(theme.themes_orgs.sole.ask).to eq(Money.from_amount(12_500.50))
     end
 
+    context "when the circle already has an org with the name" do
+      it "saves nothing until someone decides" do
+        theme = create(:theme, circle: @admin.circles.first)
+        create(:org, circle: theme.circle, name: "Food Bank")
+
+        expect {
+          post theme_orgs_url(theme.circle, theme), params: { org: { name: "food bank", ask: "5" } }
+        }.not_to change(Org, :count)
+
+        expect(theme.themes_orgs).to be_empty
+        expect(response).to redirect_to(new_theme_org_url(theme.circle, theme))
+        expect(session[:inertia_errors]).to eq(name: I18n.t("theme_orgs.errors.decision_needed", name: "food bank"))
+      end
+
+      it "adds the returning org with a new ask and keeps its details" do
+        theme = create(:theme, circle: @admin.circles.first)
+        org = create(:org, circle: theme.circle, name: "Food Bank", description: "Meals")
+
+        expect {
+          post theme_orgs_url(theme.circle, theme), params: {
+            org: { name: "food bank", ask: "8000", description: "Changed", decision: org.id },
+          }
+        }.not_to change(Org, :count)
+
+        expect(theme.themes_orgs.sole).to have_attributes(org:, ask: Money.from_amount(8000))
+        expect(org.reload).to have_attributes(name: "Food Bank", description: "Meals")
+        expect(response).to redirect_to(theme_org_url(theme.circle, theme, org))
+      end
+
+      it "creates a separate org when it is a different one" do
+        theme = create(:theme, circle: @admin.circles.first)
+        create(:org, circle: theme.circle, name: "Food Bank")
+
+        post theme_orgs_url(theme.circle, theme), params: { org: { name: "Food Bank", ask: "5", decision: "different" } }
+
+        expect(theme.circle.orgs.where(name: "Food Bank").count).to eq(2)
+        expect(theme.orgs.count).to eq(1)
+      end
+
+      it "does not add an org to the same theme twice" do
+        theme = create(:theme, circle: @admin.circles.first)
+        org = create(:org, circle: theme.circle, name: "Food Bank")
+        create(:themes_org, theme:, org:)
+
+        post theme_orgs_url(theme.circle, theme), params: { org: { name: "Food Bank", ask: "5", decision: org.id } }
+
+        expect(theme.themes_orgs.count).to eq(1)
+        expect(session[:inertia_errors]).to eq(name: I18n.t("theme_orgs.validations.uniqueness"))
+      end
+
+      it "refuses an org from another circle" do
+        theme = create(:theme, circle: @admin.circles.first)
+
+        expect {
+          post theme_orgs_url(theme.circle, theme), params: {
+            org: { name: "Food Bank", ask: "5", decision: create(:org, circle: create(:circle)).id },
+          }
+        }.not_to change(ThemesOrg, :count)
+
+        expect(response).to redirect_to(new_theme_org_url(theme.circle, theme))
+      end
+    end
+
     context "when importing rows" do
       it "adds every org to the theme with its ask" do
         theme = create(:theme, circle: @admin.circles.first)

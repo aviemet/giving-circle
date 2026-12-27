@@ -1,12 +1,20 @@
 import "@testing-library/jest-dom/vitest"
-import { type Errors, type ErrorBag } from "@inertiajs/core"
+import { formDataToObject, type Errors, type ErrorBag } from "@inertiajs/core"
 import { setupServer } from "msw/node"
 import React from "react"
 import { afterAll, afterEach, beforeAll, vi } from "vitest"
 
+import { theme } from "@/lib/theme"
+
 import { handlers } from "./handlers"
 
 export const server = setupServer(...handlers)
+
+// Menus hide once their button is off screen. Nothing has a size in jsdom, so every open menu would hide itself.
+theme.components = {
+	...theme.components,
+	Popover: { defaultProps: { hideDetached: false } },
+}
 
 const TestInertiaFormContext = React.createContext<Record<string, unknown> | undefined>(undefined)
 
@@ -92,10 +100,14 @@ vi.mock("@inertiajs/react", () => {
 			children,
 			action,
 			method,
+			onBefore,
+			transform = (data) => data,
 		}: {
 			children?: React.ReactNode | ((props: Record<string, unknown>) => React.ReactNode)
 			action?: string
 			method?: string
+			onBefore?: (visit: { data: Record<string, unknown> }) => unknown
+			transform?: (data: Record<string, unknown>) => Record<string, unknown>
 		}) => {
 			const slotProps = {
 				errors: {},
@@ -132,7 +144,10 @@ vi.mock("@inertiajs/react", () => {
 					{
 						action,
 						method,
-						onSubmit: (event: Event) => event.preventDefault(),
+						onSubmit: (event: React.FormEvent<HTMLFormElement>) => {
+							event.preventDefault()
+							onBefore?.({ data: transform(formDataToObject(new FormData(event.currentTarget))) })
+						},
 					},
 					formBody,
 				),
@@ -168,9 +183,10 @@ if(!("BroadcastChannel" in globalThis)) {
 }
 
 if(typeof window.matchMedia !== "function") {
-	window.matchMedia = (_query: string) => {
+	window.matchMedia = (query: string) => {
 		return {
-			matches: false,
+			// An empty query matches in every browser. Tables rely on it to show their columns.
+			matches: query === "",
 			media: "",
 			onchange: null,
 			addListener: vi.fn(),

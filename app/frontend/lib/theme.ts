@@ -2,6 +2,7 @@ import { createTheme, DEFAULT_THEME, MantineSpacingValues, mergeMantineTheme, ty
 import { themeToVars } from "@mantine/vanilla-extract"
 
 import breakpoints from "./breakpoints.mjs"
+import { variantColorResolver } from "./filledTextColor"
 
 export type PuckPalette = {
 	light: Record<string, string>
@@ -54,6 +55,7 @@ export const defaultColor = "blue"
 export const themeObject: Partial<CustomMantineTheme> = {
 	breakpoints,
 	defaultRadius: "xs",
+	variantColorResolver,
 	spacing: {
 		xxl: "calc(2.5rem * var(--mantine-scale))",
 		xs: "calc(0.5rem * var(--mantine-scale))",

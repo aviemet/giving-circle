@@ -8,6 +8,7 @@ import { activeStorageBlobRedirectUrl, IMAGE_MIME_TYPE, uploadFile } from "@/lib
 import { i18n } from "@/lib/i18n"
 
 import {
+	hasBackgroundColor,
 	normalizeBackgroundValue,
 	type BackgroundValue,
 } from "./background"
@@ -70,6 +71,7 @@ function BackgroundFieldControl({
 		})
 	}
 
+	const hasColor = hasBackgroundColor(localValue.color)
 	const hasImage = localValue.image.url.length > 0
 
 	const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -110,28 +112,43 @@ function BackgroundFieldControl({
 	return (
 		<div className={ clsx(classes.backgroundRoot) }>
 			<FieldRow label={ backgroundText("color") }>
-				<ColorInput
-					wrapper={ false }
-					name={ `${name}.color` }
-					value={ localValue.color ?? "" }
-					onChange={ (color) => updateValue({ color }) }
-					swatches={ [
-						"#2e2e2e",
-						"#868e96",
-						"#fa5252",
-						"#e64980",
-						"#be4bdb",
-						"#7950f2",
-						"#4c6ef5",
-						"#228be6",
-						"#15aabf",
-						"#12b886",
-						"#40c057",
-						"#82c91e",
-						"#fab005",
-						"#fd7e14",
-					] }
-				/>
+				<div className={ clsx(hasColor ? classes.colorRow : classes.colorRowEmpty) }>
+					<ColorInput
+						wrapper={ false }
+						name={ `${name}.color` }
+						value={ localValue.color ?? "" }
+						placeholder={ backgroundText("color_unset") }
+						onChange={ (color) => updateValue({ color }) }
+						swatches={ [
+							"#2e2e2e",
+							"#868e96",
+							"#fa5252",
+							"#e64980",
+							"#be4bdb",
+							"#7950f2",
+							"#4c6ef5",
+							"#228be6",
+							"#15aabf",
+							"#12b886",
+							"#40c057",
+							"#82c91e",
+							"#fab005",
+							"#fd7e14",
+						] }
+					/>
+					{ hasColor && (
+						<IconControlTooltip label={ backgroundText("remove_color") }>
+							<button
+								type="button"
+								className={ clsx(classes.iconButton) }
+								aria-label={ backgroundText("remove_color") }
+								onClick={ () => updateValue({ color: "" }) }
+							>
+								<TrashIcon />
+							</button>
+						</IconControlTooltip>
+					) }
+				</div>
 			</FieldRow>
 
 			<FieldRow label={ backgroundText("image") }>

@@ -44,4 +44,17 @@ describe("spotlightActions", () => {
 		expect(actions).toHaveLength(1)
 		expect(actions[0]?.label).toBe("Alpha Org")
 	})
+
+	it("shows and searches the words of a description, not its HTML", () => {
+		const values = {
+			orgs: [{ id: "1", name: "Alpha Org", slug: "alpha", description: "<p>Serves <strong>meals</strong></p>" }],
+			themes: [],
+			memberships: [],
+			templates: [],
+			presentations: [],
+		}
+
+		expect(buildSpotlightActions("serves meals", "battery-powered", values)[0]).toMatchObject({ description: "Serves meals" })
+		expect(filterSpotlightValues(values, "strong").orgs).toHaveLength(0)
+	})
 })

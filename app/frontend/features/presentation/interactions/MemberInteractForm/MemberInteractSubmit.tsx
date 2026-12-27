@@ -1,7 +1,7 @@
 import { type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Text } from "@/components"
+import { Alert, Text } from "@/components"
 import { Submit, useFormFieldError } from "@/components/Form"
 
 import { useMemberInteractionFormContext } from "../form"
@@ -24,7 +24,7 @@ export function MemberInteractSubmit({ children }: MemberInteractSubmitProps) {
 	return (
 		<>
 			{ submitError !== undefined && (
-				<Text size="sm" ta="center" c="red" mb="xs" role="alert">{ submitError }</Text>
+				<Alert variant="default" role="alert">{ submitError }</Alert>
 			) }
 			{ isPledgeMissing && (
 				<Text size="sm" ta="center" mb="xs">

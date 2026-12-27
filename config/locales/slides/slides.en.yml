@@ -102,6 +102,7 @@ en:
           attachment_fixed: Fixed
           attachment_scroll: Scroll
           color: Color
+          color_unset: Not set
           custom_size: Custom
           image: Image
           label: Background
@@ -109,6 +110,7 @@ en:
           offset_y: "Y"
           position: Position
           remove: Remove image
+          remove_color: Remove color
           repeat: Repeat
           repeat_all: All
           repeat_no: None
@@ -259,6 +261,7 @@ en:
         image:
           label: Image
           remove: Remove image
+          remove_color: Remove color
           replace: Replace
           source: Source
           upload: Upload image

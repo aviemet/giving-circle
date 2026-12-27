@@ -6,6 +6,11 @@ export const memberRoot = css`
 	overflow: visible !important;
 	height: auto !important;
 	min-height: 100%;
+
+	/* Sits on the field's own background, not on the screen's. */
+	& .mantine-Input-section {
+		color: var(--mantine-color-text);
+	}
 `
 
 export const editorHint = css`

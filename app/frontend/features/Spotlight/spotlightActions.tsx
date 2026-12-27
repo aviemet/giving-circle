@@ -1,6 +1,7 @@
 import { router } from "@inertiajs/react"
 import { type SpotlightActionData } from "@mantine/spotlight"
 
+import { htmlToText } from "@/components/DangerousHtml/sanitizeHtml"
 import {
 	DashboardIcon,
 	MembersIcon,
@@ -40,7 +41,11 @@ export function filterSpotlightValues(values: SpotlightSearchValues, query: stri
 	if(trimmedQuery === "") return values
 
 	return {
-		orgs: filterRecords(values.orgs, query, ["name", "description", "slug"]),
+		orgs: values.orgs.filter((org) => (
+			matchesQuery(org.name, trimmedQuery) ||
+			matchesQuery(htmlToText(org.description ?? ""), trimmedQuery) ||
+			matchesQuery(org.slug, trimmedQuery)
+		)),
 		themes: filterRecords(values.themes, query, ["name", "slug", "status"]),
 		memberships: values.memberships.filter((membership) => (
 			matchesQuery(membership.name, trimmedQuery) ||
@@ -137,7 +142,7 @@ export function generateSearchActions(
 		...values.orgs.map((org) => ({
 			id: `org-${org.id}`,
 			label: org.name,
-			description: org.description || org.slug,
+			description: htmlToText(org.description ?? "") || org.slug,
 			group: t("navigation.orgs"),
 			onClick: () => router.get(Routes.org(circleSlug, org.slug)),
 			leftSection: <OrgsIcon size={ 18 } />,

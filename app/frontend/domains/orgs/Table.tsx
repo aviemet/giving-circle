@@ -1,4 +1,4 @@
-import { Table, Link, type TableColumn } from "@/components"
+import { DangerousHtml, Table, Link, type TableColumn } from "@/components"
 import { EditButton } from "@/components/Button"
 import { Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
@@ -37,11 +37,8 @@ export function OrgTable({ records, pagination, model }: OrgTableProps) {
 			accessor: "description",
 			title: "Description",
 			sortable: true,
-			render: (org) => {
-				if(!params.circle_slug) return org.description
-
-				return <Link href={ Routes.org(params.circle_slug, org.slug) }>{ org.description }</Link>
-			},
+			// Not a link, because the description can have links of its own.
+			render: (org) => <DangerousHtml>{ org.description }</DangerousHtml>,
 		},
 		{
 			accessor: "actions",

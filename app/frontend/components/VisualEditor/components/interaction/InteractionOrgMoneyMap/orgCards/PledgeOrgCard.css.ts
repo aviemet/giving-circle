@@ -23,7 +23,7 @@ export const card = css`
 
 	&:focus-visible {
 		outline: 2px solid ${ vars.colors.white };
-		outline-offset: 2px;
+		outline-offset: -6px;
 	}
 `
 
@@ -49,4 +49,5 @@ export const name = css`
 	font-weight: 700;
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
+	overflow-wrap: anywhere;
 `

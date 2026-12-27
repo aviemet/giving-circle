@@ -12,7 +12,7 @@ export function IdleState() {
 		<Box className={ clsx(classes.page) }>
 			<Box className={ clsx(classes.shell) }>
 				<Title order={ 2 }>{ t("presentations.interact.idle.title") }</Title>
-				<Text c="dimmed">{ t("presentations.interact.idle.body") }</Text>
+				<Text>{ t("presentations.interact.idle.body") }</Text>
 			</Box>
 		</Box>
 	)

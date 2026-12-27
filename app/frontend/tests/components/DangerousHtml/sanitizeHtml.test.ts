@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 
-import { sanitizeHtml } from "@/components/DangerousHtml/sanitizeHtml"
+import { htmlToText, sanitizeHtml } from "@/components/DangerousHtml/sanitizeHtml"
 
 describe("components/DangerousHtml/sanitizeHtml", () => {
 	test.each([
@@ -39,5 +39,13 @@ describe("components/DangerousHtml/sanitizeHtml", () => {
 
 	test.each(["javascript:alert(1)", "JaVaScRiPt:alert(1)", "java\tscript:alert(1)", "data:text/html,x", "sms:1"])("removes the link target %s", (href) => {
 		expect(sanitizeHtml(`<a href="${href}">link</a>`)).toBe("<a>link</a>")
+	})
+})
+
+describe("components/DangerousHtml/htmlToText", () => {
+	test("keeps the words, spaces blocks apart, and decodes entities", () => {
+		expect(htmlToText("<p>Food &amp; <b>wa</b>ter</p><p>Shelter<br>Care</p>")).toBe("Food & water Shelter Care")
+		expect(htmlToText("Plain text")).toBe("Plain text")
+		expect(htmlToText("<p></p>")).toBe("")
 	})
 })

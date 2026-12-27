@@ -1,7 +1,8 @@
 module Interactions::MemberUiPresets
   DEFAULT_ROOT_SURFACE = {
     "background" => {
-      "color" => "#ffffff",
+      # No color, so the screen follows each member's light or dark mode.
+      "color" => "",
       "image" => {
         "url" => "",
         "size" => "cover",

@@ -26,6 +26,14 @@ describe("mergePuckConfig", () => {
 	})
 })
 
+describe("member text", () => {
+	test("starts without a color, so it contrasts with the background", () => {
+		expect(memberPuckConfig.components?.Heading?.defaultProps?.font?.color).toBe("")
+		expect(memberPuckConfig.components?.Text?.defaultProps?.font?.color).toBe("")
+		expect(slidePuckConfig.components?.Heading?.defaultProps?.font?.color).toBe("#FFFFFF")
+	})
+})
+
 describe("member ui fixtures", () => {
 	test("include interaction input components", () => {
 		const allocation = createAllocationMemberUi()

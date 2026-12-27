@@ -16,4 +16,14 @@ export type { MemberRootProps }
 export { InteractionOrgMoneyMap, interactionOrgMoneyMapConfig } from "./InteractionOrgMoneyMap"
 export { InteractionBooleanInput, interactionBooleanInputConfig } from "./InteractionBooleanInput"
 export { InteractionOrgReference, interactionOrgReferenceConfig } from "./InteractionOrgReference"
-export { MemberRoot, MemberRootDisplay, memberRootDefaultProps, memberRootFields } from "./MemberRoot"
+export {
+	MemberRoot,
+	MemberRootDisplay,
+	memberBackground,
+	memberBackgroundColor,
+	memberColorScheme,
+	memberRootDefaultProps,
+	memberRootFields,
+	memberTextStyle,
+	type MemberColorScheme,
+} from "./MemberRoot"

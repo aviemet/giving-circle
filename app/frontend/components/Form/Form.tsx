@@ -11,7 +11,7 @@ import {
 	type NormalizeSubmitError,
 	type SubmitWith,
 } from "./customSubmit"
-import { FormFieldProvider, useFormFieldContext } from "./FormFieldContext"
+import { FormFieldProvider, slotStateEqual, useFormFieldContext } from "./FormFieldContext"
 import { useSlotProps } from "./formFieldUtils"
 
 type InertiaFormData = Record<string, FormDataConvertible>
@@ -39,9 +39,14 @@ export interface FormProps<TFormData extends Record<string, unknown> = Record<st
 function InertiaFormSlotPropsSync() {
 	const inertiaForm = useFormContext()
 	const { setSlotProps } = useFormFieldContext()
+	const lastSyncedRef = useRef<FormComponentSlotProps | null>(null)
 
+	// Inertia passes a new object on every render. Copying an unchanged one would erase what submitWith reported.
 	useLayoutEffect(() => {
-		if(inertiaForm) setSlotProps(inertiaForm)
+		if(!inertiaForm || slotStateEqual(inertiaForm, lastSyncedRef.current)) return
+
+		lastSyncedRef.current = inertiaForm
+		setSlotProps(inertiaForm)
 	}, [inertiaForm, setSlotProps])
 
 	return null

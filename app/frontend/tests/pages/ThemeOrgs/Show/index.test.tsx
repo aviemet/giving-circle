@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react"
 import React from "react"
-import { describe, test } from "vitest"
+import { describe, expect, test } from "vitest"
 
 import ShowThemeOrg from "@/pages/ThemeOrgs/Show"
 import { createThemesOrgsShow } from "@/tests/helpers/fixtures"
@@ -14,5 +14,12 @@ describe("pages/ThemeOrgs/Show/index", () => {
 		render(<ShowThemeOrg org={ createThemesOrgsShow() } />)
 
 		screen.getByText("Org description")
+	})
+
+	test("formats the description instead of showing its HTML", () => {
+		render(<ShowThemeOrg org={ createThemesOrgsShow({ description: "<p>Serves <strong>meals</strong></p>" }) } />)
+
+		expect(screen.getByText("meals").tagName).toBe("STRONG")
+		expect(screen.queryByText(/<p>/)).not.toBeInTheDocument()
 	})
 })

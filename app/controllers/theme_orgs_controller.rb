@@ -76,15 +76,7 @@ class ThemeOrgsController < ApplicationController
   def create
     authorize Org.new(circle:)
 
-    return import_orgs if params.key?(:orgs)
-
-    org = Org.build_for_theme(theme, org_params)
-
-    if org.save
-      redirect_to theme_org_path(params[:circle_slug], params[:theme_slug], org), notice: t("theme_orgs.notices.created")
-    else
-      redirect_to new_theme_org_path(params[:circle_slug], params[:theme_slug]), inertia: { errors: org.errors }
-    end
+    params.key?(:orgs) ? import_orgs : add_org
   end
 
   # @route PATCH /:circle_slug/themes/:theme_slug/orgs/:slug (theme_org)
@@ -115,6 +107,21 @@ class ThemeOrgsController < ApplicationController
 
       theme.themes_orgs.find_by!(org:).update!(ask: org.ask || 0) if org_params.key?(:ask)
       true
+    end
+  end
+
+  # The same rules as an import, so a returning org is not added to the circle twice.
+  def add_org
+    row = params.expect(org: %i(name ask description decision)).to_h
+    theme_import = Orgs::ThemeImport.new(theme:, rows: [row])
+
+    theme_import.save
+
+    if theme_import.added_orgs.any?
+      added_org = theme_import.added_orgs.first
+      redirect_to theme_org_path(params[:circle_slug], params[:theme_slug], added_org), notice: t("theme_orgs.notices.created")
+    else
+      redirect_to new_theme_org_path(params[:circle_slug], params[:theme_slug]), inertia: { errors: theme_import.field_errors.fetch(1, {}) }
     end
   end
 

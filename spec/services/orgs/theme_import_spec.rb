@@ -69,6 +69,27 @@ RSpec.describe Orgs::ThemeImport do
     expect(theme.themes_orgs.count).to eq(1)
   end
 
+  it "exposes the orgs it added, whether new or returning" do
+    theme = create(:theme)
+    returning = create(:org, circle: theme.circle, name: "Food Bank")
+
+    result = import(theme, { name: "Food Bank", ask: 1, decision: returning.id }, { name: "River Trust", ask: 1 })
+
+    expect(result.added_orgs).to eq([returning, theme.circle.orgs.find_by!(name: "River Trust")])
+  end
+
+  it "keeps the errors of each failed row by field" do
+    theme = create(:theme)
+    org = create(:org, circle: theme.circle, name: "Food Bank")
+    create(:themes_org, theme:, org:)
+
+    result = import(theme, { name: "" }, { name: "Food Bank" }, { name: "Food Bank", decision: org.id })
+
+    expect(result.field_errors.keys).to eq([1, 2, 3])
+    expect(result.field_errors.values).to all(include(:name))
+    expect(result.field_errors[3]).to eq(name: I18n.t("theme_orgs.validations.uniqueness"))
+  end
+
   it "refuses an org from another circle" do
     theme = create(:theme)
 

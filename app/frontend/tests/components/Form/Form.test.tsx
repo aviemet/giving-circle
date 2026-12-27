@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event"
 import React, { useState } from "react"
 import { describe, expect, test } from "vitest"
 
-import { Form } from "@/components/Form"
+import { Form, Submit } from "@/components/Form"
 import { TextInput } from "@/components/Inputs"
 
 describe("components/Form/Form", () => {
@@ -78,5 +78,23 @@ describe("components/Form/Form", () => {
 			expect(emailInput.value).toBe("edited@example.com")
 		})
 	})
-})
 
+	test("keeps the errors from submitWith when the page renders again", async () => {
+		const user = userEvent.setup()
+		const renderForm = () => (
+			<MantineProvider>
+				<Form action="/test" submitWith={ () => Promise.reject({ errors: { email: "is taken" } }) }>
+					<TextInput name="user.email" label="Email" />
+					<Submit>Save</Submit>
+				</Form>
+			</MantineProvider>
+		)
+		const { rerender } = render(renderForm())
+
+		await user.click(screen.getByRole("button", { name: "Save" }))
+		expect(await screen.findByText("is taken")).toBeVisible()
+
+		rerender(renderForm())
+		expect(screen.getByText("is taken")).toBeVisible()
+	})
+})

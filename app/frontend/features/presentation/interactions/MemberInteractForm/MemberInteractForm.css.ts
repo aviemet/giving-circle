@@ -34,18 +34,20 @@ export const canvas = css`
 		width: 100%;
 		min-height: 100%;
 	}
+
+	/* iPhones zoom the page when a field with smaller text is tapped. */
+	& .mantine-Input-input {
+		font-size: max(1rem, 16px);
+	}
 `
 
 export const actions = css`
 	box-sizing: border-box;
-	width: 100%;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: stretch;
 	gap: ${ vars.spacing.sm };
 	padding-block: ${ vars.spacing.md };
-	padding-inline: clamp(1.25rem, 5vw, 4rem);
-	background-color: inherit;
 
 	& > * {
 		flex: 1 1 100%;

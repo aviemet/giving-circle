@@ -6,6 +6,18 @@ export const backgroundRoot = css`
 	row-gap: var(--puck-field-section-gap, 4px);
 `
 
+export const colorRow = css`
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) var(--puck-field-control-height, 28px);
+	align-items: stretch;
+	column-gap: var(--puck-space-2, 4px);
+	width: 100%;
+`
+
+export const colorRowEmpty = css`
+	width: 100%;
+`
+
 export const imageRow = css`
 	display: grid;
 	grid-template-columns: var(--puck-field-control-height, 28px) minmax(0, 1fr) var(--puck-field-control-height, 28px);

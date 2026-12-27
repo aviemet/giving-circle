@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next"
 
 import { Flash } from "@/components"
 import { toKebabCase } from "@/lib"
+import { filledTextColorVariables } from "@/lib/filledTextColor"
 import { useInit, usePageProps } from "@/lib/hooks"
 import { defaultColor } from "@/lib/theme"
 import { EDITOR_SEMANTIC_KEYS, EDITOR_SEMANTIC_VAR_MAP, theme as themeObject, vars, type CustomThemeOther } from "@/lib/theme"
@@ -30,14 +31,15 @@ export function UiFrameworkProvider({ children }: { children: React.ReactNode })
 	const { active_circle } = usePageProps()
 	const primaryColor = useLayoutStore((state) => state.primaryColor)
 	const setPrimaryColor = useLayoutStore((state) => state.setPrimaryColor)
+	const forcedColorScheme = useLayoutStore((state) => state.forcedColorScheme)
 
 	const theme = useMemo(() => createTheme({ ...themeObject, primaryColor }), [primaryColor])
 
 	const cssVariablesResolver = useMemo((): CSSVariablesResolver => {
 		return (resolverTheme) => {
 			const variables: Record<string, string> = {}
-			const dark: Record<string, string> = {}
-			const light: Record<string, string> = {}
+			const dark = filledTextColorVariables(resolverTheme, "dark")
+			const light = filledTextColorVariables(resolverTheme, "light")
 
 			Object.entries(vars.colors[primaryColor]).forEach(([key, val]) => {
 				if(key.match(/[0-9]/)) {
@@ -104,6 +106,7 @@ export function UiFrameworkProvider({ children }: { children: React.ReactNode })
 		<MantineProvider
 			theme={ theme }
 			defaultColorScheme="dark"
+			forceColorScheme={ forcedColorScheme }
 			cssVariablesResolver={ cssVariablesResolver }
 		>
 			<ContextMenuProvider>

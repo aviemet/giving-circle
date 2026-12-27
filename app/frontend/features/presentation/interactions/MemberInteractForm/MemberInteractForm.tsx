@@ -1,20 +1,24 @@
 import { Render } from "@puckeditor/core"
 import clsx from "clsx"
-import { useMemo, useRef, useState, type CSSProperties } from "react"
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Stack, Text, Title } from "@/components"
 import { Form } from "@/components/Form"
 import { HiddenInput } from "@/components/Inputs"
-import { memberPuckConfig } from "@/components/VisualEditor/config"
 import {
-	buildBackgroundImageStyle,
-	hasBackgroundColor,
-	normalizeBackgroundValue,
-} from "@/components/VisualEditor/fields/backgroundImage"
+	memberBackground,
+	memberBackgroundColor,
+	memberColorScheme,
+	memberTextStyle,
+} from "@/components/VisualEditor/components/interaction"
+import { memberPuckConfig } from "@/components/VisualEditor/config"
+import { buildBackgroundImageStyle, type BackgroundValue } from "@/components/VisualEditor/fields/backgroundImage"
+import { buildSpacingStyle, type BoxModelValue } from "@/components/VisualEditor/fields/spacing"
 import { responseDataFrom } from "@/domains/presentation/interactions/Form/ResponseFields"
 import { PresentationDataProvider } from "@/features/presentation/PresentationDataProvider"
 import { Routes } from "@/lib"
+import { useLayoutStore } from "@/store"
 import { type Money } from "@/types"
 
 import * as classes from "./MemberInteractForm.css"
@@ -65,21 +69,19 @@ function hasMemberUiContent(memberUi: Record<string, unknown> | null): memberUi 
 	return Array.isArray(content) && content.length > 0
 }
 
-function pageSurfaceStyle(memberUi: Record<string, unknown>): CSSProperties {
-	const root = isRecord(memberUi.root) ? memberUi.root : {}
-	const props = isRecord(root.props) ? root.props : {}
-	const background = isRecord(props.background) ? props.background : undefined
-	const resolvedBackground = normalizeBackgroundValue(
-		background ?? { color: "#ffffff" },
-	)
-	const color = hasBackgroundColor(resolvedBackground.color)
-		? resolvedBackground.color
-		: "#ffffff"
-
+function pageSurfaceStyle(background: BackgroundValue): CSSProperties {
 	return {
-		backgroundColor: color,
-		...buildBackgroundImageStyle(resolvedBackground.image),
+		backgroundColor: memberBackgroundColor(background),
+		...memberTextStyle(background),
+		...buildBackgroundImageStyle(background.image),
 	}
+}
+
+/** Lines the submit button up with the content above it. */
+function actionsStyle(spacing: BoxModelValue | undefined): CSSProperties {
+	const { marginLeft, marginRight, paddingLeft, paddingRight } = buildSpacingStyle({ spacing })
+
+	return { marginLeft, marginRight, paddingLeft, paddingRight }
 }
 
 function MemberInteractFormInner({
@@ -110,7 +112,16 @@ function MemberInteractFormInner({
 		isSubmittingRef.current = false
 	}
 
-	const surfaceStyle = useMemo(() => pageSurfaceStyle(renderData), [renderData])
+	const rootProps = renderData.root?.props
+	const background = memberBackground(rootProps?.background)
+	const colorScheme = memberColorScheme(background)
+	const setForcedColorScheme = useLayoutStore((state) => state.setForcedColorScheme)
+
+	useLayoutEffect(() => {
+		setForcedColorScheme(colorScheme)
+
+		return () => setForcedColorScheme(undefined)
+	}, [colorScheme, setForcedColorScheme])
 
 	return (
 		<MemberInteractionFormProvider
@@ -124,7 +135,7 @@ function MemberInteractFormInner({
 				action={ Routes.circlePresentationInteract(circleSlug, presentationSlug) }
 				method="patch"
 				className={ clsx(classes.page) }
-				style={ surfaceStyle }
+				style={ pageSurfaceStyle(background) }
 				onBefore={ handleBefore }
 				onFinish={ handleFinish }
 				onSuccess={ onSaved }
@@ -133,7 +144,7 @@ function MemberInteractFormInner({
 				<div className={ clsx(classes.canvas) }>
 					<Render config={ config } data={ renderData } />
 				</div>
-				<div className={ clsx(classes.actions) }>
+				<div className={ clsx(classes.actions) } style={ actionsStyle(rootProps?.spacing) }>
 					<MemberInteractSubmit>
 						{ hasExistingResponse
 							? t("presentations.interact.form.update")

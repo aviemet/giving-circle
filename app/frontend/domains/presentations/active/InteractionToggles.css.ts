@@ -7,11 +7,11 @@ export const root = css`
 export const row = css`
 	width: fit-content;
 
-	:global(.mantine-Switch-body) {
+	& .mantine-Switch-body {
 		width: fit-content;
 	}
 
-	:global(.mantine-Switch-labelWrapper) {
+	& .mantine-Switch-labelWrapper {
 		width: auto;
 		flex: 0 1 auto;
 	}
