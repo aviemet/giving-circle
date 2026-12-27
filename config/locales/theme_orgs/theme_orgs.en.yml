@@ -12,7 +12,9 @@ en:
       import_row: 'Row %{row}: %{errors}.'
       org_not_found: The chosen organization is no longer in this circle
     form:
-      ask: Ask
+      ask: Specific amount
+      ask_help_goal: Leave blank to use the theme's funding goal of %{goal}.
+      ask_help_no_goal: Leave blank for no limit. This theme has no funding goal.
       create: Create Org
       description: Description
       name: Name
@@ -58,7 +60,7 @@ en:
       back: Back
       check_failed: The name could not be checked for matches. Nothing was saved.
       confirm: Add to theme
-      explanation: This circle already has an organization with this name. If it is the same one, it joins this theme with the ask you entered, and keeps its current name and description.
+      explanation: This circle already has an organization with this name. If it is the same one, it joins this theme with the amount you entered, and keeps its current name and description.
       explanation_in_theme: An organization with this name is already in this theme, and can only be added once. Go back unless you are adding a different organization.
       title: Is %{name} the same organization?
     validations:

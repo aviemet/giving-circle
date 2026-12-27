@@ -13,7 +13,12 @@ class PresentationsController < ApplicationController
     find_by: :slug,
   )
 
-  strong_params :presentation, permit: [:name, :template_id, settings: [:finalist_count]]
+  strong_params :presentation, permit: [
+    :name,
+    :template_id,
+    :funding_goal,
+    { settings: [:finalist_count], presentations_orgs_attributes: [[:id, :ask]] },
+  ]
 
   sortable_fields %w(name theme_id)
 
@@ -104,6 +109,7 @@ class PresentationsController < ApplicationController
     authorize presentation
 
     if presentation.update(presentation_params)
+      PresentationValues::Cache.refresh_now(presentation)
       redirect_to theme_presentation_path(params[:circle_slug], params[:theme_slug], presentation), notice: t("presentations.notices.updated")
     else
       redirect_to theme_presentation_settings_path(params[:circle_slug], params[:theme_slug], presentation), inertia: { errors: presentation.errors }

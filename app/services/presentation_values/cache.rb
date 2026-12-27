@@ -26,6 +26,15 @@ module PresentationValues
         payload
       end
 
+      # For changes to settings and amounts, which can happen while the presentation is inactive.
+      def refresh_now(presentation)
+        presentation.orgs.reset
+        values = Aggregator.call(presentation)
+        return unless write_if_changed(presentation.id, values)
+
+        PresentationValuesChannel.broadcast(presentation, values)
+      end
+
       def schedule_refresh(presentation_id)
         presentation = Presentation.find_by(id: presentation_id)
         return unless presentation&.active?

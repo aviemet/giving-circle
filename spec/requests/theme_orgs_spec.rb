@@ -107,6 +107,24 @@ RSpec.describe "ThemeOrgs", type: :request do
       expect(theme.themes_orgs.sole.ask).to eq(Money.from_amount(12_500.50))
     end
 
+    it "leaves the amount blank, so the theme's goal applies and stays editable" do
+      theme = create(:theme, circle: @admin.circles.first, funding_goal_cents: 500_00)
+
+      post theme_orgs_url(theme.circle, theme), params: { org: { name: "Food Bank", ask: "" } }
+      org = theme.orgs.sole
+      get edit_theme_org_url(theme.circle, theme, org)
+
+      expect(org.ask).to eq(Money.from_amount(500))
+      expect(inertia.props[:org][:ask]).to be_nil
+      expect(inertia.props[:theme][:funding_goal]).to include(cents: 500_00)
+
+      patch theme_org_url(theme.circle, theme, org), params: { org: { ask: "80" } }
+      expect(theme.orgs.reload.sole.ask).to eq(Money.from_amount(80))
+      patch theme_org_url(theme.circle, theme, org), params: { org: { ask: "" } }
+      expect(theme.themes_orgs.sole.ask).to be_nil
+      expect(theme.themes_orgs.sole.effective_ask).to eq(Money.from_amount(500))
+    end
+
     context "when the circle already has an org with the name" do
       it "saves nothing until someone decides" do
         theme = create(:theme, circle: @admin.circles.first)
@@ -184,7 +202,7 @@ RSpec.describe "ThemeOrgs", type: :request do
         expect(flash[:notice]).to eq(I18n.t("theme_orgs.notices.bulk_created", count: 2))
         expect(theme.orgs.map(&:name)).to contain_exactly("Food Bank", "River Trust")
         expect(theme.orgs.map(&:circle).uniq).to eq([theme.circle])
-        expect(theme.themes_orgs.map(&:ask)).to contain_exactly(Money.from_amount(5000), Money.from_amount(0))
+        expect(theme.themes_orgs.map(&:ask)).to contain_exactly(Money.from_amount(5000), nil)
       end
 
       it "adds a returning org to the theme without copying it" do

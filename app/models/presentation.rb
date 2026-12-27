@@ -2,19 +2,21 @@
 #
 # Table name: presentations
 #
-#  id                 :uuid             not null, primary key
-#  active             :boolean          default(FALSE), not null
-#  element_controls   :jsonb            not null
-#  name               :string           not null
-#  settings           :jsonb
-#  slug               :string
-#  template_synced_at :datetime
-#  template_version   :integer
-#  created_at         :datetime         not null
-#  updated_at         :datetime         not null
-#  active_slide_id    :uuid
-#  template_id        :uuid
-#  theme_id           :uuid             not null
+#  id                    :uuid             not null, primary key
+#  active                :boolean          default(FALSE), not null
+#  element_controls      :jsonb            not null
+#  funding_goal_cents    :integer
+#  funding_goal_currency :string           default("USD"), not null
+#  name                  :string           not null
+#  settings              :jsonb
+#  slug                  :string
+#  template_synced_at    :datetime
+#  template_version      :integer
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  active_slide_id       :uuid
+#  template_id           :uuid
+#  theme_id              :uuid             not null
 #
 # Indexes
 #
@@ -37,6 +39,7 @@ class Presentation < ApplicationRecord
   include PgSearchable
   include SlideDeck
   include FinalistCountSetting
+  include FundingGoal
 
   pg_search_config(
     against: [:name, :template],
@@ -46,19 +49,23 @@ class Presentation < ApplicationRecord
 
   validates :name, presence: true
   validate :template_must_belong_to_circle, if: :template_id_changed?
+  validate :funding_goal_is_locked_while_live, on: :update, if: :funding_goal_cents_changed?
 
   belongs_to :theme, optional: false
   delegate :circle, to: :theme, allow_nil: true
 
   has_many :presentations_orgs, dependent: :destroy
   has_many :orgs, -> {
-    select("orgs.*, presentations_orgs.ask_cents as ask_cents, presentations_orgs.ask_currency as ask_currency")
+    select(FundingGoal.org_columns(PresentationsOrg, :presentation))
       .extending {
         def count(args = :all)
           except(:select).calculate(:count, args)
         end
       }
   }, through: :presentations_orgs
+
+  # Only changes the amounts of orgs already in the presentation.
+  accepts_nested_attributes_for :presentations_orgs, reject_if: ->(attributes) { attributes["id"].blank? }
 
   has_many :presentations_memberships, dependent: :destroy
   has_many :memberships, through: :presentations_memberships
@@ -76,6 +83,7 @@ class Presentation < ApplicationRecord
 
   belongs_to :template, optional: true
 
+  before_create :copy_funding_goal_from_theme
   after_create :sync_orgs_from_theme
   after_create :add_circle_memberships
 
@@ -189,6 +197,15 @@ class Presentation < ApplicationRecord
       Presentation::Message.copy_from_template!(presentation: self, message_template:)
     end
     mark_template_synced!
+  end
+
+  def funding_goal_is_locked_while_live
+    errors.add(:funding_goal, I18n.t("presentations.validations.amounts_locked")) if active?
+  end
+
+  # A presentation starts with the theme's amounts. Changing the theme later does not affect it.
+  def copy_funding_goal_from_theme
+    self.funding_goal ||= theme.funding_goal
   end
 
   def sync_orgs_from_theme

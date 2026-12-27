@@ -361,6 +361,34 @@ RSpec.describe Interactions::ResponseDataValidator do
     expect(response.errors[:response_data].join).to include("exceed the organization ask")
   end
 
+  it "limits pledges to the funding goal for an org without a specific amount" do
+    presentation = create(:presentation, funding_goal_cents: 500)
+    org = create(:org, circle: presentation.circle)
+    create(:presentations_org, presentation:, org:, ask_cents: nil)
+    membership = create(:membership, circle: presentation.circle)
+    presentation.add_memberships([membership])
+    interaction = create(
+      :presentation_interaction,
+      presentation:,
+      interaction_ui_template: create(:interaction_ui_template, :pledges),
+      config: InteractionConfigFixtures::PLEDGES.merge(
+        "settings" => { "allow_non_finalists" => true, "allow_over_ask" => false },
+      ),
+    )
+
+    within_goal, over_goal = [500, 501].map do |amount_cents|
+      build_response(
+        interaction:,
+        membership:,
+        response_data: { pledges: [{ org_id: org.id, amount_cents: }], anonymous: false },
+      )
+    end
+
+    expect(within_goal).to be_valid
+    expect(over_goal).not_to be_valid
+    expect(over_goal.errors[:response_data].join).to include("exceed the organization ask")
+  end
+
   it "accepts pledges that exceed the org ask when over-ask is allowed" do
     presentation = create(:presentation)
     org = create(:org, circle: presentation.circle)

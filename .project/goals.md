@@ -37,6 +37,7 @@ A SaaS product that any giving circle can sign up for and use to run its giving,
 - [x] An organization's ask is saved with its theme when added, edited, or imported
 - [x] An organization can return for funding: each theme keeps its own entry and ask, and importing a name the circle already has asks whether it is the same organization
 - [x] Adding a single organization to a theme offers the same choice as importing, so a returning organization is not added twice.
+- [x] A theme or presentation can set one funding goal for all of its organizations, and an organization that needs a specific amount can have its own
 - [ ] **Next:** Members can see the funding activity of past themes: which organizations were considered, what they asked for, and what the official distribution gave them.
 
 ## Slides and templates

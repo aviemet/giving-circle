@@ -147,6 +147,17 @@ RSpec.describe "/themes", type: :request do
         expect(theme.name).to eq(new_attributes[:name])
       end
 
+      it "sets the funding goal, which counts toward the total ask" do
+        theme = create(:theme)
+        create(:themes_org, theme:, org: create(:org, circle: theme.circle), ask_cents: nil)
+        create(:themes_org, theme:, org: create(:org, circle: theme.circle), ask_cents: 100_00)
+
+        patch theme_url(theme.circle, theme), params: { theme: { funding_goal: "500" } }
+        get theme_url(theme.circle, theme)
+
+        expect(inertia.props[:theme]).to include(total_ask_cents: 600_00)
+      end
+
       it "redirects to the theme" do
         theme = create(:theme)
         new_attributes = attributes_for(:theme)

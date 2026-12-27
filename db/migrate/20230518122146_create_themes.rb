@@ -8,6 +8,8 @@ class CreateThemes < ActiveRecord::Migration[7.0]
       t.datetime :published_at
       t.integer :status, default: 0
 
+      t.monetize :funding_goal, amount: { null: true, default: nil }
+
       t.string :slug, index: { unique: true }
 
       t.timestamps

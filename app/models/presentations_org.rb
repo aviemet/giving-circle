@@ -24,11 +24,17 @@ class PresentationsOrg < ApplicationRecord
   belongs_to :presentation
   belongs_to :org
 
-  before_validation :copy_ask_value
+  before_validation :copy_ask_value, on: :create
 
-  monetize :ask_cents, numericality: { greater_than_or_equal_to: 0 }
+  monetize :ask_cents, allow_nil: true, numericality: { greater_than_or_equal_to: 0 }
+
+  validate :ask_is_locked_while_live, on: :update, if: :ask_cents_changed?
 
   private
+
+  def ask_is_locked_while_live
+    errors.add(:ask, I18n.t("presentations.validations.amounts_locked")) if presentation&.active?
+  end
 
   def copy_ask_value
     return unless ask.nil? && presentation&.theme && org

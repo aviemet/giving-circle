@@ -3,10 +3,10 @@ class ApplicationSerializer < Oj::Serializer
 
   identifier
 
-  def self.currency_for(field)
+  def self.currency_for(field, from: field)
     type "Money"
     define_method(field) do
-      money = @object.send(field)
+      money = @object.send(from)
 
       return nil if money.nil?
 

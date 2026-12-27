@@ -11,7 +11,7 @@ import { useFindOrgMatches } from "@/queries"
 
 interface NewThemeOrgProps {
 	org: Schema.ThemesOrgsFormData
-	theme: Schema.ThemesInertiaShare
+	theme: Schema.ThemesFunding
 }
 
 interface PendingOrg {
@@ -87,7 +87,7 @@ const NewThemeOrg = ({ org, theme }: NewThemeOrgProps) => {
 
 				{ /* Stays mounted during the question, so going back keeps what was typed. */ }
 				<Box hidden={ pendingOrg !== undefined }>
-					<ThemeOrgForm to={ createUrl } org={ org } submitWith={ handleSubmit } />
+					<ThemeOrgForm to={ createUrl } org={ org } fundingGoal={ theme.funding_goal } submitWith={ handleSubmit } />
 				</Box>
 			</Section>
 		</Page>

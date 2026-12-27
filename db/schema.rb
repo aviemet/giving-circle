@@ -345,6 +345,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_190000) do
     t.uuid "active_slide_id"
     t.datetime "created_at", null: false
     t.jsonb "element_controls", default: {}, null: false
+    t.integer "funding_goal_cents"
+    t.string "funding_goal_currency", default: "USD", null: false
     t.string "name", null: false
     t.jsonb "settings", default: {}
     t.string "slug"
@@ -461,6 +463,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_190000) do
     t.uuid "circle_id", null: false
     t.datetime "created_at", null: false
     t.text "description"
+    t.integer "funding_goal_cents"
+    t.string "funding_goal_currency", default: "USD", null: false
     t.string "heading"
     t.string "name", null: false
     t.datetime "published_at"

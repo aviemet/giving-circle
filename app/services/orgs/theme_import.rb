@@ -81,7 +81,7 @@ class Orgs::ThemeImport
   # The existing org keeps its own name and description.
   def new_round(row, org_id)
     org = @circle.orgs.find_by(id: org_id)
-    ThemesOrg.new(theme: @theme, org:, ask: row[:ask].presence || 0) if org
+    ThemesOrg.new(theme: @theme, org:, ask: row[:ask].presence) if org
   end
 
   def add_name_error(number, message)

@@ -95,7 +95,12 @@ en:
       blank_presentation: Blank presentation
       create: Create Presentation
       finalist_count: Number of finalists
+      funding_goal: Funding goal per organization
+      funding_goal_help: Applies to every organization without a specific amount. Leave blank for no limit.
       name: Name
+      org_amounts: Specific amounts
+      org_amounts_help: Leave blank to use the funding goal.
+      org_amounts_locked: Amounts cannot be changed while the presentation is live.
       start_from_template: Start from Presentation Template
       update: Update Presentation
     index:
@@ -486,3 +491,5 @@ en:
         applied: Slides are up to date with the template.
         outdated: The template changed while you were reviewing it. Please check the updates again.
       title: Template updates
+    validations:
+      amounts_locked: cannot be changed while the presentation is live

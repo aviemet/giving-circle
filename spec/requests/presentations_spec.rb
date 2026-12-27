@@ -165,6 +165,37 @@ RSpec.describe "/presentations", type: :request do
         expect(presentation.settings.finalist_count).to eq(3)
       end
 
+      it "changes the amounts and the stored totals" do
+        theme = create(:theme, funding_goal_cents: 500_00)
+        create(:themes_org, theme:, org: create(:org, circle: theme.circle), ask_cents: 200_00)
+        presentation = create(:presentation, theme:)
+        entry = presentation.presentations_orgs.sole
+        expect(PresentationValues::Cache.fetch(presentation.id)[:leverage]).to include(total_ask_cents: 200_00)
+
+        patch theme_presentation_url(presentation.circle, theme, presentation), params: {
+          presentation: { funding_goal: "750", presentations_orgs_attributes: { "0" => { id: entry.id, ask: "" } } },
+        }
+
+        expect(presentation.reload.funding_goal).to eq(Money.from_amount(750))
+        expect(presentation.orgs.sole.ask).to eq(Money.from_amount(750))
+        expect(PresentationValues::Cache.fetch(presentation.id)[:leverage]).to include(total_ask_cents: 750_00)
+      end
+
+      it "does not change amounts while live, or the amounts of another presentation" do
+        presentation = create(:presentation, funding_goal_cents: 500_00, active: true)
+        foreign_entry = create(:presentations_org, ask_cents: 100_00)
+        url = theme_presentation_url(presentation.circle, presentation.theme, presentation)
+
+        patch url, params: { presentation: { funding_goal: "750" } }
+        expect(session[:inertia_errors]).to include(:funding_goal)
+
+        patch url, params: { presentation: { presentations_orgs_attributes: { "0" => { id: foreign_entry.id, ask: "5" } } } }
+        expect(response).to have_http_status(:not_found)
+
+        expect(presentation.reload.funding_goal).to eq(Money.from_amount(500))
+        expect(foreign_entry.reload.ask).to eq(Money.from_amount(100))
+      end
+
       it "redirects to the presentation" do
         presentation = create(:presentation)
 

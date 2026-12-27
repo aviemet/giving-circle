@@ -14,5 +14,5 @@ class Themes::Orgs::RoundSerializer < ApplicationSerializer
     themes_org.theme.name
   end
 
-  currency_for(:ask)
+  currency_for(:ask, from: :effective_ask)
 end

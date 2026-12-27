@@ -49,7 +49,7 @@ class ThemeOrgsController < ApplicationController
 
     render inertia: "ThemeOrgs/New", props: {
       org: Themes::Orgs::FormDataSerializer.render(Org.new),
-      theme: theme.render(:inertia_share),
+      theme: theme.render(:funding),
     }
   end
 
@@ -58,7 +58,7 @@ class ThemeOrgsController < ApplicationController
     authorize org
     render inertia: "ThemeOrgs/Edit", props: {
       org: Themes::Orgs::EditSerializer.render(org),
-      theme: theme.render(:inertia_share),
+      theme: theme.render(:funding),
     }
   end
 
@@ -105,7 +105,7 @@ class ThemeOrgsController < ApplicationController
     Org.transaction do
       raise ActiveRecord::Rollback unless org.update(org_params)
 
-      theme.themes_orgs.find_by!(org:).update!(ask: org.ask || 0) if org_params.key?(:ask)
+      theme.themes_orgs.find_by!(org:).update!(ask: org.ask) if org_params.key?(:ask)
       true
     end
   end

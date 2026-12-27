@@ -2,19 +2,21 @@
 #
 # Table name: presentations
 #
-#  id                 :uuid             not null, primary key
-#  active             :boolean          default(FALSE), not null
-#  element_controls   :jsonb            not null
-#  name               :string           not null
-#  settings           :jsonb
-#  slug               :string
-#  template_synced_at :datetime
-#  template_version   :integer
-#  created_at         :datetime         not null
-#  updated_at         :datetime         not null
-#  active_slide_id    :uuid
-#  template_id        :uuid
-#  theme_id           :uuid             not null
+#  id                    :uuid             not null, primary key
+#  active                :boolean          default(FALSE), not null
+#  element_controls      :jsonb            not null
+#  funding_goal_cents    :integer
+#  funding_goal_currency :string           default("USD"), not null
+#  name                  :string           not null
+#  settings              :jsonb
+#  slug                  :string
+#  template_synced_at    :datetime
+#  template_version      :integer
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  active_slide_id       :uuid
+#  template_id           :uuid
+#  theme_id              :uuid             not null
 #
 # Indexes
 #

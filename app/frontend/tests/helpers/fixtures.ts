@@ -50,6 +50,14 @@ export function createThemeInertiaShare(overrides?: Partial<Schema.ThemesInertia
 	}
 }
 
+export function createThemesFunding(overrides?: Partial<Schema.ThemesFunding>): Schema.ThemesFunding {
+	return {
+		...createThemeInertiaShare(),
+		funding_goal: { amount: 5000, cents: 500_000, currency_iso: "USD" },
+		...overrides,
+	}
+}
+
 export function createCircleInertiaShare(overrides?: Partial<Schema.CirclesInertiaShare>): Schema.CirclesInertiaShare {
 	return {
 		id: "circle-1",
@@ -419,6 +427,7 @@ export function createPresentationsFormData(overrides?: Partial<Schema.Presentat
 			finalist_count: 5,
 		},
 		slides: [],
+		presentations_orgs_attributes: [],
 		theme_id: "theme-1",
 		template_id: "",
 		id: "presentation-1",

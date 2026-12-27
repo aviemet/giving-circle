@@ -13,7 +13,7 @@ class Themes::ShowSerializer < Themes::PersistedSerializer
   end
 
   attribute :total_ask_cents, type: :number do
-    theme.themes_orgs.sum(:ask_cents)
+    theme.orgs.sum(&:ask_cents)
   end
 
   attribute :total_ask_currency, type: :string do

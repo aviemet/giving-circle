@@ -1001,7 +1001,12 @@
         "blank_presentation": "Blank presentation",
         "create": "Create Presentation",
         "finalist_count": "Number of finalists",
+        "funding_goal": "Funding goal per organization",
+        "funding_goal_help": "Applies to every organization without a specific amount. Leave blank for no limit.",
         "name": "Name",
+        "org_amounts": "Specific amounts",
+        "org_amounts_help": "Leave blank to use the funding goal.",
+        "org_amounts_locked": "Amounts cannot be changed while the presentation is live.",
         "start_from_template": "Start from Presentation Template",
         "update": "Update Presentation"
       },
@@ -1459,6 +1464,9 @@
           "outdated": "The template changed while you were reviewing it. Please check the updates again."
         },
         "title": "Template updates"
+      },
+      "validations": {
+        "amounts_locked": "cannot be changed while the presentation is live"
       }
     },
     "settings": {
@@ -2314,7 +2322,9 @@
         "org_not_found": "The chosen organization is no longer in this circle"
       },
       "form": {
-        "ask": "Ask",
+        "ask": "Specific amount",
+        "ask_help_goal": "Leave blank to use the theme's funding goal of %{goal}.",
+        "ask_help_no_goal": "Leave blank for no limit. This theme has no funding goal.",
         "create": "Create Org",
         "description": "Description",
         "name": "Name",
@@ -2367,7 +2377,7 @@
         "back": "Back",
         "check_failed": "The name could not be checked for matches. Nothing was saved.",
         "confirm": "Add to theme",
-        "explanation": "This circle already has an organization with this name. If it is the same one, it joins this theme with the ask you entered, and keeps its current name and description.",
+        "explanation": "This circle already has an organization with this name. If it is the same one, it joins this theme with the amount you entered, and keeps its current name and description.",
         "explanation_in_theme": "An organization with this name is already in this theme, and can only be added once. Go back unless you are adding a different organization.",
         "title": "Is %{name} the same organization?"
       },
@@ -2383,6 +2393,8 @@
       "form": {
         "create": "Create Theme",
         "description": "Description",
+        "funding_goal": "Funding goal per organization",
+        "funding_goal_help": "Applies to every organization without a specific amount. Leave blank for no limit. Existing presentations keep their own amounts.",
         "heading": "Heading",
         "name": "Name",
         "update": "Update Theme"

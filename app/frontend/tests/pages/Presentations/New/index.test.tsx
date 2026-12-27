@@ -23,6 +23,7 @@ describe("pages/Presentations/New/index", () => {
 			active: true,
 			name: "",
 			slides: [],
+			presentations_orgs_attributes: [],
 			template_id: "",
 			theme_id: "theme-1",
 			settings: { finalist_count: 5 },

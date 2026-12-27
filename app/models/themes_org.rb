@@ -32,11 +32,16 @@ class ThemesOrg < ApplicationRecord
   belongs_to :theme, optional: false
   belongs_to :org, optional: false
 
-  monetize :ask_cents, numericality: { greater_than_or_equal_to: 0 }
+  # A specific amount for this org. Without one, the theme's funding goal applies.
+  monetize :ask_cents, allow_nil: true, numericality: { greater_than_or_equal_to: 0 }
 
   scope :includes_associated, -> { includes([:theme, :org]) }
 
   accepts_nested_attributes_for :org
+
+  def effective_ask
+    ask.nil? || ask.zero? ? theme.funding_goal : ask
+  end
 
   private
 

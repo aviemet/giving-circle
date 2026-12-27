@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { Grid } from "@/components"
 import { Form, Submit } from "@/components/Form"
-import { Textarea, TextInput } from "@/components/Inputs"
+import { CurrencyInput, Textarea, TextInput } from "@/components/Inputs"
 import { type HTTPVerb } from "@/lib/http"
 
 type ThemeFormData = {
@@ -33,6 +33,15 @@ export function ThemeForm({ to, method = "post", theme }: ThemeFormProps) {
 				</Grid.Col>
 				<Grid.Col>
 					<Textarea name="theme.description" label={ t("themes.form.description") } />
+				</Grid.Col>
+				<Grid.Col>
+					<CurrencyInput
+						name="theme.funding_goal"
+						label={ t("themes.form.funding_goal") }
+						description={ t("themes.form.funding_goal_help") }
+						min={ 0 }
+						decimalScale={ 2 }
+					/>
 				</Grid.Col>
 
 				<Grid.Col>

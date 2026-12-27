@@ -6,6 +6,8 @@ en:
     form:
       create: Create Theme
       description: Description
+      funding_goal: Funding goal per organization
+      funding_goal_help: Applies to every organization without a specific amount. Leave blank for no limit. Existing presentations keep their own amounts.
       heading: Heading
       name: Name
       update: Update Theme

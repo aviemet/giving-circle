@@ -30,7 +30,7 @@ RSpec.describe ThemesOrg do
     end
 
     it "is invalid with invalid attributes" do
-      %i(ask_cents org theme).each do |attr|
+      %i(org theme).each do |attr|
         expect(build(:themes_org, attr => nil)).not_to be_valid
       end
     end
@@ -53,7 +53,7 @@ RSpec.describe ThemesOrg do
   end
 
   describe "Attributes" do
-    it { is_expected.to monetize(:ask) }
+    it { is_expected.to monetize(:ask).allow_nil }
   end
 
   describe "Associations" do

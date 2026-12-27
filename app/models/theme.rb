@@ -2,16 +2,18 @@
 #
 # Table name: themes
 #
-#  id           :uuid             not null, primary key
-#  description  :text
-#  heading      :string
-#  name         :string           not null
-#  published_at :datetime
-#  slug         :string
-#  status       :integer          default(0)
-#  created_at   :datetime         not null
-#  updated_at   :datetime         not null
-#  circle_id    :uuid             not null
+#  id                    :uuid             not null, primary key
+#  description           :text
+#  funding_goal_cents    :integer
+#  funding_goal_currency :string           default("USD"), not null
+#  heading               :string
+#  name                  :string           not null
+#  published_at          :datetime
+#  slug                  :string
+#  status                :integer          default(0)
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  circle_id             :uuid             not null
 #
 # Indexes
 #
@@ -24,6 +26,7 @@
 #
 class Theme < ApplicationRecord
   include BooleanTimestamp
+  include FundingGoal
 
   extend FriendlyId
   friendly_id :name, use: [:slugged, :history]
@@ -45,7 +48,7 @@ class Theme < ApplicationRecord
   has_many :themes_orgs, dependent: :destroy
   has_many :orgs, -> {
     # Merge ask values from join table onto org records
-    select("orgs.*, themes_orgs.ask_cents as ask_cents, themes_orgs.ask_currency as ask_currency")
+    select(FundingGoal.org_columns(ThemesOrg, :theme))
       .includes(:circle)
       # Override count method which would error with the above select statement
       .extending {

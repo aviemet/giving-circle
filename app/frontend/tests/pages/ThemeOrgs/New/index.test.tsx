@@ -10,14 +10,14 @@ import {
 	createOrgsFormData,
 	createOrgsImportMatch,
 	createOrgsWithRounds,
-	createThemeInertiaShare,
+	createThemesFunding,
 	createThemesOrgsRound,
 } from "@/tests/helpers/fixtures"
 import { server } from "@/tests/helpers/mockServer"
 import { registerActiveCircleAndThemeLifecycle } from "@/tests/helpers/pageTestLifecycle"
 import { render } from "@/tests/helpers/utils"
 
-const theme = createThemeInertiaShare()
+const theme = createThemesFunding()
 
 async function submitName(name: string) {
 	const user = userEvent.setup()

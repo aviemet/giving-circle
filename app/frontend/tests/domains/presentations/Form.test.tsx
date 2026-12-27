@@ -1,6 +1,6 @@
-import { screen } from "@testing-library/react"
+import { screen, waitFor } from "@testing-library/react"
 import React from "react"
-import { describe, test } from "vitest"
+import { describe, expect, test } from "vitest"
 
 import { PresentationForm } from "@/domains/presentations/Form"
 import { createPresentationsFormData, createTemplatesIndex } from "@/tests/helpers/fixtures"
@@ -29,5 +29,44 @@ describe("domains/presentations/Form", () => {
 		)
 		screen.getByRole("button", { name: "Update Presentation" })
 		screen.getByLabelText("Number of finalists")
+	})
+
+	describe("funding amounts", () => {
+		const orgAmounts = [
+			{ id: "entry-1", org_name: "Food Bank", ask: 250 },
+			{ id: "entry-2", org_name: "River Trust" },
+		]
+
+		test("shows the goal and each organization's specific amount", async () => {
+			render(
+				<PresentationForm
+					to="/presentations/1"
+					method="put"
+					presentation={ createPresentationsFormData({
+						active: false,
+						funding_goal: 500,
+						presentations_orgs_attributes: orgAmounts,
+					}) }
+				/>,
+			)
+
+			await waitFor(() => expect(screen.getByLabelText<HTMLInputElement>("Food Bank").value).toBe("250"))
+			expect(screen.getByLabelText<HTMLInputElement>("Funding goal per organization").value).toBe("500")
+			expect(screen.getByLabelText<HTMLInputElement>("River Trust").value).toBe("")
+		})
+
+		test("locks the amounts while the presentation is live", () => {
+			render(
+				<PresentationForm
+					to="/presentations/1"
+					method="put"
+					presentation={ createPresentationsFormData({ active: true, presentations_orgs_attributes: orgAmounts }) }
+				/>,
+			)
+
+			expect(screen.getByLabelText("Funding goal per organization")).toBeDisabled()
+			expect(screen.getByLabelText("Food Bank")).toBeDisabled()
+			expect(screen.getByLabelText("Name")).toBeEnabled()
+		})
 	})
 })

@@ -33,8 +33,11 @@ class Org < ApplicationRecord
   validates :name, presence: true
 
   attribute :ask_cents
+  attribute :own_ask_cents
   attribute :ask_currency
   monetize :ask_cents, allow_blank: true, allow_nil: true, numericality: { greater_than_or_equal_to: 0 }
+
+  monetize :own_ask_cents, with_model_currency: :ask_currency, allow_nil: true, disable_validation: true
 
   belongs_to :circle
 
@@ -50,7 +53,7 @@ class Org < ApplicationRecord
   def self.build_for_theme(theme, attributes)
     new(attributes).tap do |org|
       org.circle = theme.circle
-      org.themes_orgs.build(theme:, ask: org.ask || 0)
+      org.themes_orgs.build(theme:, ask: org.ask)
     end
   end
 end
