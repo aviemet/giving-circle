@@ -28,7 +28,7 @@ A SaaS product that any giving circle can sign up for and use to run its giving,
 - [x] One circle's data cannot be reached from another circle, and tests prove it for every circle-owned resource.
 - [x] Admins can make a member with an account a circle admin, and remove admins. A circle always keeps at least one.
 - [x] Admins can invite members by email, and accepting links a new or existing account to the right membership
-- [ ] **Next:** Members can sign in and find their circles, themes, and presentations. Today the circle list only includes circles where the user has a role.
+- [x] Members can sign in and find their circles, themes, and live presentations
 - [ ] **Next:** Users can finish resetting a forgotten password in the app's own UI. Only the request page has been built.
 
 ## Themes and organizations
@@ -38,7 +38,8 @@ A SaaS product that any giving circle can sign up for and use to run its giving,
 - [x] An organization can return for funding: each theme keeps its own entry and ask, and importing a name the circle already has asks whether it is the same organization
 - [x] Adding a single organization to a theme offers the same choice as importing, so a returning organization is not added twice.
 - [x] A theme or presentation can set one funding goal for all of its organizations, and an organization that needs a specific amount can have its own
-- [ ] **Next:** Members can see the funding activity of past themes: which organizations were considered, what they asked for, and what the official distribution gave them.
+- [x] Members can see which organizations a theme considers, or considered, and what each can receive
+- [ ] **Next:** Members can see what the official distribution of a past theme gave each organization.
 
 ## Slides and templates
 

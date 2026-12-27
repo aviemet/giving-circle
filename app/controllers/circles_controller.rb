@@ -1,7 +1,10 @@
 class CirclesController < ApplicationController
   skip_before_action :authenticate_user!, only: [:about]
 
-  expose :circles, from: :current_user
+  # Circles where the user has a role, and circles they are a member of.
+  expose :circles, -> {
+    Circle.where(id: current_user.circles.pluck(:id)).or(current_user.member_circles).includes(:memberships).order(:name)
+  }
   expose :circle, id: -> { params[:circle_slug] }, scope: -> { Circle.includes_associated }, find_by: :slug
 
   strong_params :circle, permit: [:name]
@@ -13,14 +16,17 @@ class CirclesController < ApplicationController
     authorize circles
 
     render inertia: "Circles/Index", props: {
-      circles: -> { circles.render(:index) },
+      available_circles: -> { circles.render(:index) },
+      live_presentations: -> { LivePresentations.for(user: current_user).render(:live) },
       recent_themes: -> { Themes::DashboardSerializer.render(RecentThemes.for(user: current_user)) },
+      can_create_circle: policy(Circle.new).create?,
     }
   end
 
   # @route GET /:circle_slug (circle)
   def show
-    authorize circle
+    authorize circle, :visit?
+    return show_to_member unless policy(circle).show?
 
     render inertia: "Circles/Show", props: {
       circle: -> { circle.render(:show) },
@@ -86,5 +92,17 @@ class CirclesController < ApplicationController
 
     circle.destroy
     redirect_to circles_url, notice: t("circles.notices.destroyed")
+  end
+
+  private
+
+  def show_to_member
+    disable_menu_rendering
+
+    render inertia: "Circles/Member", props: {
+      circle: -> { circle.render(:persisted) },
+      themes: -> { circle.themes.visible_to_members.includes(:circle).order(:name).render(:persisted) },
+      live_presentations: -> { LivePresentations.for(user: current_user).where(theme: circle.themes).render(:live) },
+    }
   end
 end

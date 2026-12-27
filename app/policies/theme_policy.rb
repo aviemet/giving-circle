@@ -8,6 +8,11 @@ class ThemePolicy < ApplicationPolicy
     true
   end
 
+  # Opens the theme's page, which shows less to members than to admins and editors.
+  def visit?
+    show? || (circle_member? && Theme.visible_to_members.exists?(record.id))
+  end
+
   def show?
     update?
   end

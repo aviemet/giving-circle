@@ -17,6 +17,16 @@ RSpec.describe RecentThemes do
       expect(described_class.for(user: user).size).to eq(limit)
     end
 
+    it "includes the themes of circles the user is a member of, without drafts" do
+      own_draft = create(:theme, circle:, status: :draft)
+      membership = create(:membership, person: user.person)
+      visible = create(:theme, circle: membership.circle, status: :current)
+      create(:theme, circle: membership.circle, status: :draft)
+      create(:theme, status: :current)
+
+      expect(described_class.for(user:)).to eq([visible, own_draft])
+    end
+
     it "orders current themes before past themes" do
       past = create(:theme, circle: circle, status: :past, name: "Past")
       current = create(:theme, circle: circle, status: :current, name: "Current")

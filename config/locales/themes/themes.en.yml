@@ -17,6 +17,10 @@ en:
         themes: Themes
       newTheme: New Theme
       title: Themes
+    member:
+      ask: 'Ask: %{amount}'
+      noOrganizations: No organizations have been added yet.
+      organizations: Organizations
     new:
       title: New Theme
     notices:

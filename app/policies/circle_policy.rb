@@ -6,6 +6,11 @@ class CirclePolicy < ApplicationPolicy
     user.present?
   end
 
+  # Opens the circle's page, which shows less to members than to admins.
+  def visit?
+    show? || circle_member?
+  end
+
   def about?
     true
   end

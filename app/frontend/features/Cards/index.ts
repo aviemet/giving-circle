@@ -1,5 +1,7 @@
 export { CardContainer } from "./CardContainer"
 export { CircleCard } from "./CircleCard"
+export { LivePresentationCard } from "./LivePresentationCard"
+export { MemberOrgCard } from "./MemberOrgCard"
 export { NewCircleCard } from "./NewCircleCard"
 export { OrgCard } from "./OrgCard"
 export { PresentationCard } from "./PresentationCard"

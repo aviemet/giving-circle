@@ -2,6 +2,7 @@ import { AppSpotlight } from "@/features"
 
 import { AppLayout as BareAppLayout } from "./AppLayout"
 import { AuthLayout as BareAuthLayout } from "./AuthLayout"
+import { MemberLayout as BareMemberLayout } from "./MemberLayout"
 import { PresentationLayout as BarePresentationLayout } from "./PresentationLayout"
 import { Providers } from "./Providers"
 import { PublicLayout as BarePublicLayout } from "./PublicLayout"
@@ -13,6 +14,7 @@ import "@/lib/i18n"
 export const LAYOUTS = {
 	"auth": "auth",
 	"app": "app",
+	"member": "member",
 	"public": "public",
 	"presentation": "presentation",
 	"publicPresentation": "publicPresentation",
@@ -48,6 +50,16 @@ export const AppLayout = ({ children }: LayoutProps) => {
 			<BareAppLayout>
 				{ children }
 			</BareAppLayout>
+		</LayoutWrapper>
+	)
+}
+
+export const MemberLayout = ({ children }: LayoutProps) => {
+	return (
+		<LayoutWrapper>
+			<BareMemberLayout>
+				{ children }
+			</BareMemberLayout>
 		</LayoutWrapper>
 	)
 }

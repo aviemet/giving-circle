@@ -3,16 +3,16 @@ class Circles::FontPolicy < ApplicationPolicy
   end
 
   def index?
-    circle_member?
+    circle_role?
   end
 
   def create?
-    circle_member?
+    circle_role?
   end
 
   private
 
-  def circle_member?
+  def circle_role?
     return false unless user
 
     return true if user.has_role?(:super_admin)

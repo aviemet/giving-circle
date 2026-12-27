@@ -70,6 +70,11 @@ class Membership < ApplicationRecord
 
   scope :includes_associated, -> { includes([]) }
 
+  # Memberships that a person is on, as the primary or an additional member.
+  scope :including_person, ->(person_id) {
+    where(person_id:).or(where(id: MembershipsPerson.where(person_id:).select(:membership_id)))
+  }
+
   accepts_nested_attributes_for :person
 
   def members

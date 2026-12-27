@@ -3,6 +3,7 @@ import {
 	AuthLayout,
 	PublicLayout,
 	AppLayout,
+	MemberLayout,
 	PresentationLayout,
 	LayoutProps,
 	UnformattedLayout,
@@ -12,6 +13,7 @@ import {
 const LAYOUT_COMPONENTS: Record<keyof typeof LAYOUTS, ({ children }: LayoutProps) => React.JSX.Element> = {
 	"auth": AuthLayout,
 	"app": AppLayout,
+	"member": MemberLayout,
 	"presentation": PresentationLayout,
 	"public": PublicLayout,
 	"publicPresentation": PublicPresentationLayout,

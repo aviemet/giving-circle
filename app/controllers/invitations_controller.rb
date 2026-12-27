@@ -25,7 +25,7 @@ class InvitationsController < ApplicationController
 
     if acceptance.call
       sign_in(acceptance.user) unless user_signed_in?
-      redirect_to about_circle_path(invitation.circle), notice: t("invitations.notices.accepted", circle: invitation.circle.name)
+      redirect_to circle_path(invitation.circle), notice: t("invitations.notices.accepted", circle: invitation.circle.name)
     else
       redirect_to invitation_path(token: params[:token]), inertia: { errors: acceptance.errors }
     end

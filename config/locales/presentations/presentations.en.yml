@@ -416,6 +416,10 @@ en:
           unknown_reducer: "%{path}.reducer '%{reducer}' is not a known reducer"
           unknown_type: "%{path}.type '%{type}' is not a known field type"
         slide_slug_required: Must include slide_slug when trigger type is slide
+    live:
+      join: Join
+      join_named: Join %{name}
+      title: Live Now
     new:
       title: New Presentation
     notices:

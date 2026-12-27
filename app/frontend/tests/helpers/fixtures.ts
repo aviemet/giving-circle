@@ -58,6 +58,36 @@ export function createThemesFunding(overrides?: Partial<Schema.ThemesFunding>): 
 	}
 }
 
+export function createCirclesIndex(overrides?: Partial<Schema.CirclesIndex>): Schema.CirclesIndex {
+	return {
+		...createCirclePersisted(),
+		memberships_count: 0,
+		...overrides,
+	}
+}
+
+export function createPresentationsLive(overrides?: Partial<Schema.PresentationsLive>): Schema.PresentationsLive {
+	return {
+		id: "presentation-1",
+		name: "Spring Vote",
+		slug: "spring-vote",
+		theme_name: "Housing",
+		circle: createCirclesOptions(),
+		...overrides,
+	}
+}
+
+export function createThemesOrgsMember(overrides?: Partial<Schema.ThemesOrgsMember>): Schema.ThemesOrgsMember {
+	return {
+		id: "org-1",
+		name: "Food Bank",
+		slug: "food-bank",
+		description: "Meals for families",
+		ask: { amount: 5000, cents: 500_000, currency_iso: "USD" },
+		...overrides,
+	}
+}
+
 export function createCircleInertiaShare(overrides?: Partial<Schema.CirclesInertiaShare>): Schema.CirclesInertiaShare {
 	return {
 		id: "circle-1",

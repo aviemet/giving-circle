@@ -74,8 +74,16 @@ class User < ApplicationRecord
 
   validates :email, presence: true
 
+  # Circles where the user has a role. Roles grant permissions, which being a member does not.
   def circles
     Circle.with_roles(Circle.find_roles.pluck(:name), self).includes(:themes, :memberships)
+  end
+
+  # Circles where the user is on an active membership.
+  def member_circles
+    return Circle.none if person_id.nil?
+
+    Circle.where(id: Membership.where(active: true).including_person(person_id).select(:circle_id))
   end
 
   # Per table query limit for pagination

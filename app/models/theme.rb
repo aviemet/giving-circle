@@ -58,5 +58,6 @@ class Theme < ApplicationRecord
       }
   }, through: :themes_orgs
 
+  scope :visible_to_members, -> { where.not(status: :draft) }
   scope :includes_associated, -> { includes([:circle, :presentations, :themes_orgs, { presentations: :slides }]) }
 end

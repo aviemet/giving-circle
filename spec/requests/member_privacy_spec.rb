@@ -58,7 +58,45 @@ RSpec.describe "Member privacy", type: :request do
     end
   end
 
+  describe "the pages a member can open" do
+    it "leave out other members, drafts, and presentations that are not live" do
+      circle = create(:circle)
+      other_member = create_private_member(circle)
+      theme = create(:theme, circle:, status: :current, name: "Open Theme")
+      create(:theme, circle:, status: :draft, name: "Unannounced Theme")
+      user = sign_in_with_role
+      membership = create(:membership, circle:, person: user.person, funds_cents: 123_456)
+      create(:presentation, theme:, name: "Quiet Rehearsal")
+      live = create(:presentation, theme:, name: "Live Vote", active: true)
+      create(:presentation, theme:, name: "Someone Else's Vote", active: true).presentations_memberships.find_by!(membership:).destroy!
+
+      [circles_path, circle_path(circle), theme_path(circle, theme)].each do |path|
+        get path
+
+        expect(response).to be_successful
+        expect(response.body).to include("Open Theme")
+        expect(inertia.props[:live_presentations].pluck(:id)).to eq([live.id])
+        expect(response.body).not_to include("Unannounced Theme")
+        expect(response.body).not_to include("Quiet Rehearsal")
+        expect(response.body).not_to include(other_member.slug)
+        expect(response.body).not_to include("123456")
+        expect_no_member_data
+      end
+    end
+  end
+
   describe "circle search" do
+    it "is refused to members" do
+      circle = create(:circle)
+      create_private_member(circle)
+      create(:membership, circle:, person: sign_in_with_role.person)
+
+      get api_circle_spotlights_path(circle_slug: circle.slug)
+
+      expect(response).to have_http_status(:forbidden)
+      expect_no_member_data
+    end
+
     it "is refused to users outside the circle" do
       circle = create(:circle)
       create_private_member(circle)

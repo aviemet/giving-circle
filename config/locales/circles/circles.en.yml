@@ -13,6 +13,7 @@ en:
       membersCount_other: "%{count} members"
       newCircle: New circle
       newCircleCard: Create a circle
+      noCircles: You are not in a circle yet. Ask an admin of your circle for an invitation.
       recentThemesTitle: Recent and Upcoming Themes
       themePublishedOn: Published %{date}
       themePublishedUpcoming: Upcoming
@@ -25,6 +26,9 @@ en:
       themesCount_other: "%{count} themes"
       title: Dashboard
       totalGivenPlaceholder: 'Total given: --'
+    member:
+      noThemes: This circle has no themes to show yet.
+      themes: Themes
     new:
       title: New Circle
     notices:

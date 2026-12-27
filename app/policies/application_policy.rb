@@ -62,6 +62,11 @@ class ApplicationPolicy
     user.present? && circle.present? && user.has_role?(:admin, circle)
   end
 
+  # Being a member only opens the pages made for members. It grants nothing that a role does.
+  def circle_member?
+    user.present? && circle.present? && user.member_circles.exists?(circle.id)
+  end
+
   # The circle that owns the record. Records without one are left to super admins.
   def circle
     record.circle if record.respond_to?(:circle)

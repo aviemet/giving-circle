@@ -17,11 +17,17 @@ class RecentThemes
   end
 
   def call
-    themes = @user.circles.includes(:themes).flat_map(&:themes)
     themes.sort_by { |theme| sort_key(theme) }.first(LIMIT)
   end
 
   private
+
+  # Drafts are only for circles where the user has a role.
+  def themes
+    Theme.where(circle_id: @user.circles.pluck(:id))
+      .or(Theme.visible_to_members.where(circle_id: @user.member_circles.select(:id)))
+      .includes(:circle)
+  end
 
   def sort_key(theme)
     priority = STATUS_PRIORITY.fetch(theme.status, 99)

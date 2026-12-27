@@ -31,7 +31,8 @@ class ThemesController < ApplicationController
 
   # @route GET /:circle_slug/themes/:theme_slug (theme)
   def show
-    authorize theme
+    authorize theme, :visit?
+    return show_to_member unless policy(theme).show?
 
     render inertia: "Themes/Show", props: {
       theme: -> { theme.render(:show) },
@@ -99,5 +100,17 @@ class ThemesController < ApplicationController
 
     theme.destroy
     redirect_to circle_themes_path(params[:circle_slug]), notice: t("themes.notices.destroyed")
+  end
+
+  private
+
+  def show_to_member
+    disable_menu_rendering
+
+    render inertia: "Themes/Member", props: {
+      theme: -> { theme.render(:persisted) },
+      orgs: -> { Themes::Orgs::MemberSerializer.render(theme.orgs.order(:name)) },
+      live_presentations: -> { LivePresentations.for(user: current_user).where(theme:).render(:live) },
+    }
   end
 end

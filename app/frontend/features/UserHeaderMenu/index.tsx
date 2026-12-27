@@ -36,9 +36,9 @@ export function UserHeaderMenu() {
 				</Menu.Target>
 
 				<Menu.Dropdown>
-					{ circles && circles.length > 0 && <>
-						<Text><Link href={ Routes.circles() }>{ t("navigation.circles") }</Link></Text>
+					<Text><Link href={ Routes.circles() }>{ t("navigation.circles") }</Link></Text>
 
+					{ circles && circles.length > 0 && <>
 						{ circles.slice(0, 4).map(circle => (
 							<Menu.Link
 								key={ circle.id }

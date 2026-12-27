@@ -24,6 +24,14 @@ RSpec.describe Circles::FontPolicy, type: :policy do
     expect(policy.create?).to be(false)
   end
 
+  it "denies members without a role" do
+    membership = create(:membership)
+    policy = described_class.new(create(:user, person: membership.person), membership.circle)
+
+    expect(policy.index?).to be(false)
+    expect(policy.create?).to be(false)
+  end
+
   it "allows super admins" do
     circle = create(:circle)
     user = create(:user)

@@ -67,6 +67,20 @@ RSpec.describe "Circle admin access", type: :request do
     expect(statuses.reject { |_path, status| status == 302 }).to be_empty
   end
 
+  it "opens only the circle and theme pages to a member" do
+    circle = create(:circle)
+    pages = admin_pages(circle)
+    user = create(:user)
+    user.confirm
+    create(:membership, circle:, person: user.person)
+    circle.themes.sole.update!(status: :current)
+    sign_in user
+
+    opened = pages.select { |path| get(path) == 200 }
+
+    expect(opened).to contain_exactly(circle_path(circle), theme_path(circle, circle.themes.sole))
+  end
+
   it "adds an organization to the admin's circle" do
     circle = create(:circle)
     sign_in_admin_of(circle)

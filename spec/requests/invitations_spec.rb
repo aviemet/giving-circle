@@ -26,7 +26,7 @@ RSpec.describe "Accepting an invitation", type: :request do
 
     accept(token, password: "Complex1!")
 
-    expect(response).to redirect_to(about_circle_path(invitation.circle))
+    expect(response).to redirect_to(circle_path(invitation.circle))
     user = User.find_by!(email: "ana@example.com")
     expect(user).to have_attributes(person: invitation.person, confirmed?: true)
     expect(controller.current_user).to eq(user)

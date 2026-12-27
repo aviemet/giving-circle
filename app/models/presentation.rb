@@ -123,14 +123,7 @@ class Presentation < ApplicationRecord
   def membership_for_user(user)
     return if user.blank? || user.person_id.blank?
 
-    memberships
-      .left_outer_joins(:memberships_people)
-      .where(
-        "memberships.person_id = :person_id OR memberships_people.person_id = :person_id",
-        person_id: user.person_id,
-      )
-      .distinct
-      .first
+    memberships.including_person(user.person_id).first
   end
 
   def available_funds_for(membership)
