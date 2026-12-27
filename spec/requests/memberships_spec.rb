@@ -153,4 +153,42 @@ RSpec.describe "/members", type: :request do
       expect(flash[:notice]).to eq(I18n.t("memberships.notices.destroyed"))
     end
   end
+
+  describe "DELETE a member who has responded" do
+    login_super_admin
+
+    it "keeps every selected member and explains why" do
+      circle = @admin.circles.first
+      presentation = create(:presentation, theme: create(:theme, circle:))
+      responder, other = create_list(:membership, 2, circle:)
+      presentation.add_memberships(Membership.where(id: responder.id))
+      create(
+        :presentation_interaction_response,
+        presentation_interaction: create(:presentation_interaction, presentation:),
+        membership: responder,
+      )
+
+      delete circle_memberships_path(circle), params: { ids: [other.id, responder.id] }
+
+      expect(response).to redirect_to(circle_memberships_path(circle))
+      expect(flash[:alert]).to include(responder.name)
+      expect(Membership.where(id: [responder, other])).to contain_exactly(responder, other)
+    end
+  end
+
+  describe "DELETE several" do
+    login_super_admin
+
+    it "destroys only the selected records in this circle" do
+      circle = @admin.circles.first
+      selected = create_list(:membership, 2, circle:)
+      kept = create(:membership, circle:)
+      elsewhere = create(:membership)
+
+      delete circle_memberships_path(circle), params: { ids: [*selected, elsewhere].map(&:id) }
+
+      expect(response).to redirect_to(circle_memberships_path(circle))
+      expect(Membership.where(id: [*selected, kept, elsewhere])).to contain_exactly(kept, elsewhere)
+    end
+  end
 end

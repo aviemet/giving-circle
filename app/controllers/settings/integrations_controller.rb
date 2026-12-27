@@ -74,9 +74,12 @@ module Admin
       end
     end
 
+    # @route DELETE /settings/:circle_slug/integrations (settings_integrations)
     # @route DELETE /settings/:circle_slug/integrations/:id (settings_integration)
     def destroy
-      integration.destroy!
+      doomed_integrations = params[:id] ? [integration] : circle.integrations.where(id: params.expect(ids: []))
+      Integration.transaction { doomed_integrations.each(&:destroy!) }
+
       redirect_to settings_integrations_path(circle), notice: t("integrations.notices.destroyed")
     end
   end

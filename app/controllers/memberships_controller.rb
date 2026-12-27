@@ -81,10 +81,13 @@ class MembershipsController < ApplicationController
   # @route DELETE /:circle_slug/memberships (circle_memberships)
   # @route DELETE /:circle_slug/memberships/:slug (membership)
   def destroy
-    authorize membership
+    doomed_memberships = params[:slug] ? [membership] : circle.memberships.where(id: params.expect(ids: []))
+    doomed_memberships.each { |doomed_membership| authorize doomed_membership }
+    Membership.transaction { doomed_memberships.each(&:destroy!) }
 
-    membership.destroy!
     redirect_to circle_memberships_path(params[:circle_slug]), notice: t("memberships.notices.destroyed")
+  rescue ActiveRecord::RecordNotDestroyed => e
+    redirect_to circle_memberships_path(params[:circle_slug]), alert: e.record.errors.full_messages.to_sentence
   end
 
 end

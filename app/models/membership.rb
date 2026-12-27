@@ -46,6 +46,9 @@ class Membership < ApplicationRecord
 
   monetize :funds_cents
 
+  # Must run before the dependent associations below are destroyed
+  before_destroy :keep_when_responses_exist, unless: :destroyed_by_association
+
   belongs_to :circle
 
   validates :name, presence: true
@@ -70,6 +73,13 @@ class Membership < ApplicationRecord
   end
 
   private
+
+  def keep_when_responses_exist
+    return unless Presentation::InteractionResponse.exists?(membership_id: id)
+
+    errors.add(:base, I18n.t("memberships.validations.has_responses", name:))
+    throw :abort
+  end
 
   def set_default_funds
     self.funds_cents ||= 0

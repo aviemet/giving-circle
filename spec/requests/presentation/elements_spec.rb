@@ -195,4 +195,21 @@ RSpec.describe "Presentations::Elements", type: :request do
       )
     end
   end
+
+  describe "DELETE several" do
+    login_super_admin
+
+    it "destroys only the selected elements" do
+      selected = create_list(:presentation_element, 2)
+      kept = create(:presentation_element)
+
+      delete theme_presentation_elements_path(presentation.circle, presentation.theme, presentation),
+        params: { ids: selected.map(&:id) }
+
+      expect(response).to redirect_to(
+        theme_presentation_elements_path(presentation.circle, presentation.theme, presentation),
+      )
+      expect(Presentation::Element.where(id: [*selected, kept])).to contain_exactly(kept)
+    end
+  end
 end

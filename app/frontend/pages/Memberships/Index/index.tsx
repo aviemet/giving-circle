@@ -83,7 +83,7 @@ const MembershipsIndex = ({ memberships, pagination }: MembershipIndexProps) => 
 									icon: <UploadIcon size={ 16 } />,
 								},
 							],
-							deleteRoute: "hi",
+							deleteRoute: Routes.circleMemberships(params.circle_slug),
 						} }
 					>
 						<MembershipTable

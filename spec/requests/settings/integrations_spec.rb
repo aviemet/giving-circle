@@ -41,4 +41,20 @@ RSpec.describe "Settings::Integrations", type: :request do
       expect(response).to redirect_to(edit_settings_integration_path(circle, Integration.last))
     end
   end
+
+  describe "DELETE several" do
+    login_super_admin
+
+    it "destroys only the selected records in this circle" do
+      circle = @admin.circles.first
+      selected = create_list(:integration, 2, circle:)
+      kept = create(:integration, circle:)
+      elsewhere = create(:integration)
+
+      delete settings_integrations_path(circle), params: { ids: [*selected, elsewhere].map(&:id) }
+
+      expect(response).to redirect_to(settings_integrations_path(circle))
+      expect(Integration.where(id: [*selected, kept, elsewhere])).to contain_exactly(kept, elsewhere)
+    end
+  end
 end

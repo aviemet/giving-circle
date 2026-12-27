@@ -35,4 +35,20 @@ RSpec.describe "Settings::MessageTemplates", type: :request do
       expect(response).to redirect_to(edit_settings_message_template_path(circle, MessageTemplate.last))
     end
   end
+
+  describe "DELETE several" do
+    login_super_admin
+
+    it "destroys only the selected records in this circle" do
+      circle = @admin.circles.first
+      selected = create_list(:message_template, 2, circle:)
+      kept = create(:message_template, circle:)
+      elsewhere = create(:message_template)
+
+      delete settings_message_templates_path(circle), params: { ids: [*selected, elsewhere].map(&:id) }
+
+      expect(response).to redirect_to(settings_message_templates_path(circle))
+      expect(MessageTemplate.where(id: [*selected, kept, elsewhere])).to contain_exactly(kept, elsewhere)
+    end
+  end
 end

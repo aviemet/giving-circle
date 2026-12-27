@@ -98,7 +98,12 @@ const ShowTheme = ({ theme }: ShowThemeProps) => {
 					<Divider my="xs" />
 					<CardContainer>
 						{ theme.orgs.map(org => (
-							<OrgCard key={ org.id } org={ org } />
+							<OrgCard
+								key={ org.id }
+								org={ org }
+								circleSlug={ params.circle_slug }
+								themeSlug={ params.theme_slug }
+							/>
 						)) }
 					</CardContainer>
 				</Section>

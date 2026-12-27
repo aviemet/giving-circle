@@ -62,6 +62,12 @@
         "search": "Search",
         "submit": "Submit"
       },
+      "confirm_delete": {
+        "body": "This cannot be undone.",
+        "selected_one": "Delete 1 selected item?",
+        "selected_other": "Delete %{count} selected items?",
+        "title": "Delete \"%{name}\"?"
+      },
       "dynamic_fields": {
         "add_item": "Add item",
         "remove_item": "Remove item %{index}"
@@ -555,6 +561,9 @@
         "created": "Membership was successfully created.",
         "destroyed": "Membership was successfully destroyed.",
         "updated": "Membership was successfully updated."
+      },
+      "validations": {
+        "has_responses": "%{name} has responded in a presentation and cannot be deleted."
       }
     },
     "message_templates": {
@@ -862,6 +871,11 @@
             "name": "Name",
             "number": "Number",
             "votes": "Votes"
+          },
+          "confirm_remove": {
+            "body": "Their funds and votes for this presentation will be removed. They stay in the circle.",
+            "confirm": "Remove",
+            "title": "Remove %{name} from this presentation?"
           },
           "notices": {
             "added": "Members were added.",
@@ -1387,10 +1401,7 @@
       "deck": {
         "actions": "Slide actions",
         "add": "Add slide",
-        "cancel": "Cancel",
         "delete": "Delete",
-        "delete_body": "This cannot be undone.",
-        "delete_title": "Delete \"%{title}\"?",
         "drag": "Drag to reorder",
         "duplicate": "Duplicate",
         "edit": "Edit",
@@ -1490,6 +1501,7 @@
           }
         },
         "fields": {
+          "advanced": "Advanced",
           "alignment": {
             "center": "Center",
             "justify": "Justify",
@@ -1782,8 +1794,7 @@
             "fine_tune": {
               "align_self": "Align self",
               "flex_grow": "Flex grow",
-              "flex_shrink": "Flex shrink",
-              "title": "Fine tune"
+              "flex_shrink": "Flex shrink"
             },
             "label": "Size",
             "labels": {
@@ -2018,6 +2029,27 @@
         "template": "Template",
         "update": "Update Slide"
       },
+      "layouts": {
+        "choose": "Choose a layout",
+        "names": {
+          "allocation": "Allocation board",
+          "blank": "Blank",
+          "organizations": "Organizations",
+          "results": "Results",
+          "timer": "Timer",
+          "title": "Title",
+          "two_columns": "Two columns"
+        },
+        "text": {
+          "heading": "Heading",
+          "left_column": "Left column",
+          "organizations": "Participating Organizations",
+          "results": "Results",
+          "right_column": "Right column",
+          "subtitle": "Subtitle",
+          "title": "Presentation title"
+        }
+      },
       "new": {
         "title": "New Slide"
       },
@@ -2137,6 +2169,12 @@
       }
     },
     "theme_orgs": {
+      "confirm_remove": {
+        "action": "Remove from theme",
+        "body": "The organization stays in the circle.",
+        "confirm": "Remove",
+        "title": "Remove %{name} from this theme?"
+      },
       "form": {
         "create": "Create Org",
         "description": "Description",

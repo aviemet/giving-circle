@@ -75,10 +75,13 @@ class Presentations::ElementsController < ApplicationController
     end
   end
 
+  # @route DELETE /:circle_slug/themes/:theme_slug/presentations/:presentation_slug/elements (theme_presentation_elements)
   # @route DELETE /:circle_slug/themes/:theme_slug/presentations/:presentation_slug/elements/:slug (theme_presentation_element)
   def destroy
-    authorize presentation_element, policy_class: Presentation::ElementPolicy
-    presentation_element.destroy!
+    doomed_elements = params[:slug] ? [presentation_element] : Presentation::Element.where(id: params.expect(ids: []))
+    doomed_elements.each { |element| authorize element, policy_class: Presentation::ElementPolicy }
+    Presentation::Element.transaction { doomed_elements.each(&:destroy!) }
+
     redirect_to theme_presentation_elements_path(presentation.circle, presentation.theme, presentation),
       notice: t("presentations.elements.notices.destroyed")
   end

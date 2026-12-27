@@ -52,6 +52,10 @@ en:
           name: Name
           number: Number
           votes: Votes
+        confirm_remove:
+          body: Their funds and votes for this presentation will be removed. They stay in the circle.
+          confirm: Remove
+          title: Remove %{name} from this presentation?
         notices:
           added: Members were added.
           removed: Member was removed.

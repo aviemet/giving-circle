@@ -22,3 +22,5 @@ en:
       created: Membership was successfully created.
       destroyed: Membership was successfully destroyed.
       updated: Membership was successfully updated.
+    validations:
+      has_responses: "%{name} has responded in a presentation and cannot be deleted."

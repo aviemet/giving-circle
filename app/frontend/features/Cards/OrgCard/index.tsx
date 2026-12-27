@@ -1,17 +1,35 @@
+import { router } from "@inertiajs/react"
+import { useTranslation } from "react-i18next"
+
 import { ActionIcon, Card, Group, Image, Menu, Money, Text } from "@/components"
 import { DotsIcon, EditIcon, TrashIcon } from "@/components/Icons"
-import { rem } from "@/lib"
+import { useConfirmDelete } from "@/components/Modal"
+import { rem, Routes } from "@/lib"
 
 interface OrgCardProps {
 	org: Schema.OrgsPersisted | Schema.ThemesOrgsShow
+	circleSlug: string
+	themeSlug: string
 }
 
 function isThemesOrgsShow(org: Schema.OrgsPersisted | Schema.ThemesOrgsShow): org is Schema.ThemesOrgsShow {
 	return "ask" in org
 }
 
-export function OrgCard({ org }: OrgCardProps) {
+export function OrgCard({ org, circleSlug, themeSlug }: OrgCardProps) {
+	const { t } = useTranslation()
+	const confirmDelete = useConfirmDelete()
+
 	if(!org.id) return <></>
+
+	const handleRemove = () => {
+		confirmDelete({
+			title: t("theme_orgs.confirm_remove.title", { name: org.name }),
+			body: t("theme_orgs.confirm_remove.body"),
+			confirmLabel: t("theme_orgs.confirm_remove.confirm"),
+			onConfirm: () => router.delete(Routes.themeOrg(circleSlug, themeSlug, org.slug)),
+		})
+	}
 
 	return (
 		<Card withBorder shadow="sm" radius="md" >
@@ -43,8 +61,9 @@ export function OrgCard({ org }: OrgCardProps) {
 							<Menu.Item
 								leftSection={ <TrashIcon style={ { width: rem(14), height: rem(14) } } /> }
 								color="red"
+								onClick={ handleRemove }
 							>
-								Delete Org
+								{ t("theme_orgs.confirm_remove.action") }
 							</Menu.Item>
 						</Menu.Dropdown>
 					</Menu>

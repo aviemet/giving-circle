@@ -76,9 +76,12 @@ module Admin
       end
     end
 
+    # @route DELETE /settings/:circle_slug/message_templates (settings_message_templates)
     # @route DELETE /settings/:circle_slug/message_templates/:slug (settings_message_template)
     def destroy
-      message_template.destroy!
+      doomed_message_templates = params[:slug] ? [message_template] : circle.message_templates.where(id: params.expect(ids: []))
+      MessageTemplate.transaction { doomed_message_templates.each(&:destroy!) }
+
       redirect_to settings_message_templates_path(circle), notice: t("message_templates.notices.destroyed")
     end
   end

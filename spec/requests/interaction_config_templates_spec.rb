@@ -138,4 +138,18 @@ RSpec.describe "InteractionConfigTemplates", type: :request do
       expect(response).to redirect_to(settings_interaction_templates_path(circle))
     end
   end
+
+  describe "DELETE several" do
+    it "destroys only the selected records in this circle" do
+      circle = @admin.circles.first
+      selected = create_list(:interaction_config_template, 2, circle:)
+      kept = create(:interaction_config_template, circle:)
+      elsewhere = create(:interaction_config_template)
+
+      delete settings_interaction_templates_path(circle), params: { ids: [*selected, elsewhere].map(&:id) }
+
+      expect(response).to redirect_to(settings_interaction_templates_path(circle))
+      expect(InteractionConfigTemplate.where(id: [*selected, kept, elsewhere])).to contain_exactly(kept, elsewhere)
+    end
+  end
 end

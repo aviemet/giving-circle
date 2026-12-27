@@ -4,6 +4,7 @@ import { modals } from "@mantine/modals"
 import { useTranslation } from "react-i18next"
 
 import { Text } from "@/components"
+import { useConfirmDelete } from "@/components/Modal"
 import { CardContainer } from "@/features/Cards"
 import { useInit } from "@/lib/hooks"
 import { useDeleteDeckSlide, useDuplicateDeckSlide, useUpdateDeckSlide, type SlideDeck } from "@/queries"
@@ -23,6 +24,7 @@ interface DeckBuilderProps {
 
 export function DeckBuilder({ deck, slides, emptyText }: DeckBuilderProps) {
 	const { t } = useTranslation()
+	const confirmDelete = useConfirmDelete()
 	const notifyError = useDeckErrorNotification()
 	const reorderSlides = useReorderSlides(deck, slides)
 
@@ -67,11 +69,8 @@ export function DeckBuilder({ deck, slides, emptyText }: DeckBuilderProps) {
 	}
 
 	const handleDelete = (slide: Schema.SlidesDeck, slideTitle: string) => {
-		modals.openConfirmModal({
-			title: t("slides.deck.delete_title", { title: slideTitle }),
-			children: <Text>{ t("slides.deck.delete_body") }</Text>,
-			labels: { confirm: t("slides.deck.delete"), cancel: t("slides.deck.cancel") },
-			confirmProps: { color: "red" },
+		confirmDelete({
+			title: t("common.confirm_delete.title", { name: slideTitle }),
 			onConfirm: () => deleteMutation.mutate({ slideSlug: slide.slug }),
 		})
 	}

@@ -2,6 +2,7 @@ import { router } from "@inertiajs/react"
 import { useTranslation } from "react-i18next"
 
 import { Menu, Money, Table, type TableColumn } from "@/components"
+import { useConfirmDelete } from "@/components/Modal"
 import { Routes } from "@/lib"
 
 interface MembersTableProps {
@@ -20,6 +21,7 @@ export function MembersTable({
 	records,
 }: MembersTableProps) {
 	const { t } = useTranslation()
+	const confirmDelete = useConfirmDelete()
 
 	const columns: TableColumn<Schema.PresentationsActiveMember>[] = [
 		{
@@ -81,9 +83,14 @@ export function MembersTable({
 						</Menu.Link>
 						<Menu.Item
 							color="red"
-							onClick={ () => router.delete(
-								Routes.themePresentationMembership(circleSlug, themeSlug, presentationSlug, member.id),
-							) }
+							onClick={ () => confirmDelete({
+								title: t("presentations.active.members.confirm_remove.title", { name: member.name }),
+								body: t("presentations.active.members.confirm_remove.body"),
+								confirmLabel: t("presentations.active.members.confirm_remove.confirm"),
+								onConfirm: () => router.delete(
+									Routes.themePresentationMembership(circleSlug, themeSlug, presentationSlug, member.id),
+								),
+							}) }
 						>
 							{ t("presentations.active.members.actions.remove") }
 						</Menu.Item>

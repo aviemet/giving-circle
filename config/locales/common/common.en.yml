@@ -11,6 +11,11 @@ en:
       save: Save
       search: Search
       submit: Submit
+    confirm_delete:
+      body: This cannot be undone.
+      selected_one: Delete 1 selected item?
+      selected_other: Delete %{count} selected items?
+      title: Delete "%{name}"?
     dynamic_fields:
       add_item: Add item
       remove_item: Remove item %{index}

@@ -1,6 +1,11 @@
 ---
 en:
   theme_orgs:
+    confirm_remove:
+      action: Remove from theme
+      body: The organization stays in the circle.
+      confirm: Remove
+      title: Remove %{name} from this theme?
     form:
       create: Create Org
       description: Description

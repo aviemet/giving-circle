@@ -5,3 +5,4 @@ export {
 	type NavigationInterruptModalProps,
 	type NavigationInterruptProps,
 } from "./NavigationInterrupt"
+export { useConfirmDelete } from "./useConfirmDelete"

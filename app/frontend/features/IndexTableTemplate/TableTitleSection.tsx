@@ -1,8 +1,10 @@
 import { router } from "@inertiajs/react"
 import clsx from "clsx"
+import { useTranslation } from "react-i18next"
 
 import { Menu, Group, Divider, Button, Link } from "@/components"
 import { TrashIcon, DotsIcon } from "@/components/Icons"
+import { useConfirmDelete } from "@/components/Modal"
 import { useTableContext } from "@/components/Table"
 
 import * as classes from "./IndexPage.css"
@@ -25,14 +27,22 @@ export interface IndexTableTitleSectionProps {
 }
 
 export function IndexTableTitleSection({ children, contextMenu }: IndexTableTitleSectionProps) {
+	const { t } = useTranslation()
 	const { selectedRecordIds } = useTableContext()
+	const confirmDelete = useConfirmDelete()
 
 	const deleteRecords = () => {
-		if(!contextMenu?.deleteRoute) return
+		const deleteRoute = contextMenu?.deleteRoute
+		if(!deleteRoute) return
 
-		router.visit(contextMenu.deleteRoute, {
-			method: "delete",
-			data: { ids: selectedRecordIds },
+		confirmDelete({
+			title: selectedRecordIds.length === 1
+				? t("common.confirm_delete.selected_one")
+				: t("common.confirm_delete.selected_other", { count: selectedRecordIds.length }),
+			onConfirm: () => router.visit(deleteRoute, {
+				method: "delete",
+				data: { ids: selectedRecordIds },
+			}),
 		})
 	}
 
@@ -83,7 +93,7 @@ export function IndexTableTitleSection({ children, contextMenu }: IndexTableTitl
 						<Divider />
 
 						<Menu.Item leftSection={ <TrashIcon size={ 14 } color="red" /> } onClick={ deleteRecords }>
-							Delete
+							{ t("common.actions.delete") }
 						</Menu.Item>
 					</> }
 

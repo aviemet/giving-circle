@@ -4,10 +4,7 @@ en:
     deck:
       actions: Slide actions
       add: Add slide
-      cancel: Cancel
       delete: Delete
-      delete_body: This cannot be undone.
-      delete_title: Delete "%{title}"?
       drag: Drag to reorder
       duplicate: Duplicate
       edit: Edit
@@ -94,6 +91,7 @@ en:
         timer:
           label: Timer
       fields:
+        advanced: Advanced
         alignment:
           center: Center
           justify: Justify
@@ -342,7 +340,6 @@ en:
             align_self: Align self
             flex_grow: Flex grow
             flex_shrink: Flex shrink
-            title: Fine tune
           label: Size
           labels:
             clamp_max: Max
@@ -531,6 +528,24 @@ en:
       order: Order
       template: Template
       update: Update Slide
+    layouts:
+      choose: Choose a layout
+      names:
+        allocation: Allocation board
+        blank: Blank
+        organizations: Organizations
+        results: Results
+        timer: Timer
+        title: Title
+        two_columns: Two columns
+      text:
+        heading: Heading
+        left_column: Left column
+        organizations: Participating Organizations
+        results: Results
+        right_column: Right column
+        subtitle: Subtitle
+        title: Presentation title
     new:
       title: New Slide
     notices:

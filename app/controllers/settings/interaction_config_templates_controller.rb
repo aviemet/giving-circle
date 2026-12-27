@@ -93,9 +93,12 @@ module Admin
       end
     end
 
+    # @route DELETE /settings/:circle_slug/interaction_templates (settings_interaction_templates)
     # @route DELETE /settings/:circle_slug/interaction_templates/:slug (settings_interaction_template)
     def destroy
-      interaction_config_template.destroy!
+      doomed_interaction_config_templates = params[:slug] ? [interaction_config_template] : circle.interaction_config_templates.where(id: params.expect(ids: []))
+      InteractionConfigTemplate.transaction { doomed_interaction_config_templates.each(&:destroy!) }
+
       redirect_to settings_interaction_templates_path(circle), notice: t("interaction_config_templates.notices.destroyed")
     end
 

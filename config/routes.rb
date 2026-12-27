@@ -60,7 +60,7 @@ Rails.application.routes.draw do
         patch path, to: "#{path}#update"
       end
 
-      resources :integrations, only: [:index, :new, :create, :edit, :update, :destroy]
+      resources :integrations, only: [:index, :new, :create, :edit, :update, :destroy], concerns: [:bulk_delete]
       get "mail", to: redirect(status: 301) { |params, _req|
         "/settings/#{params[:circle_slug]}/integrations"
       }
@@ -73,14 +73,16 @@ Rails.application.routes.draw do
         path: "interaction_templates",
         param: :slug,
         as: :interaction_templates,
-        shallow: false do
+        shallow: false,
+        concerns: [:bulk_delete] do
         member do
           get "member_ui/edit", action: :edit_member_ui, as: :edit_member_ui
         end
       end
       resources :message_templates,
         param: :slug,
-        shallow: false
+        shallow: false,
+        concerns: [:bulk_delete]
       namespace :templates do
         get ":template_slug/slides/:slug/edit", to: "slides#edit", as: :edit_slide
         post ":template_slug/slides", to: "slides#create", as: :create_slide
@@ -171,7 +173,8 @@ Rails.application.routes.draw do
             param: :slug,
             shallow: false,
             as: :elements,
-            controller: "presentations/elements"
+            controller: "presentations/elements",
+            concerns: [:bulk_delete]
 
           get "messaging", to: "presentations/messages#index", as: :messaging
           resources :presentation_messages,
