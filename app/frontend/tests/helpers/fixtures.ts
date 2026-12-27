@@ -377,6 +377,15 @@ export function createSlidesIndex(overrides?: Partial<Schema.SlidesIndex>): Sche
 	}
 }
 
+export function createSlidesDeck(overrides?: Partial<Schema.SlidesDeck>): Schema.SlidesDeck {
+	return {
+		id: "slide-1",
+		slug: "slide-1",
+		title: "Slide 1",
+		...overrides,
+	}
+}
+
 export function createPresentationsFormData(overrides?: Partial<Schema.PresentationsFormData>): Schema.PresentationsFormData {
 	return {
 		active: true,

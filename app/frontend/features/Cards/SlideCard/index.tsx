@@ -1,76 +1,34 @@
-import { modals } from "@mantine/modals"
+import clsx from "clsx"
+import { type ReactNode } from "react"
 
-import { ActionIcon, Card, Group, Link, Menu, Text } from "@/components"
-import { DotsIcon, EditIcon, TrashIcon } from "@/components/Icons"
-import { rem } from "@/lib"
+import { Card, Group, Link, Text } from "@/components"
 
 import { SlideThumbnail } from "../SlideThumbnail"
+import * as classes from "./SlideCard.css"
 
 interface SlideCardProps {
-	slide: Schema.SlidesShow
+	title: string
+	thumbnailUrl?: string
 	editHref: string
-	onDelete?: () => void
+	handle?: ReactNode
+	menu?: ReactNode
 }
 
-export function SlideCard({ slide, editHref, onDelete }: SlideCardProps) {
-	if(!slide.id) return null
-
-	const handleDelete = () => {
-		if(!onDelete) return
-
-		modals.openConfirmModal({
-			title: "Remove this slide?",
-			children: (
-				<Text>Click confirm to remove this slide from the presentation.</Text>
-			),
-			labels: { confirm: "Confirm", cancel: "Cancel" },
-			onConfirm: onDelete,
-		})
-	}
-
+export function SlideCard({ title, thumbnailUrl, editHref, handle, menu }: SlideCardProps) {
 	return (
-		<Card withBorder shadow="sm" radius="md" component={ Link } href={ editHref }>
+		<Card withBorder shadow="sm" radius="md" className={ clsx(classes.card) }>
 			<Card.Section withBorder inheritPadding py="xs">
-				<Group justify="space-between" wrap="nowrap">
-					<Text fw={ 500 }>{ slide.title ?? slide.slug }</Text>
-
-					<Menu withinPortal position="bottom-end" shadow="sm">
-						<Menu.Target>
-							<ActionIcon
-								variant="subtle"
-								color="gray"
-								onClick={ (event) => event.preventDefault() }
-							>
-								<DotsIcon style={ { width: rem(16), height: rem(16) } } />
-							</ActionIcon>
-						</Menu.Target>
-
-						<Menu.Dropdown>
-							<Menu.Link href={ editHref } leftSection={ <EditIcon style={ { width: rem(14), height: rem(14) } } /> }>
-								Edit Slide
-							</Menu.Link>
-							{ onDelete && (
-								<Menu.Item
-									leftSection={ <TrashIcon style={ { width: rem(14), height: rem(14) } } /> }
-									color="red"
-									onClick={ (event) => {
-										event.preventDefault()
-										handleDelete()
-									} }
-								>
-									Delete Slide
-								</Menu.Item>
-							) }
-						</Menu.Dropdown>
-					</Menu>
+				<Group justify="space-between" wrap="nowrap" gap="xs">
+					{ handle && <div className={ clsx(classes.control) }>{ handle }</div> }
+					<Link href={ editHref } className={ clsx(classes.link) }>
+						<Text fw={ 500 } truncate>{ title }</Text>
+					</Link>
+					{ menu && <div className={ clsx(classes.control) }>{ menu }</div> }
 				</Group>
 			</Card.Section>
 
 			<Card.Section>
-				<SlideThumbnail
-					src={ slide.thumbnail_url }
-					alt=""
-				/>
+				<SlideThumbnail src={ thumbnailUrl } alt="" />
 			</Card.Section>
 		</Card>
 	)

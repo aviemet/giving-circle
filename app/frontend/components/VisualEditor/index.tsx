@@ -1,7 +1,7 @@
 import "@puckeditor/core/puck.css"
 
 import { type Config } from "@puckeditor/core"
-import { useMemo } from "react"
+import { type ReactNode, useState } from "react"
 
 import { type PresentationDataPresentation } from "@/features/presentation/PresentationDataProvider"
 
@@ -25,6 +25,7 @@ export interface VisualEditorProps {
 	slideKey: string
 	returnTo?: string
 	puckConfig?: Config
+	slideStrip?: ReactNode
 }
 
 export function VisualEditor({
@@ -35,20 +36,20 @@ export function VisualEditor({
 	slideKey,
 	returnTo,
 	puckConfig,
+	slideStrip,
 }: VisualEditorProps) {
-	const serverSavedData = useMemo(() => {
-		return applySlideTitleToData(initialData, slideTitle) ?? {}
-	}, [initialData, slideTitle])
+	const storageKey = editorStorageKey(slideKey)
 
-	const storageKey = useMemo(() => editorStorageKey(slideKey), [slideKey])
+	// Resolved once per mount. Resolving again on a later render would compare the
+	// draft with outdated page props and could throw it away.
+	const [{ serverSavedData, initialLoad }] = useState(() => {
+		const savedData = applySlideTitleToData(initialData, slideTitle)
 
-	const initialLoad = useMemo(() => {
-		return resolveInitialEditorData({
-			savedData: serverSavedData,
-			storageKey,
-			slideKey,
-		})
-	}, [serverSavedData, slideKey, storageKey])
+		return {
+			serverSavedData: savedData,
+			initialLoad: resolveInitialEditorData({ savedData, storageKey, slideKey }),
+		}
+	})
 
 	return (
 		<EditorSave
@@ -62,6 +63,7 @@ export function VisualEditor({
 			<VisualEditorWorkspace
 				presentation={ presentation }
 				puckConfig={ puckConfig }
+				slideStrip={ slideStrip }
 			/>
 		</EditorSave>
 	)

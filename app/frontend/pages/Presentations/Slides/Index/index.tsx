@@ -1,70 +1,25 @@
-import { router } from "@inertiajs/react"
-import { modals } from "@mantine/modals"
 import { useTranslation } from "react-i18next"
 
-import { Button, Group, Menu, Page, Section, Text, Title } from "@/components"
-import { NewIcon } from "@/components/Icons"
-import { TextInput } from "@/components/Inputs"
-import { CardContainer, SlideCard } from "@/features/Cards"
+import { Group, Menu, Page, Section, Title } from "@/components"
+import { AddSlideButton, DeckBuilder } from "@/features/SlideDeck"
 import { Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
-import { useCreatePresentationSlide } from "@/queries"
+import { presentationDeck } from "@/queries"
 
 interface PresentationSlidesIndexProps {
-	presentation: Schema.PresentationsShow
+	slides: Schema.SlidesDeck[]
 }
 
 // @path: /:circle_slug/themes/:theme_slug/presentations/:presentation_slug/slides
 // @route: themePresentationSlides
-const PresentationSlidesIndex = ({ presentation }: PresentationSlidesIndexProps) => {
+const PresentationSlidesIndex = ({ slides }: PresentationSlidesIndexProps) => {
 	const { t } = useTranslation()
 	const { params, active_circle, active_theme, active_presentation } = usePageProps<"themePresentationSlides">()
 	const title = t("presentations.slides.index.title")
 
-	const addSlideMutation = useCreatePresentationSlide({
-		params: {
-			circleSlug: params.circle_slug,
-			presentationSlug: params.presentation_slug,
-		},
-		onSuccess() {
-			router.reload({ only: ["presentation"] })
-		},
-	})
+	const deck = presentationDeck(params.circle_slug, params.theme_slug, params.presentation_slug)
 
 	if(!active_circle || !active_theme || !active_presentation) return <></>
-
-	const handleAddSlide = () => {
-		let slideTitle = ""
-
-		modals.openConfirmModal({
-			title: t("presentations.slides.index.addSlideModal.title"),
-			children: (
-				<TextInput
-					label={ t("presentations.slides.index.addSlideModal.slideTitle") }
-					data-autofocus
-					onChange={ (event) => { slideTitle = event.currentTarget.value } }
-				/>
-			),
-			labels: {
-				confirm: t("presentations.slides.index.addSlideModal.confirm"),
-				cancel: t("presentations.slides.index.addSlideModal.cancel"),
-			},
-			onConfirm: () => {
-				if(slideTitle.length === 0) return
-
-				addSlideMutation.mutate({ title: slideTitle })
-			},
-		})
-	}
-
-	const handleDeleteSlide = (slideSlug: string) => {
-		router.delete(Routes.themePresentationSlide(
-			params.circle_slug,
-			params.theme_slug,
-			params.presentation_slug,
-			slideSlug,
-		))
-	}
 
 	return (
 		<Page
@@ -72,9 +27,7 @@ const PresentationSlidesIndex = ({ presentation }: PresentationSlidesIndexProps)
 			heading={ <>
 				<Title>{ title }</Title>
 				<Group>
-					<Button onClick={ handleAddSlide } leftSection={ <NewIcon /> }>
-						{ t("presentations.slides.index.addSlide") }
-					</Button>
+					<AddSlideButton deck={ deck } slideCount={ slides.length } />
 					<Menu position="bottom-end">
 						<Menu.Target />
 						<Menu.Dropdown>
@@ -100,27 +53,11 @@ const PresentationSlidesIndex = ({ presentation }: PresentationSlidesIndexProps)
 			] }
 		>
 			<Section>
-				{ presentation.slides.length === 0
-					? (
-						<Text c="dimmed">{ t("presentations.slides.index.emptySlides") }</Text>
-					)
-					: (
-						<CardContainer>
-							{ presentation.slides.map((slide) => (
-								<SlideCard
-									key={ slide.id }
-									slide={ slide }
-									editHref={ Routes.editThemePresentationSlide(
-										params.circle_slug,
-										params.theme_slug,
-										params.presentation_slug,
-										slide.slug,
-									) }
-									onDelete={ () => handleDeleteSlide(slide.slug) }
-								/>
-							)) }
-						</CardContainer>
-					) }
+				<DeckBuilder
+					deck={ deck }
+					slides={ slides }
+					emptyText={ t("presentations.slides.index.emptySlides") }
+				/>
 			</Section>
 		</Page>
 	)

@@ -25,6 +25,7 @@ class Template < ApplicationRecord
   friendly_id :name, use: [:slugged, :history]
 
   include PgSearchable
+  include SlideDeck
   pg_search_config(
     against: [:name, :settings, :slug, :slides],
   )
@@ -37,8 +38,9 @@ class Template < ApplicationRecord
 
   belongs_to :circle
 
-  has_many :slide_parents, as: :parentable, dependent: :delete_all
-  has_many :slides, through: :slide_parents
+  validates :name, presence: true
+
+  has_many :presentations, dependent: :nullify
 
   has_many :templates_message_templates, dependent: :delete_all
   has_many :message_templates, through: :templates_message_templates

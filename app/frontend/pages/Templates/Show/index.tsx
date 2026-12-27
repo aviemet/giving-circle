@@ -1,58 +1,27 @@
-import { router } from "@inertiajs/react"
-import { modals } from "@mantine/modals"
 import { useTranslation } from "react-i18next"
 
-import { Button, ButtonLink, Group, Menu, Page, Section, Stack, Text, Title } from "@/components"
-import { NewIcon } from "@/components/Icons"
-import { TextInput } from "@/components/Inputs"
-import { CardContainer, SlideCard } from "@/features/Cards"
+import { Group, Menu, Page, Section, Title } from "@/components"
+import { AddSlideButton, DeckBuilder } from "@/features/SlideDeck"
 import { Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
-import { useCreateTemplateSlide } from "@/queries"
+import { templateDeck } from "@/queries"
 
 interface ShowTemplateProps {
-	template: Schema.TemplatesShow
+	template: Schema.TemplatesPersisted
+	slides: Schema.SlidesDeck[]
 }
 
 // @path: /settings/:circle_slug/templates/:slug
 // @route: settingsTemplate
-const ShowTemplate = ({ template }: ShowTemplateProps) => {
+const ShowTemplate = ({ template, slides }: ShowTemplateProps) => {
 	const { t } = useTranslation()
 	const { params, active_circle } = usePageProps<"settingsTemplate">()
 
-	const addSlideMutation = useCreateTemplateSlide({
-		params: { circleSlug: params.circle_slug, templateSlug: template.slug },
-		onSuccess() {
-			router.reload({ only: ["template"] })
-		},
-	})
+	const deck = templateDeck(params.circle_slug, template.slug)
 
 	if(!active_circle) return <></>
 
 	const title = template.name || t("templates.show.defaultTitle")
-
-	const handleAddSlide = () => {
-		let slideTitle = ""
-
-		modals.openConfirmModal({
-			title: t("templates.show.addSlideModal.title"),
-			children: (
-				<TextInput
-					label={ t("templates.show.addSlideModal.slideTitle") }
-					onChange={ (event) => { slideTitle = event.currentTarget.value } }
-				/>
-			),
-			labels: {
-				confirm: t("templates.show.addSlideModal.confirm"),
-				cancel: t("templates.show.addSlideModal.cancel"),
-			},
-			onConfirm: () => {
-				if(slideTitle.length === 0) return
-
-				addSlideMutation.mutate({ title: slideTitle })
-			},
-		})
-	}
 
 	return (
 		<Page
@@ -60,9 +29,7 @@ const ShowTemplate = ({ template }: ShowTemplateProps) => {
 			heading={ <>
 				<Title>{ title }</Title>
 				<Group>
-					<Button onClick={ handleAddSlide } leftSection={ <NewIcon /> }>
-						{ t("templates.show.addSlide") }
-					</Button>
+					<AddSlideButton deck={ deck } slideCount={ slides.length } />
 					<Menu position="bottom-end">
 						<Menu.Target />
 						<Menu.Dropdown>
@@ -81,33 +48,11 @@ const ShowTemplate = ({ template }: ShowTemplateProps) => {
 			] }
 		>
 			<Section>
-				<Stack gap="md">
-					<Group>
-						<ButtonLink href={ Routes.editSettingsTemplate(template.circle.slug, template.slug) }>
-							{ t("templates.show.settings") }
-						</ButtonLink>
-					</Group>
-
-					{ template.slides.length === 0
-						? (
-							<Text c="dimmed">{ t("templates.show.emptySlides") }</Text>
-						)
-						: (
-							<CardContainer>
-								{ template.slides.map((slide) => (
-									<SlideCard
-										key={ slide.id }
-										slide={ slide }
-										editHref={ Routes.settingsTemplatesEditSlide(
-											params.circle_slug,
-											template.slug,
-											slide.slug,
-										) }
-									/>
-								)) }
-							</CardContainer>
-						) }
-				</Stack>
+				<DeckBuilder
+					deck={ deck }
+					slides={ slides }
+					emptyText={ t("templates.show.emptySlides") }
+				/>
 			</Section>
 		</Page>
 	)

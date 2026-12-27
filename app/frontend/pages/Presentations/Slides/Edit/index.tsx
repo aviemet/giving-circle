@@ -5,19 +5,21 @@ import { VisualEditor, slideSaveExtras } from "@/components/VisualEditor"
 import { slidePuckConfig } from "@/components/VisualEditor/config"
 import { slideTitleFromData, type PuckSlideData } from "@/components/VisualEditor/lib/EditorSave/editorPersistence"
 import { withStarterSlideContent } from "@/components/VisualEditor/lib/slotEditor"
+import { SlideStrip, updateDeckSlides } from "@/features/SlideDeck"
 import { Routes } from "@/lib"
 import { useInit, usePageProps } from "@/lib/hooks"
-import { useUpdatePresentationSlide } from "@/queries"
+import { presentationDeck, useUpdateDeckSlide } from "@/queries"
 import { useLayoutStore } from "@/store"
 
 interface EditPresentationSlidesProps {
 	presentation: Schema.PresentationsFormData
 	slide: Schema.SlidesEdit
+	slides: Schema.SlidesDeck[]
 }
 
 // @path: /:circle_slug/themes/:theme_slug/presentations/:presentation_slug/slides/:slug/edit
 // @route: editThemePresentationSlide
-const EditPresentationSlides = ({ presentation, slide }: EditPresentationSlidesProps) => {
+const EditPresentationSlides = ({ presentation, slide, slides }: EditPresentationSlidesProps) => {
 	const { params, active_circle, active_theme, active_presentation } = usePageProps<"editThemePresentationSlide">()
 	const toggleSidebarOpen = useLayoutStore((state) => state.toggleSidebarOpen)
 	const [slideTitle, setSlideTitle] = useState(slide?.title ?? slide?.slug ?? "")
@@ -28,16 +30,16 @@ const EditPresentationSlides = ({ presentation, slide }: EditPresentationSlidesP
 		params.presentation_slug,
 	)
 
-	const updateSlideMutation = useUpdatePresentationSlide({
-		params: { circleSlug: params.circle_slug, presentationSlug: params.presentation_slug, slideSlug: params.slug },
-	})
+	const deck = presentationDeck(params.circle_slug, params.theme_slug, params.presentation_slug)
+	const updateSlideMutation = useUpdateDeckSlide({ params: deck })
 
 	const handleSave = async (data: PuckSlideData) => {
 		const title = slideTitleFromData(data) ?? slideTitle
 		const extras = await slideSaveExtras()
 
-		await updateSlideMutation.mutateAsync({ data, title, thumbnail: extras?.thumbnail })
+		const savedSlide = await updateSlideMutation.mutateAsync({ slideSlug: slide.slug, data, title, thumbnail: extras?.thumbnail })
 		setSlideTitle(title)
+		updateDeckSlides((current) => current.map((deckSlide) => deckSlide.id === savedSlide.id ? savedSlide : deckSlide))
 	}
 
 	const title = `Slide Editor - ${slideTitle}`
@@ -69,6 +71,7 @@ const EditPresentationSlides = ({ presentation, slide }: EditPresentationSlidesP
 		>
 			<Section>
 				<VisualEditor
+					key={ slide.id }
 					initialData={ withStarterSlideContent(slide?.data || {}) }
 					slideTitle={ slideTitle }
 					presentation={ active_presentation }
@@ -76,6 +79,7 @@ const EditPresentationSlides = ({ presentation, slide }: EditPresentationSlidesP
 					slideKey={ slide.id }
 					returnTo={ returnTo }
 					puckConfig={ slidePuckConfig }
+					slideStrip={ <SlideStrip deck={ deck } slides={ slides } currentSlideId={ slide.id } /> }
 				/>
 			</Section>
 		</Page>

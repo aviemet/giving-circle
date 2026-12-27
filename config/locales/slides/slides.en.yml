@@ -1,6 +1,26 @@
 ---
 en:
   slides:
+    deck:
+      actions: Slide actions
+      add: Add slide
+      cancel: Cancel
+      delete: Delete
+      delete_body: This cannot be undone.
+      delete_title: Delete "%{title}"?
+      drag: Drag to reorder
+      duplicate: Duplicate
+      edit: Edit
+      error: The deck could not be updated. Reload the page and try again.
+      move_earlier: Move earlier
+      move_later: Move later
+      new_title: Slide %{number}
+      rename: Rename
+      save: Save
+      strip_label: Slides in this deck
+      title: Title
+      untitled: Untitled slide
+    duplicate_title: "%{title} copy"
     editor:
       components:
         bar_graph:
@@ -499,6 +519,8 @@ en:
         unsaved_navigation: You have changes that are not saved to the server. Stay on this page, discard them, or save before leaving.
       root:
         title: Title
+    errors:
+      deck_changed: The deck has changed since this page was loaded
     form:
       add_to_presentation: Add a slide to this presentation
       add_to_template: Add a slide to this template

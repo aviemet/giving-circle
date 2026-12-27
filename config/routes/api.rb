@@ -13,11 +13,17 @@ namespace :api do
     resources :spotlights, only: [:index]
 
     resources :templates, param: :slug, only: [:create, :update, :destroy] do
-      resources :slides, param: :slug, controller: "templates/slides", only: [:create, :update, :destroy]
+      resources :slides, param: :slug, controller: "templates/slides", only: [:create, :update, :destroy] do
+        post :duplicate, on: :member
+      end
+      patch "slide_order" => "templates/slides#reorder"
     end
 
     resources :presentations, param: :slug, only: [:create, :update, :destroy] do
-      resources :slides, param: :slug, controller: "presentations/slides", only: [:create, :update, :destroy]
+      resources :slides, param: :slug, controller: "presentations/slides", only: [:create, :update, :destroy] do
+        post :duplicate, on: :member
+      end
+      patch "slide_order" => "presentations/slides#reorder"
       patch "element_controls" => "presentations/element_controls#update"
       resources :interactions,
         param: :slug,

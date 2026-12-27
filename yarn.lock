@@ -8879,6 +8879,8 @@ __metadata:
     "@babel/preset-typescript": "npm:^8.0.1"
     "@commitlint/cli": "npm:^21.2.1"
     "@commitlint/config-conventional": "npm:^21.2.0"
+    "@dnd-kit/helpers": "npm:0.4.0"
+    "@dnd-kit/react": "npm:0.4.0"
     "@eslint/compat": "npm:^2.1.0"
     "@eslint/json": "npm:^2.0.1"
     "@fragaria/address-formatter": "npm:^7.0.0"

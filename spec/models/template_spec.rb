@@ -61,6 +61,20 @@ RSpec.describe Template, type: :model do
     end
   end
 
+  describe "#destroy" do
+    it "keeps presentations and their slides" do
+      template = create(:template)
+      slide = create(:slide, title: "Intro")
+      template.slides << slide
+      presentation = template.create_presentation("Night", create(:theme, circle: template.circle))
+
+      described_class.find(template.id).destroy!
+
+      expect(presentation.reload.template).to be_nil
+      expect(presentation.slides.reload.map(&:title)).to eq(["Intro"])
+    end
+  end
+
   describe "slug regeneration" do
     it "updates the slug when the name changes" do
       template = create(:template, name: "Original Name")

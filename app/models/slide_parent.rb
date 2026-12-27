@@ -35,5 +35,14 @@ class SlideParent < ApplicationRecord
   belongs_to :slide
   belongs_to :parentable, polymorphic: true
 
+  before_create :place_last, if: -> { order.nil? }
+
+  scope :in_deck_order, -> { order(arel_table[:order].asc.nulls_first, arel_table[:created_at].asc) }
   scope :includes_associated, -> { includes([:slide, :parentable]) }
+
+  private
+
+  def place_last
+    self.order = SlideParent.where(parentable: parentable).maximum(:order).to_i + 1
+  end
 end

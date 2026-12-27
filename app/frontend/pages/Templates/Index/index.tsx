@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { Page, Text } from "@/components"
 import { NewIcon } from "@/components/Icons"
+import { openNewTemplateModal } from "@/domains/templates/NewTemplateModal"
 import { TemplatesTable } from "@/domains/templates/Table"
 import { IndexTableTemplate } from "@/features"
 import { Routes } from "@/lib"
@@ -41,7 +42,7 @@ const TemplatesIndex = ({ templates, themes, pagination, circle }: TemplateIndex
 				contextMenu={ {
 					deleteRoute: Routes.settingsTemplates(circle.slug),
 					options: [
-						{ label: t("templates.index.newTemplate"), href: Routes.newSettingsTemplate(circle.slug), icon: <NewIcon /> },
+						{ label: t("templates.index.newTemplate"), onClick: () => openNewTemplateModal(circle.slug), icon: <NewIcon /> },
 					],
 				} }
 			>

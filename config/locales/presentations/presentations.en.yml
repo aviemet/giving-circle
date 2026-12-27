@@ -454,12 +454,6 @@ en:
         title: Update source Presentation Template
     slides:
       index:
-        addSlide: Add slide
-        addSlideModal:
-          cancel: Cancel
-          confirm: Add
-          slideTitle: Slide title
-          title: Add a slide
         breadcrumbs:
           circles: Circles
           presentations: Presentations

@@ -30,9 +30,6 @@ class SlideSerializer < ApplicationSerializer
   )
 
   attribute :thumbnail_url, type: :string, optional: true do
-    next unless slide.thumbnail.attached?
-
-    blob = slide.thumbnail.blob
-    "/rails/active_storage/blobs/redirect/#{blob.signed_id}/#{ERB::Util.url_encode(blob.filename.to_s)}"
+    slide.thumbnail_url
   end
 end

@@ -1,4 +1,6 @@
 class Api::Presentations::SlidesController < Api::ApiController
+  include SlideDeckActions
+
   expose :presentation, id: -> { params[:presentation_slug] }, scope: ->(scope){ scope.includes_associated }, find_by: :slug
 
   expose :slides, -> { presentation.slides.includes_associated }
@@ -8,13 +10,13 @@ class Api::Presentations::SlidesController < Api::ApiController
 
   # @route POST /api/circles/:circle_slug/presentations/:presentation_slug/slides (api_circle_presentation_slides)
   def create
-    authorize Slide.new, policy_class: Presentation::SlidePolicy
+    authorize Slide.new, policy_class: slide_policy
 
     slide.presentation = presentation
 
     if slide.save
-      ActivePresentation::Cache.schedule_refresh(presentation.id)
-      render json: slide, status: :created
+      deck_changed
+      render json: slide.render(:deck), status: :created
     else
       render json: { errors: slide.errors }, status: :unprocessable_content
     end
@@ -23,18 +25,27 @@ class Api::Presentations::SlidesController < Api::ApiController
   # @route PATCH /api/circles/:circle_slug/presentations/:presentation_slug/slides/:slug (api_circle_presentation_slide)
   # @route PUT /api/circles/:circle_slug/presentations/:presentation_slug/slides/:slug (api_circle_presentation_slide)
   def update
-    authorize slide, policy_class: Presentation::SlidePolicy
+    authorize slide, policy_class: slide_policy
 
     if slide.update(slide_params)
-      ActivePresentation::Cache.schedule_refresh(presentation.id)
-      render json: slide, status: :accepted
+      deck_changed
+      render json: slide.render(:deck), status: :accepted
     else
       render json: { errors: slide.errors }, status: :unprocessable_content
     end
   end
 
-  # @route DELETE /api/circles/:circle_slug/presentations/:presentation_slug/slides/:slug (api_circle_presentation_slide)
-  def destroy
-    authorize slide, policy_class: Presentation::SlidePolicy
+  private
+
+  def deck
+    presentation
+  end
+
+  def slide_policy
+    Presentation::SlidePolicy
+  end
+
+  def deck_changed
+    ActivePresentation::Cache.schedule_refresh(presentation.id)
   end
 end

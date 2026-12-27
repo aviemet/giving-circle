@@ -3,7 +3,7 @@ import { describe, test } from "vitest"
 
 import { AppHeader } from "@/layouts/AppLayout/AppHeader"
 import PresentationSlidesIndex from "@/pages/Presentations/Slides/Index"
-import { createPresentationsShow, createPresentationInertiaShare } from "@/tests/helpers/fixtures"
+import { createPresentationInertiaShare, createSlidesDeck } from "@/tests/helpers/fixtures"
 import { inertiaPageProps } from "@/tests/helpers/mockServer"
 import { registerActiveCircleAndThemeLifecycle } from "@/tests/helpers/pageTestLifecycle"
 import { render } from "@/tests/helpers/utils"
@@ -14,18 +14,9 @@ describe("pages/Presentations/Slides/Index/index", () => {
 	test("renders slide deck", () => {
 		inertiaPageProps.active_presentation = createPresentationInertiaShare()
 
-		const presentation = createPresentationsShow({
-			slides: [{
-				id: "slide-1",
-				slug: "intro",
-				title: "Intro",
-				data: { content: [], root: { props: {} } },
-			}],
-		})
-
 		render(
 			<>
-				<PresentationSlidesIndex presentation={ presentation } />
+				<PresentationSlidesIndex slides={ [createSlidesDeck({ title: "Intro", slug: "intro" })] } />
 				<AppHeader />
 			</>,
 		)

@@ -34,6 +34,7 @@ class Presentation < ApplicationRecord
   friendly_id :name, use: [:slugged, :history]
 
   include PgSearchable
+  include SlideDeck
 
   pg_search_config(
     against: [:name, :template],
@@ -69,8 +70,6 @@ class Presentation < ApplicationRecord
   has_many :interactions, class_name: "Presentation::Interaction", dependent: :destroy
   has_many :messages, class_name: "Presentation::Message", dependent: :destroy
 
-  has_many :slide_parents, as: :parentable, dependent: :delete_all
-  has_many :slides, through: :slide_parents, dependent: :nullify
   belongs_to :active_slide, class_name: "Slide", optional: true
 
   belongs_to :template, optional: true
@@ -91,9 +90,9 @@ class Presentation < ApplicationRecord
     end
   end
 
-  # Changes whenever a slide is added, removed, or edited.
+  # Changes whenever a slide is added, removed, moved, or edited.
   def deck_version
-    Digest::SHA256.hexdigest(slides.map { |slide| "#{slide.id}:#{slide.updated_at.to_f}" }.sort.join(","))
+    Digest::SHA256.hexdigest(slides.map { |slide| "#{slide.id}:#{slide.updated_at.to_f}" }.join(","))
   end
 
   def add_memberships(new_memberships)
@@ -135,15 +134,9 @@ class Presentation < ApplicationRecord
 
     template.transaction do
       template.slides.each do |slide|
-        new_slide = slide.dup
-        new_slide.presentation = self
-        new_slide.source_slide = slide
-        new_slide.slug = nil
-        new_slide.save!
-        new_slide.copy_thumbnail_from(slide)
+        copy_slide(slide, source_slide: slide)
       end
 
-      slides.reset
       update(template_version: template.version)
     end
   end
@@ -162,8 +155,7 @@ class Presentation < ApplicationRecord
   def sync_template_slides
     return unless template
 
-    slides.destroy_all
-
+    destroy_slides
     copy_template_slides
   end
 

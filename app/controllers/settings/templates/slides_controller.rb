@@ -13,7 +13,8 @@ module Admin
     def edit
       render inertia: "Templates/Slides/Edit", props: {
         template: template.render(:persisted),
-        slide: slide.render(:edit)
+        slide: slide.render(:edit),
+        slides: -> { slides.render(:deck) },
       }
     end
 

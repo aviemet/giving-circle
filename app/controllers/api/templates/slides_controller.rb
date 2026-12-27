@@ -1,4 +1,6 @@
 class Api::Templates::SlidesController < Api::ApiController
+  include SlideDeckActions
+
   expose :template, id: -> { params[:template_slug] }, scope: ->(scope){ scope.includes_associated }, find_by: :slug
 
   expose :slides, -> { template.slides.includes_associated }
@@ -8,12 +10,12 @@ class Api::Templates::SlidesController < Api::ApiController
 
   # @route POST /api/circles/:circle_slug/templates/:template_slug/slides (api_circle_template_slides)
   def create
-    authorize Slide.new, policy_class: Template::SlidePolicy
+    authorize Slide.new, policy_class: slide_policy
 
     slide.template = template
 
     if slide.save
-      render json: slide, status: :created
+      render json: slide.render(:deck), status: :created
     else
       render json: { errors: slide.errors }, status: :unprocessable_content
     end
@@ -22,17 +24,22 @@ class Api::Templates::SlidesController < Api::ApiController
   # @route PATCH /api/circles/:circle_slug/templates/:template_slug/slides/:slug (api_circle_template_slide)
   # @route PUT /api/circles/:circle_slug/templates/:template_slug/slides/:slug (api_circle_template_slide)
   def update
-    authorize slide, policy_class: Template::SlidePolicy
+    authorize slide, policy_class: slide_policy
 
     if slide.update(slide_params)
-      render json: slide, status: :accepted
+      render json: slide.render(:deck), status: :accepted
     else
       render json: { errors: slide.errors }, status: :unprocessable_content
     end
   end
 
-  # @route DELETE /api/circles/:circle_slug/templates/:template_slug/slides/:slug (api_circle_template_slide)
-  def destroy
-    authorize slide, policy_class: Template::SlidePolicy
+  private
+
+  def deck
+    template
+  end
+
+  def slide_policy
+    Template::SlidePolicy
   end
 end

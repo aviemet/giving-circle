@@ -4,7 +4,7 @@ import React from "react"
 import { beforeEach, describe, expect, test } from "vitest"
 
 import EditPresentationSlides from "@/pages/Presentations/Slides/Edit"
-import { createPresentationInertiaShare, createSlideData } from "@/tests/helpers/fixtures"
+import { createPresentationInertiaShare, createSlideData, createSlidesDeck } from "@/tests/helpers/fixtures"
 import { inertiaPageProps } from "@/tests/helpers/mockServer"
 import { registerActiveCircleAndThemeLifecycle } from "@/tests/helpers/pageTestLifecycle"
 import { render } from "@/tests/helpers/utils"
@@ -48,7 +48,7 @@ describe("pages/Presentations/Slides/Edit/index", () => {
 			title: "My Slide",
 		}
 
-		render(<EditPresentationSlides presentation={ presentation } slide={ slide } />)
+		render(<EditPresentationSlides presentation={ presentation } slide={ slide } slides={ [createSlidesDeck()] } />)
 
 		await waitForSaveButton()
 	}, 35000)
@@ -70,7 +70,7 @@ describe("pages/Presentations/Slides/Edit/index", () => {
 			title: "My Slide",
 		}
 
-		render(<EditPresentationSlides presentation={ presentation } slide={ slide } />)
+		render(<EditPresentationSlides presentation={ presentation } slide={ slide } slides={ [createSlidesDeck()] } />)
 
 		await waitForSaveButton()
 

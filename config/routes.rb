@@ -68,7 +68,7 @@ Rails.application.routes.draw do
         "/settings/#{params[:circle_slug]}/integrations"
       }
 
-      resources :templates, param: :slug, shallow: false
+      resources :templates, param: :slug, shallow: false, except: [:new], concerns: [:bulk_delete]
       resources :interaction_config_templates,
         path: "interaction_templates",
         param: :slug,

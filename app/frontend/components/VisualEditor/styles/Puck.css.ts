@@ -88,9 +88,11 @@ export const puckRoot = css`
 	max-height: calc(100dvh - ${ theme.other.header.height }px - ${ theme.other.footer.height }px);
 	min-height: 0;
 	overflow: hidden;
+	display: flex;
+	flex-direction: column;
 
 	& .Puck {
-		height: 100%;
+		flex: 1 1 0;
 		min-height: 0;
 		overflow: hidden;
 

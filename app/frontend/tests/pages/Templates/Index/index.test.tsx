@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import React from "react"
-import { describe, test } from "vitest"
+import { describe, expect, test } from "vitest"
 
 import TemplatesIndex from "@/pages/Templates/Index"
 import {
@@ -28,5 +29,21 @@ describe("pages/Templates/Index", () => {
 		screen.getByText(/Reusable slide layouts/i)
 		screen.getByLabelText("Search")
 		screen.getByRole("button", { name: "Actions" })
+	})
+	test("asks for a name before creating a template", async () => {
+		const user = userEvent.setup()
+		render(
+			<TemplatesIndex
+				templates={ [createTemplatesIndex()] }
+				themes={ [createThemesIndex()] }
+				pagination={ createPagination({ count: 1 }) }
+				circle={ createCirclesOptions() }
+			/>,
+		)
+
+		await user.click(screen.getByRole("button", { name: "Actions" }))
+		await user.click(await screen.findByRole("menuitem", { name: /new template/i }))
+
+		expect(await screen.findByLabelText("Name")).toBeInTheDocument()
 	})
 })

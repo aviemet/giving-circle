@@ -10,19 +10,21 @@ import { useMockCircle } from "@/queries"
 
 import { config } from "./config"
 import { useEditorSave } from "./lib/EditorSave"
-import { HeaderActions, VisualEditorUiProvider } from "./lib/HeaderActions"
 import { EDITOR_LOAD_SOURCE, type PuckSlideData } from "./lib/EditorSave/editorPersistence"
+import { HeaderActions, VisualEditorUiProvider } from "./lib/HeaderActions"
 import { PreviewWithPageSelection, VisualEditorMemberPreview } from "./lib/preview"
 import * as classes from "./styles/Puck.css"
 
 export interface VisualEditorWorkspaceProps {
 	presentation?: PresentationDataPresentation
 	puckConfig?: Config
+	slideStrip?: React.ReactNode
 }
 
 export function VisualEditorWorkspace({
 	presentation,
 	puckConfig: puckConfigProp,
+	slideStrip,
 }: VisualEditorWorkspaceProps) {
 	const puckConfig = puckConfigProp ?? config
 	const { data: mockCircle, isLoading } = useMockCircle()
@@ -158,6 +160,7 @@ export function VisualEditorWorkspace({
 						</PresentationDataProvider>
 					) }
 			</AsyncBoundary>
+			{ slideStrip }
 		</Box>
 	)
 }

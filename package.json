@@ -27,6 +27,8 @@
     "regenerate": "rails prepare"
   },
   "dependencies": {
+    "@dnd-kit/helpers": "0.4.0",
+    "@dnd-kit/react": "0.4.0",
     "@fragaria/address-formatter": "^7.0.0",
     "@inertiajs/react": "^3.6.1",
     "@inertiajs/vite": "^3.6.1",

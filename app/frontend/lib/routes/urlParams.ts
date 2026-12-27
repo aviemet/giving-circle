@@ -111,11 +111,6 @@ export const urlParams = {
       "circle_slug"
     ]
   },
-  "newSettingsTemplate": {
-    "params": [
-      "circle_slug"
-    ]
-  },
   "editSettingsTemplate": {
     "params": [
       "circle_slug",
@@ -227,6 +222,13 @@ export const urlParams = {
       "circle_slug"
     ]
   },
+  "duplicateApiCircleTemplateSlide": {
+    "params": [
+      "circle_slug",
+      "template_slug",
+      "slug"
+    ]
+  },
   "apiCircleTemplateSlides": {
     "params": [
       "circle_slug",
@@ -240,6 +242,12 @@ export const urlParams = {
       "slug"
     ]
   },
+  "apiCircleTemplateSlideOrder": {
+    "params": [
+      "circle_slug",
+      "template_slug"
+    ]
+  },
   "apiCircleTemplates": {
     "params": [
       "circle_slug"
@@ -248,6 +256,13 @@ export const urlParams = {
   "apiCircleTemplate": {
     "params": [
       "circle_slug",
+      "slug"
+    ]
+  },
+  "duplicateApiCirclePresentationSlide": {
+    "params": [
+      "circle_slug",
+      "presentation_slug",
       "slug"
     ]
   },
@@ -262,6 +277,12 @@ export const urlParams = {
       "circle_slug",
       "presentation_slug",
       "slug"
+    ]
+  },
+  "apiCirclePresentationSlideOrder": {
+    "params": [
+      "circle_slug",
+      "presentation_slug"
     ]
   },
   "apiCirclePresentationElementControls": {

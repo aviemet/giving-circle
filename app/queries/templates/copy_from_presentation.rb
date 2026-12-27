@@ -32,21 +32,13 @@ class Templates::CopyFromPresentation
 
   def replace_template_slides!
     @template.transaction do
-      @template.slides.destroy_all
+      @template.destroy_slides
       copy_slides_to!(@template)
       @template.update!(version: @template.version + 1)
     end
   end
 
   def copy_slides_to!(template)
-    @presentation.slides.each do |slide|
-      new_slide = slide.dup
-      new_slide.source_slide_id = nil
-      new_slide.slug = nil
-      new_slide.template = template
-      new_slide.save!
-      new_slide.copy_thumbnail_from(slide)
-    end
-    template.slides.reset
+    @presentation.slides.each { |slide| template.copy_slide(slide) }
   end
 end

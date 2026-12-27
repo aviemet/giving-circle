@@ -72,6 +72,7 @@ vi.mock("@inertiajs/react", () => {
 			delete: vi.fn(),
 			reload: vi.fn(),
 			visit: vi.fn(),
+			replaceProp: vi.fn(),
 			on: vi.fn(() => vi.fn()),
 		},
 		Head: ({ children, title }: { children?: React.ReactNode, title?: string }) => {
@@ -179,6 +180,10 @@ if(typeof window.matchMedia !== "function") {
 			dispatchEvent: vi.fn(),
 		}
 	}
+}
+
+if(!("scrollIntoView" in Element.prototype)) {
+	Object.defineProperty(Element.prototype, "scrollIntoView", { value: vi.fn() })
 }
 
 if(!("ResizeObserver" in globalThis)) {

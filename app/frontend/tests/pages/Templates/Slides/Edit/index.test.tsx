@@ -3,7 +3,7 @@ import React from "react"
 import { beforeEach, describe, test, vi } from "vitest"
 
 import EditTemplateSlides from "@/pages/Templates/Slides/Edit"
-import { createSlideData, createTemplatePersisted } from "@/tests/helpers/fixtures"
+import { createSlideData, createSlidesDeck, createTemplatePersisted } from "@/tests/helpers/fixtures"
 import { inertiaPageProps } from "@/tests/helpers/mockServer"
 import { registerActiveCircleLifecycle } from "@/tests/helpers/pageTestLifecycle"
 import { render } from "@/tests/helpers/utils"
@@ -12,7 +12,7 @@ vi.mock("@/queries", async () => {
 	const actual = await vi.importActual<typeof import("@/queries")>("@/queries")
 	return {
 		...actual,
-		useUpdateTemplateSlide: () => ({
+		useUpdateDeckSlide: () => ({
 			mutate: vi.fn(),
 			mutateAsync: vi.fn().mockResolvedValue({}),
 			isPending: false,
@@ -52,7 +52,7 @@ describe("pages/Templates/Slides/Edit", () => {
 			title: "Template Slide",
 		}
 
-		render(<EditTemplateSlides template={ template } slide={ slide } />)
+		render(<EditTemplateSlides template={ template } slide={ slide } slides={ [createSlidesDeck()] } />)
 
 		await waitForSaveButton()
 	}, 35000)

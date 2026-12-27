@@ -13,7 +13,7 @@ class Presentations::SlidesController < ApplicationController
     authorize presentation
 
     render inertia: "Presentations/Slides/Index", props: {
-      presentation: -> { presentation.render(:show) },
+      slides: -> { presentation.slides.includes_associated.render(:deck) },
     }
   end
 
@@ -40,7 +40,8 @@ class Presentations::SlidesController < ApplicationController
     authorize slide, policy_class: Presentation::SlidePolicy
 
     render inertia: "Presentations/Slides/Edit", props: {
-      slide: slide.render(:edit)
+      slide: slide.render(:edit),
+      slides: -> { presentation.slides.includes_associated.render(:deck) },
     }
   end
 

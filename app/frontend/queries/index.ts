@@ -44,7 +44,7 @@ export type ReactMutationFunction<
  */
 
 export * from "./presentations"
-export * from "./templates"
+export * from "./slideDecks"
 export * from "./users"
 export * from "./circles"
 export * from "./circles/fonts"

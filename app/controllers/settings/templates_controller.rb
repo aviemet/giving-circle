@@ -37,18 +37,9 @@ module Admin
     # @route GET /settings/:circle_slug/templates/:slug (settings_template)
     def show
       render inertia: "Templates/Show", props: {
-        template: -> { template.render(:show) }
+        template: -> { template.render(:persisted) },
+        slides: -> { template.slides.includes_associated.render(:deck) },
       }
-    end
-
-    # @route GET /settings/:circle_slug/templates/new (new_settings_template)
-    def new
-      template = Template.create({
-        name: "New Template",
-        circle: circle
-      })
-
-      redirect_to edit_settings_template_url(circle_slug: circle.slug, slug: template.slug)
     end
 
     # @route GET /settings/:circle_slug/templates/:slug/edit (edit_settings_template)
@@ -64,9 +55,9 @@ module Admin
       template.circle = circle
 
       if template.save
-        redirect_to edit_settings_template_path(circle.slug, template), notice: t("templates.notices.created")
+        redirect_to settings_template_path(circle.slug, template), notice: t("templates.notices.created")
       else
-        redirect_to new_settings_template_path(circle.slug), inertia: { errors: template.errors }
+        redirect_to settings_templates_path(circle.slug), inertia: { errors: template.errors }
       end
     end
 
@@ -80,9 +71,12 @@ module Admin
       end
     end
 
+    # @route DELETE /settings/:circle_slug/templates (settings_templates)
     # @route DELETE /settings/:circle_slug/templates/:slug (settings_template)
     def destroy
-      template.destroy!
+      doomed_templates = params[:slug] ? [template] : circle.templates.where(id: params.expect(ids: []))
+      Template.transaction { doomed_templates.each(&:destroy!) }
+
       redirect_to settings_templates_path(circle), notice: t("templates.notices.destroyed")
     end
   end

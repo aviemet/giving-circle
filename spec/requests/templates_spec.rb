@@ -35,23 +35,6 @@ RSpec.describe "/templates", type: :request do
     end
   end
 
-  describe "GET /new" do
-    login_super_admin
-
-    it "creates a template and redirects to edit" do
-      circle = @admin.circles.first
-
-      expect {
-        get new_settings_template_url(circle)
-      }.to change(Template, :count).by(1)
-
-      template = Template.last
-      expect(response).to redirect_to(edit_settings_template_url(circle_slug: circle.slug, slug: template.slug))
-      expect(template.name).to eq("New Template")
-      expect(template.circle).to eq(circle)
-    end
-  end
-
   describe "GET /edit" do
     login_super_admin
 
@@ -69,7 +52,7 @@ RSpec.describe "/templates", type: :request do
   describe "POST /create" do
     login_super_admin
 
-    it "creates a template and redirects to edit" do
+    it "creates a template and opens its deck" do
       circle = @admin.circles.first
 
       expect {
@@ -80,7 +63,7 @@ RSpec.describe "/templates", type: :request do
 
       template = Template.last
       expect(template.name).to eq("Kickoff deck")
-      expect(response).to redirect_to(edit_settings_template_path(circle.slug, template))
+      expect(response).to redirect_to(settings_template_path(circle.slug, template))
     end
 
     it "redirects with errors when save fails" do
@@ -94,7 +77,7 @@ RSpec.describe "/templates", type: :request do
         template: { name: "Kickoff deck" },
       }
 
-      expect(response).to redirect_to(new_settings_template_path(circle.slug))
+      expect(response).to redirect_to(settings_templates_path(circle.slug))
     end
   end
 
@@ -141,6 +124,22 @@ RSpec.describe "/templates", type: :request do
       }.to change(Template, :count).by(-1)
 
       expect(response).to redirect_to(settings_templates_path(circle))
+    end
+  end
+
+  describe "DELETE several templates" do
+    login_super_admin
+
+    it "destroys only the selected templates in this circle" do
+      circle = @admin.circles.first
+      selected = create_list(:template, 2, circle:)
+      kept = create(:template, circle:)
+      elsewhere = create(:template)
+
+      delete settings_templates_url(circle), params: { ids: [*selected, elsewhere].map(&:id) }
+
+      expect(response).to redirect_to(settings_templates_path(circle))
+      expect(Template.where(id: [*selected, kept, elsewhere])).to contain_exactly(kept, elsewhere)
     end
   end
 

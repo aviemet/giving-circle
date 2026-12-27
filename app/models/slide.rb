@@ -44,6 +44,7 @@ class Slide < ApplicationRecord
   has_one :presentation, through: :slide_parent, source: :parentable, source_type: "Presentation"
 
   belongs_to :source_slide, class_name: "Slide", optional: true
+  has_many :copies, class_name: "Slide", foreign_key: :source_slide_id, dependent: :nullify, inverse_of: :source_slide
 
   scope :includes_associated, -> { includes([:slide_parent, :template, :presentation, { thumbnail_attachment: :blob }]) }
 
@@ -62,6 +63,13 @@ class Slide < ApplicationRecord
     return unless source.thumbnail.attached?
 
     thumbnail.attach(source.thumbnail.blob)
+  end
+
+  def thumbnail_url
+    return unless thumbnail.attached?
+
+    blob = thumbnail.blob
+    "/rails/active_storage/blobs/redirect/#{blob.signed_id}/#{ERB::Util.url_encode(blob.filename.to_s)}"
   end
 
   before_destroy :nullify_active_slide_references
