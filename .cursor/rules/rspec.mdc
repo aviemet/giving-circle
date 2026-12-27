@@ -1,8 +1,13 @@
 ---
 description: RSpec conventions
-globs: "**/*_spec.rb"
+globs: "spec/**/*.rb"
 alwaysApply: false
+paths:
+  - "spec/**/*.rb"
 ---
-Avoid using `let` when setting up tests. Prefer setting up state and context in each test rather than introducing indirection by using `let`.
 
-In request specs, when testing inertia related responses and props, use the inertia rspec helpers.
+# RSpec
+
+- RSpec + FactoryBot. Avoid `let`; arrange state inside each example rather than introducing indirection. Some older specs use `let`; do not extend the pattern.
+- Use the Inertia RSpec helpers in request specs that check Inertia responses or props.
+- `be_successful` is enough for ordinary Inertia pages. For pages with lazy props, also assert the component and props, because a bare success can hide a broken lazy evaluation.

@@ -2,9 +2,14 @@
 
 Rails + Inertia + React (Mantine) app for running giving circles: Circles have Themes, Themes have Presentations, and members respond to live Interactions during a Presentation.
 
-Before any non-trivial work, read `.cursor/giving_circle.mdx`. It is the shared architecture and gotchas document (domain invariants, Visual Editor/Puck, forms, serializers, tooling). Unshipped product intent is in `.cursor/project_goals.mdx`. File-type conventions load from `.claude/rules/`.
+This file is read by both Claude Code and Cursor. Shared project docs live in `.project/`:
 
-These project rules override generic language habits. Do not invent "cleaner" alternatives.
+- `.project/architecture.md`: domain invariants and gotchas (Visual Editor/Puck, forms, serializers, tooling). Read it before any non-trivial work.
+- `.project/goals.md`: product intent that has not shipped yet. Read it when planning or designing a feature.
+
+File-type conventions live in `.cursor/rules/` and load automatically for matching files.
+
+These project rules override generic language habits. Do not invent alternate "cleaner" patterns.
 
 ## Commands
 
@@ -28,15 +33,15 @@ These project rules override generic language habits. Do not invent "cleaner" al
 
 ## Working style
 
-- The primary goal is human-readable code. Work only on the task at hand.
+- The primary goal is human-readable code. Work only on the task at hand, and limit the response to it.
 - Use only ASCII punctuation in code, comments, docs, and commit messages: straight quotes, hyphens, no em-dashes.
-- When a design choice has several valid options, settle the contract first, apply it everywhere, and do not change it mid-task without saying so.
+- When a design choice has several valid options, settle the contract first (naming, source of truth, fallbacks), write it down in one place, apply it everywhere, and do not change it mid-task without saying so.
 - Fix the root cause at the source of truth, not the last UI layer that looks wrong. Label temporary mitigations and say what remains.
 
 ## Testing and honesty
 
 - Every behavior change needs new or updated tests. Run them and the related ones, and fix failures before finishing.
-- Do not claim what you did not verify. Unit tests do not prove the UI works in a browser; say "I have not verified X" instead.
+- Do not claim what you did not verify. Prove behavior where the user experiences it: unit tests do not prove the UI works in a browser. Say "I have not verified X" instead of implying success, and never report a check you did not run.
 - If the user says something is broken, reproduce it before arguing from tests or theory.
 - "Done" means every acceptance criterion is met, including persistence, reload, and empty states. If only part is fixed, say exactly what still fails.
 
@@ -46,6 +51,27 @@ Conventional commits with the emoji style already in the log, e.g. `feat: 🎸 a
 
 ## Maintaining these docs
 
-`.cursor/giving_circle.mdx` is almost never updated. Add a note only if it is a stable invariant, is not discoverable from a few minutes in the code, is not already documented, and its absence would cause a wrong product or architecture decision. Keep it to one or two sentences in the matching section. Never record bug-fix history, file paths, helper names, or framework defaults. When adding a note, delete bullets that fail this test.
+### `.project/architecture.md`
 
-`.cursor/rules/` and `.claude/rules/` cover the same conventions for different tools. When a convention changes, update both.
+Almost never updated. Add a note only if all of these are true:
+
+- Without it, a future agent would make a wrong product or architecture decision, not merely work slower.
+- It is a stable invariant: where truth lives, which surface owns a behavior, a constraint invisible in the code, or a trap that looks correct and is not.
+- It will still matter after the next rename, file split, or refactor.
+- It is not already documented, and a competent reader would not find it from a few minutes in the code or config.
+
+Never record bug-fix history, file paths, component splits, helper/type/field names, CSS or Puck internals, or framework and tooling defaults. Keep a note to one or two sentences in the matching section; do not add a section for a one-off. When adding a note, delete bullets that fail this test. Prefer deleting over rewriting.
+
+### `.project/goals.md`
+
+Unshipped product intent. Update it when a goal is adopted, narrowed, or reprioritized. Remove a goal once it ships.
+
+### Rules
+
+The real rule files are `.cursor/rules/*.mdc`. Each `.claude/rules/*.md` is a symlink to one of them, so edit only the `.cursor/rules/` file. Rules carry frontmatter for both tools: keep `globs` (Cursor) and `paths` (Claude Code) in sync, and quote glob patterns so the YAML parses. When adding a rule, add its symlink:
+
+```sh
+ln -s ../../.cursor/rules/name.mdc .claude/rules/name.md
+```
+
+Rules that apply to every task belong in this file, not in a rule file.

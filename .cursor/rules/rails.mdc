@@ -1,37 +1,21 @@
 ---
 description: Giving Circle Rails conventions (project-specific)
-globs: "**/*.rb"
+globs: "**/*.rb,**/*.rake"
 alwaysApply: false
+paths:
+  - "**/*.rb"
+  - "**/*.rake"
 ---
 
-## Stack
+# Rails
 
-- Frontend is Inertia + React. Do not build Rails views for app UI; data flows to the client via Inertia props.
-- AuthZ: Pundit.
-- Params: custom `strong_params` on ApplicationController.
-- Controllers: decent_exposure where already used; `sortable_fields` on ApplicationController for React Table sort keys.
-- Background jobs: GoodJob.
-- Serializers: `oj_serializers`; TypeScript types from `types_from_serializers` under `app/frontend/types/serializers` (do not hand-edit generated serializer types).
-
-## Query objects
-
-- Ruby query objects belong in `app/queries/`, which Rails autoloads by default. Example: `RecentThemes` in `app/queries/recent_themes.rb`.
-
-## Internationalization (i18n)
-
-- Define strings in locale YAML under `config/locales/` with a nested directory structure by domain.
-- Frontend JSON under `app/frontend/lib/locales/` is generated via `bundle exec rails i18n:export` (`config/i18n.yml`, `lib/tasks/i18n.rake`). Never edit the JSON by hand.
-- App languages are `config.i18n.available_locales`. Add a locale there when you add YAML for it.
-
-## Testing
-
-- RSpec + FactoryBot.
-- Avoid `let` for local setup; prefer explicit arrange in each example (see `rspec.mdc`).
-- Inertia request specs: use the inertia RSpec helpers.
-- `be_successful` is enough for ordinary Inertia pages. For pages with lazy props, also assert the component and props (a bare success can miss a broken lazy evaluation).
-
-## Prefer
-
-- Service objects for non-trivial business logic.
-- Concerns for shared model/controller behavior when that matches existing patterns.
-- Eager loading (`includes` / `preload`) to avoid N+1s in controllers and serializers that feed Inertia.
+- App UI is Inertia + React. Do not build Rails views for it; pass data as Inertia props.
+- Authorization: Pundit. Jobs: GoodJob.
+- Controllers: custom `strong_params` and `sortable_fields` (React Table sort keys) from `ApplicationController`; `decent_exposure` where already used.
+- Serializers: `oj_serializers`. Computed attributes need the `attribute` block form; a bare `def` is ignored. Regenerate the TypeScript types after changing one; never hand-edit `app/frontend/types/serializers`.
+- Validation failures `redirect_to` with `inertia: { errors: ... }`, not a 422 render.
+- Query objects go in `app/queries/` (e.g. `RecentThemes`). Non-trivial business logic goes in service objects in `app/services/`. Use concerns for shared model/controller behavior where they match existing patterns.
+- Eager load (`includes` / `preload`) associations that feed Inertia props to avoid N+1s. Exception: never `includes` or `preload` `Theme#orgs` or `Presentation#orgs`; it raises `PG::UndefinedTable`.
+- Define strings in locale YAML; see the locale rules. Do not hardcode English in `errors.add`.
+- During active development, edit the original migration instead of stacking throwaway ones.
+- Tests: see the RSpec rules.

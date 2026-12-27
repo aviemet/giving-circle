@@ -1,6 +1,6 @@
 # Giving Circle
 
-Architecture and non-obvious gotchas for this app. File names, CSS, Puck field shapes, and current helpers belong in the code. Style, TypeScript, Rails, i18n, and CSS conventions live in `.cursor/rules/` and are not repeated here.
+Architecture and non-obvious gotchas for this app. File names, CSS, Puck field shapes, and current helpers belong in the code. Style, TypeScript, Rails, i18n, and CSS conventions live in `.cursor/rules/` (symlinked into `.claude/rules/`) and are not repeated here.
 
 ## Domain
 
@@ -70,7 +70,3 @@ Architecture and non-obvious gotchas for this app. File names, CSS, Puck field s
 - ESLint 10: `eslint-plugin-import` needs `@eslint/compat` `fixupConfigRules`, scoped to JS/TS files. Global ignores belong in a top-level `{ ignores }` object (generated serializers and coverage).
 - Vitest mocks of `@inertiajs/react` must provide `useFormContext` or `Form` tests throw.
 - Validation copy stays in Rails YAML and is excluded from the frontend i18n export. Do not hardcode English in `errors.add`.
-
-# Developer TODOs
-
-- Build an async dropdown library to use in place of passing props for dropdown values
