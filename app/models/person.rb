@@ -45,4 +45,15 @@ class Person < ApplicationRecord
   def name
     "#{first_name} #{last_name}".strip
   end
+
+  def account?
+    user.present?
+  end
+
+  # Deletes a person nobody refers to any more. People with an account are always kept.
+  def destroy_if_unused!
+    return if User.exists?(person_id: id) || Membership.exists?(person_id: id) || MembershipsPerson.exists?(person_id: id)
+
+    destroy!
+  end
 end

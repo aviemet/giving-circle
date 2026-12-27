@@ -72,6 +72,7 @@ export function TextInput({
 				{ ...(value !== undefined && { value }) }
 				onChange={ handleChange }
 				required={ required }
+				readOnly={ readOnly }
 				error={ error ?? fieldError }
 				rightSection={
 					!readOnly && clearable && value !== "" && value !== undefined &&

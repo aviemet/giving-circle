@@ -59,7 +59,7 @@ RSpec.describe "/members", type: :request do
       it "creates a new Membership" do
         circle = @admin.circles.first
         attributes = attributes_for(:membership, circle:)
-        attributes[:person_id] = create(:person).id
+        attributes[:person] = attributes_for(:person)
 
         expect {
           post circle_memberships_url(circle), params: { membership: attributes }
@@ -69,7 +69,7 @@ RSpec.describe "/members", type: :request do
       it "redirects to the created membership" do
         circle = @admin.circles.first
         attributes = attributes_for(:membership, circle:)
-        attributes[:person_id] = create(:person).id
+        attributes[:person] = attributes_for(:person)
 
         post circle_memberships_url(circle), params: { membership: attributes }
 
@@ -130,6 +130,116 @@ RSpec.describe "/members", type: :request do
 
         expect(response).to redirect_to(edit_membership_url(membership.circle, membership))
       end
+    end
+  end
+
+  describe "saving the people and funds of a membership" do
+    login_super_admin
+
+    it "adds a member with funds and additional people" do
+      circle = @admin.circles.first
+
+      post circle_memberships_path(circle), as: :json, params: { membership: {
+        name: "",
+        number: "7",
+        funds: "1250.50",
+        active: "false",
+        person: { first_name: "Ana", last_name: "Ruiz" },
+        others: [{ id: "", first_name: "Luis", last_name: "Ruiz" }],
+      } }
+
+      membership = circle.reload.memberships.sole
+      expect(membership).to have_attributes(name: "Ana Ruiz", number: "7", funds: Money.from_amount(1250.50), active: false)
+      expect(membership.members.map(&:name)).to eq(["Ana Ruiz", "Luis Ruiz"])
+    end
+
+    it "saves nothing and explains each problem when a value is invalid" do
+      circle = @admin.circles.first
+
+      expect {
+        post circle_memberships_path(circle), as: :json, params: { membership: {
+          number: "7",
+          funds: "-1",
+          person: { first_name: "Ana", last_name: "" },
+          others: [{ first_name: "", last_name: "Ruiz" }],
+        } }
+      }.not_to change(Person, :count)
+
+      expect(circle.reload.memberships).to be_empty
+      follow_redirect!
+      expect(inertia.props[:errors].keys.map(&:to_s)).to include("funds", "person.last_name", "others.0.first_name")
+    end
+
+    it "does not attach a person chosen by id" do
+      circle = @admin.circles.first
+      outsider = create(:membership).person
+
+      post circle_memberships_path(circle), as: :json, params: { membership: { number: "7", person_id: outsider.id } }
+      expect(circle.reload.memberships).to be_empty
+
+      membership = create(:membership, circle:)
+      patch membership_path(circle, membership), as: :json, params: { membership: {
+        others: [{ id: outsider.id, first_name: "Taken", last_name: "Over" }],
+      } }
+      expect(membership.reload.others).to be_empty
+      expect(outsider.reload.first_name).not_to eq("Taken")
+    end
+
+    it "renames, adds, and removes additional people" do
+      circle = @admin.circles.first
+      membership = create(:membership, circle:)
+      kept, removed = create_list(:person, 2)
+      with_account = create(:user).person
+      membership.others = [kept, removed, with_account]
+
+      patch membership_path(circle, membership), as: :json, params: { membership: { others: [
+        { id: kept.id, first_name: "Renamed", last_name: "Person" },
+        { id: "", first_name: "New", last_name: "Person" },
+      ] } }
+
+      expect(membership.reload.others.map(&:name)).to contain_exactly("Renamed Person", "New Person")
+      expect(Person.exists?(removed.id)).to be(false)
+      expect(Person.exists?(with_account.id)).to be(true)
+    end
+
+    it "keeps additional people when they are left out and removes them when the list is empty" do
+      circle = @admin.circles.first
+      membership = create(:membership, circle:)
+      membership.others = [create(:person)]
+
+      patch membership_path(circle, membership), as: :json, params: { membership: { number: "8" } }
+      expect(membership.reload.others.count).to eq(1)
+
+      patch membership_path(circle, membership), as: :json, params: { membership: { others: [] } }
+      expect(membership.reload.others.count).to eq(0)
+    end
+
+    it "does not rename people who have an account" do
+      circle = @admin.circles.first
+      primary, other = create_list(:user, 2).map(&:person)
+      membership = create(:membership, circle:, person: primary)
+      membership.others = [other]
+      names = [primary.name, other.name]
+
+      patch membership_path(circle, membership), as: :json, params: { membership: {
+        funds: "20",
+        person: { first_name: "Changed", last_name: "Name" },
+        others: [{ id: other.id, first_name: "Changed", last_name: "Name" }],
+      } }
+
+      expect(membership.reload.members.map(&:name)).to eq(names)
+      expect(membership.funds).to eq(Money.from_amount(20))
+    end
+
+    it "sends the saved values to the edit form" do
+      circle = @admin.circles.first
+      membership = create(:membership, circle:, funds_cents: 125_050)
+      membership.others = [create(:person)]
+
+      get edit_membership_path(circle, membership)
+
+      expect(inertia.props[:membership]).to include(funds: 1250.5)
+      expect(inertia.props[:membership][:others].sole).to include(id: membership.others.sole.id, has_account: false)
     end
   end
 

@@ -34,9 +34,20 @@ RSpec.describe Membership do
     end
 
     it "is invalid with invalid attributes" do
-      %i(name number).each do |attr|
-        expect(build(:membership, attr => nil)).not_to be_valid
-      end
+      expect(build(:membership, number: nil)).not_to be_valid
+      expect(build(:membership, funds: -1)).not_to be_valid
+    end
+
+    it "cannot lose its name" do
+      expect(create(:membership).update(name: "")).to be(false)
+    end
+  end
+
+  describe "a new membership without a name" do
+    it "is named after its primary person" do
+      person = create(:person, first_name: "Ana", last_name: "Ruiz")
+
+      expect(create(:membership, person:, name: "")).to have_attributes(name: "Ana Ruiz", slug: "ana-ruiz")
     end
   end
 

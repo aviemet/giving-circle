@@ -2,9 +2,15 @@ class MembershipsController < ApplicationController
   expose :circle, id: -> { params[:circle_slug] }, find_by: :slug
 
   expose :memberships, -> { search(Circle.includes_associated.find_by(slug: params[:circle_slug]).memberships.includes_associated) }
-  expose :membership, id: -> { params[:slug] }, scope: -> { circle.memberships.includes_associated }, find_by: :slug
+  expose :membership, id: -> { params[:slug] }, scope: -> { circle.memberships.includes_associated }, find_by: :slug, build_params: -> { {} }
 
-  strong_params :membership, permit: [:name, :number, :funds_cents, :active, :person_id, person: [:first_name, :last_name]]
+  strong_params :membership, permit: [
+    :name,
+    :number,
+    :funds,
+    :active,
+    { person: [:first_name, :last_name], others: [[:id, :first_name, :last_name]] },
+  ]
 
   sortable_fields %w(id slug name number funds_cents active)
 
@@ -38,7 +44,7 @@ class MembershipsController < ApplicationController
     authorize Membership.new(circle:)
 
     render inertia: "Memberships/New", props: {
-      membership: Membership.new.render(:form_data),
+      membership: Membership.new(name: "", person: Person.new).render(:form_data),
       circle: -> { circle.render(:persisted) },
     }
   end
@@ -57,9 +63,7 @@ class MembershipsController < ApplicationController
   def create
     authorize Membership.new(circle:)
 
-    membership.circle = circle
-
-    if membership.save
+    if Memberships::Save.new(membership:, attributes: membership_params).call
       redirect_to membership_path(params[:circle_slug], membership), notice: t("memberships.notices.created")
     else
       redirect_to new_circle_membership_path(params[:circle_slug]), inertia: { errors: membership.errors }
@@ -71,7 +75,7 @@ class MembershipsController < ApplicationController
   def update
     authorize membership
 
-    if membership.update(membership_params)
+    if Memberships::Save.new(membership:, attributes: membership_params).call
       redirect_to membership_path(params[:circle_slug], membership), notice: t("memberships.notices.updated")
     else
       redirect_to edit_membership_path(params[:circle_slug], membership), inertia: { errors: membership.errors }

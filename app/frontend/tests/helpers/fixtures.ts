@@ -84,6 +84,31 @@ export function createMembershipPersisted(overrides?: Partial<Schema.Memberships
 	}
 }
 
+export function createMembershipsPerson(overrides?: Partial<Schema.MembershipsPerson>): Schema.MembershipsPerson {
+	return {
+		id: "person-1",
+		first_name: "Ana",
+		last_name: "Ruiz",
+		name: "Ana Ruiz",
+		has_account: false,
+		...overrides,
+	}
+}
+
+export function createMembershipsEdit(overrides?: Partial<Schema.MembershipsEdit>): Schema.MembershipsEdit {
+	return {
+		id: "membership-1",
+		active: true,
+		funds: 1250.5,
+		name: "Ana and Luis Ruiz",
+		slug: "membership-1",
+		number: "1",
+		person: createMembershipsPerson(),
+		others: [],
+		...overrides,
+	}
+}
+
 export function createCircleShow(overrides?: Partial<Schema.CirclesShow>): Schema.CirclesShow {
 	return {
 		id: "circle-1",

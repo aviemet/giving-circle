@@ -12,13 +12,15 @@ describe("pages/Memberships/New/index", () => {
 	test("renders new membership form", () => {
 		const membership: Schema.MembershipsFormData = {
 			active: true,
-			funds: { amount: 0, cents: 0, currency_iso: "USD" },
+			funds: 0,
 			name: "",
+			person: { first_name: "", last_name: "", name: "", has_account: false },
+			others: [],
 		}
 
 		render(<NewMembership membership={ membership } />)
 
-		screen.getByLabelText("Name")
+		screen.getByLabelText("Membership Name")
 		screen.getByRole("button", { name: "Create Membership" })
 	})
 })

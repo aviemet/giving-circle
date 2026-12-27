@@ -35,4 +35,25 @@ RSpec.describe Person do
     it { is_expected.to have_many(:memberships).through(:memberships_people) }
     it { is_expected.to have_many(:circles) }
   end
+
+  describe "#destroy_if_unused!" do
+    it "deletes a person nobody refers to" do
+      person = create(:person)
+
+      person.destroy_if_unused!
+
+      expect(described_class.exists?(person.id)).to be(false)
+    end
+
+    it "keeps people with an account or a membership" do
+      with_account = create(:user).person
+      primary = create(:membership).person
+      additional = create(:person)
+      create(:membership).others << additional
+
+      [with_account, primary, additional].each(&:destroy_if_unused!)
+
+      expect(described_class.where(id: [with_account, primary, additional]).count).to eq(3)
+    end
+  end
 end

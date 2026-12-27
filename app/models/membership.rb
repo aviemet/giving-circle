@@ -42,9 +42,11 @@ class Membership < ApplicationRecord
   resourcify
 
   after_initialize :set_default_funds, if: :new_record?
-  after_initialize :set_default_name, if: :new_record?
 
-  monetize :funds_cents
+  monetize :funds_cents, numericality: { greater_than_or_equal_to: 0 }
+
+  # Runs first so the slug is built from the default name
+  before_validation :set_default_name, on: :create, prepend: true
 
   # Must run before the dependent associations below are destroyed
   before_destroy :keep_when_responses_exist, unless: :destroyed_by_association
@@ -69,7 +71,7 @@ class Membership < ApplicationRecord
   accepts_nested_attributes_for :person
 
   def members
-    [person] + others
+    [person, *others].compact
   end
 
   private
@@ -86,6 +88,6 @@ class Membership < ApplicationRecord
   end
 
   def set_default_name
-    self.name ||= self.person&.name || ""
+    self.name = person&.name if name.blank?
   end
 end

@@ -23,7 +23,7 @@ const EditMember = ({ membership }: EditMembershipProps) => {
 			{ title: t("memberships.index.breadcrumbs.circles"), href: Routes.circles() },
 			{ title: active_circle.name, href: Routes.circle(params.circle_slug) },
 			{ title: t("memberships.index.breadcrumbs.members"), href: Routes.circleMemberships(params.circle_slug) },
-			{ title: membership.name, href: Routes.membership(params.circle_slug, membership.id) },
+			{ title: membership.name, href: Routes.membership(params.circle_slug, membership.slug) },
 			{ title, href: window.location.href },
 		] }>
 			<Section>

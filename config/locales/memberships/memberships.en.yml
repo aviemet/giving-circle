@@ -5,10 +5,16 @@ en:
       title: Edit Member
     form:
       active: Active
+      additional_people: Additional People
       create: Create Membership
+      first_name: First Name
       funds: Funds
-      name: Name
+      last_name: Last Name
+      name: Membership Name
+      name_description: Leave blank to use the primary person's name.
+      name_locked: This person has an account, so only they can change their name.
       number: Number
+      primary_person: Primary Person
       update: Update Membership
     index:
       breadcrumbs:
@@ -22,5 +28,14 @@ en:
       created: Membership was successfully created.
       destroyed: Membership was successfully destroyed.
       updated: Membership was successfully updated.
+    show:
+      active: Active
+      edit: Edit Membership
+      funds: Funds
+      inactive: Inactive
+      number: Number
+      people: People
+      status: Status
     validations:
       has_responses: "%{name} has responded in a presentation and cannot be deleted."
+      person_removed: This person is no longer part of the membership. Reload the page and try again.
