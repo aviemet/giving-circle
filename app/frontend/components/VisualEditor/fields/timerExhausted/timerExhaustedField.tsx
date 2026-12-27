@@ -1,6 +1,5 @@
 import { type Field } from "@puckeditor/core"
 import clsx from "clsx"
-import { useState } from "react"
 
 import { TextInput } from "@/components/Inputs"
 import { i18n } from "@/lib/i18n"
@@ -28,16 +27,13 @@ function TimerExhaustedFieldControl({
 	value,
 	onChange,
 }: TimerExhaustedFieldControlProps) {
-	const [localValue, setLocalValue] = useState<TimerExhaustedValue>(
-		() => normalizeTimerExhausted(value),
-	)
+	const localValue = normalizeTimerExhausted(value)
 
 	const updateValue = (patch: Partial<TimerExhaustedValue>) => {
 		const next = {
 			...localValue,
 			...patch,
 		}
-		setLocalValue(next)
 		onChange(next)
 	}
 

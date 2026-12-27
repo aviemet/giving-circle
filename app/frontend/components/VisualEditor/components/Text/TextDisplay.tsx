@@ -19,7 +19,9 @@ export function TextDisplay({
 	alignment,
 	flow,
 	layout,
+	puck,
 }: TextComponentProps) {
+	const { dragRef } = puck
 	const resolvedFont = normalizeTextFontValue(font, {
 		color: "#FFFFFF",
 		sizePreset: "xl",
@@ -48,6 +50,7 @@ export function TextDisplay({
 		<>
 			<SlideFontFace font={ resolvedFont } />
 			<Text
+				ref={ dragRef }
 				className={ clsx(classes.text) }
 				size={ resolvedSize.mantineSize }
 				c={ resolvedFont.color.length > 0 ? resolvedFont.color : undefined }

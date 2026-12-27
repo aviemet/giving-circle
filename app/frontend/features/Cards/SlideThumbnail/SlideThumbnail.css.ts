@@ -3,7 +3,7 @@ import { css } from "@linaria/core"
 export const thumbnail = css`
 	display: block;
 	width: 100%;
-	aspect-ratio: 4/3;
+	aspect-ratio: 16/9;
 	overflow: hidden;
 
 	img {

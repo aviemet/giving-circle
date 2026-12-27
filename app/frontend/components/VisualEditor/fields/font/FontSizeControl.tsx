@@ -11,7 +11,7 @@ import {
 	type FontSizePreset,
 } from "./fontSize"
 import * as classes from "./fontSizeControl.css"
-import { FieldRow, IconSegmented } from "../shared"
+import { AdvancedSection, FieldRow, IconSegmented } from "../shared"
 
 function sizeText(key: string) {
 	return i18n.t(`slides.editor.fields.font.size.${key}`)
@@ -50,41 +50,6 @@ export function FontSizeControl({
 
 	return (
 		<div className={ clsx(classes.sizeStack) }>
-			<FieldRow
-				label={ sizeText("labels.mode") }
-				tooltip={ sizeText("hints.mode") }
-			>
-				<IconSegmented
-					name={ `${name}.mode` }
-					value={ value.mode }
-					options={ [
-						{
-							value: "preset",
-							label: sizeText("modes.preset"),
-							tooltip: sizeText("mode_hints.preset"),
-						},
-						{
-							value: "custom",
-							label: sizeText("modes.custom"),
-							tooltip: sizeText("mode_hints.custom"),
-						},
-						{
-							value: "clamp",
-							label: sizeText("modes.clamp"),
-							tooltip: sizeText("mode_hints.clamp"),
-						},
-					] }
-					onChange={ (nextValue) => {
-						if(isFontSizeModeValue(nextValue)) {
-							onChange({
-								...value,
-								mode: nextValue,
-							})
-						}
-					} }
-				/>
-			</FieldRow>
-
 			{ value.mode === "preset" && (
 				<FieldRow label={ sizeText("labels.preset") }>
 					<Select
@@ -104,81 +69,118 @@ export function FontSizeControl({
 				</FieldRow>
 			) }
 
-			{ value.mode === "custom" && (
+			<AdvancedSection inUse={ value.mode !== "preset" }>
 				<FieldRow
-					label={ sizeText("labels.custom") }
-					tooltip={ sizeText("hints.custom") }
+					label={ sizeText("labels.mode") }
+					tooltip={ sizeText("hints.mode") }
 				>
-					<TextInput
-						wrapper={ false }
-						name={ `${name}.custom` }
-						value={ value.custom }
-						placeholder={ sizeText("custom_placeholder") }
-						onChange={ (event) => {
-							onChange({
-								...value,
-								custom: event.currentTarget.value,
-							})
+					<IconSegmented
+						name={ `${name}.mode` }
+						value={ value.mode }
+						options={ [
+							{
+								value: "preset",
+								label: sizeText("modes.preset"),
+								tooltip: sizeText("mode_hints.preset"),
+							},
+							{
+								value: "custom",
+								label: sizeText("modes.custom"),
+								tooltip: sizeText("mode_hints.custom"),
+							},
+							{
+								value: "clamp",
+								label: sizeText("modes.clamp"),
+								tooltip: sizeText("mode_hints.clamp"),
+							},
+						] }
+						onChange={ (nextValue) => {
+							if(isFontSizeModeValue(nextValue)) {
+								onChange({
+									...value,
+									mode: nextValue,
+								})
+							}
 						} }
 					/>
 				</FieldRow>
-			) }
 
-			{ value.mode === "clamp" && (
-				<>
+				{ value.mode === "custom" && (
 					<FieldRow
-						label={ sizeText("labels.min") }
-						tooltip={ sizeText("hints.min") }
+						label={ sizeText("labels.custom") }
+						tooltip={ sizeText("hints.custom") }
 					>
 						<TextInput
 							wrapper={ false }
-							name={ `${name}.clampMin` }
-							value={ value.clampMin }
-							placeholder="1rem"
+							name={ `${name}.custom` }
+							value={ value.custom }
+							placeholder={ sizeText("custom_placeholder") }
 							onChange={ (event) => {
 								onChange({
 									...value,
-									clampMin: event.currentTarget.value,
+									custom: event.currentTarget.value,
 								})
 							} }
 						/>
 					</FieldRow>
-					<FieldRow
-						label={ sizeText("labels.preferred") }
-						tooltip={ sizeText("hints.preferred") }
-					>
-						<TextInput
-							wrapper={ false }
-							name={ `${name}.clampPreferred` }
-							value={ value.clampPreferred }
-							placeholder="5vw"
-							onChange={ (event) => {
-								onChange({
-									...value,
-									clampPreferred: event.currentTarget.value,
-								})
-							} }
-						/>
-					</FieldRow>
-					<FieldRow
-						label={ sizeText("labels.max") }
-						tooltip={ sizeText("hints.max") }
-					>
-						<TextInput
-							wrapper={ false }
-							name={ `${name}.clampMax` }
-							value={ value.clampMax }
-							placeholder="3rem"
-							onChange={ (event) => {
-								onChange({
-									...value,
-									clampMax: event.currentTarget.value,
-								})
-							} }
-						/>
-					</FieldRow>
-				</>
-			) }
+				) }
+
+				{ value.mode === "clamp" && (
+					<>
+						<FieldRow
+							label={ sizeText("labels.min") }
+							tooltip={ sizeText("hints.min") }
+						>
+							<TextInput
+								wrapper={ false }
+								name={ `${name}.clampMin` }
+								value={ value.clampMin }
+								placeholder="1rem"
+								onChange={ (event) => {
+									onChange({
+										...value,
+										clampMin: event.currentTarget.value,
+									})
+								} }
+							/>
+						</FieldRow>
+						<FieldRow
+							label={ sizeText("labels.preferred") }
+							tooltip={ sizeText("hints.preferred") }
+						>
+							<TextInput
+								wrapper={ false }
+								name={ `${name}.clampPreferred` }
+								value={ value.clampPreferred }
+								placeholder="5vw"
+								onChange={ (event) => {
+									onChange({
+										...value,
+										clampPreferred: event.currentTarget.value,
+									})
+								} }
+							/>
+						</FieldRow>
+						<FieldRow
+							label={ sizeText("labels.max") }
+							tooltip={ sizeText("hints.max") }
+						>
+							<TextInput
+								wrapper={ false }
+								name={ `${name}.clampMax` }
+								value={ value.clampMax }
+								placeholder="3rem"
+								onChange={ (event) => {
+									onChange({
+										...value,
+										clampMax: event.currentTarget.value,
+									})
+								} }
+							/>
+						</FieldRow>
+					</>
+				) }
+			</AdvancedSection>
 		</div>
 	)
 }

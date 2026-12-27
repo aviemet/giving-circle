@@ -26,7 +26,9 @@ export function TimerDisplay({
 	font,
 	exhausted,
 	sizing,
+	puck,
 }: TimerComponentProps) {
+	const { dragRef } = puck
 	const resolvedDuration = normalizeTimerDuration(duration)
 	const resolvedColors = normalizeTimerColors(colors)
 	const resolvedExhausted = normalizeTimerExhausted(exhausted)
@@ -46,6 +48,7 @@ export function TimerDisplay({
 
 	return (
 		<Box
+			ref={ dragRef }
 			className={ clsx(elementClasses.host) }
 			style={ buildFlexItemSizingStyle(sizing ?? { mode: "fill" }) }
 		>

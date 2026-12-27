@@ -2,10 +2,9 @@ import clsx from "clsx"
 
 import { Container } from "@/components"
 
-import { buildContainerEditorStyle } from "./buildContainerStyle"
+import { buildContainerStyle } from "./buildContainerStyle"
 import { type ContainerComponentProps } from "./Container"
 import * as classes from "./Container.css"
-import * as editorClasses from "./Container.editor.css"
 import { isIterateOn, IterateHint } from "../../fields/iterate"
 import * as iterateEditorClasses from "../../fields/iterate/iterate.editor.css"
 import { slotDropZoneProps } from "../../lib/slotEditor"
@@ -25,13 +24,12 @@ export function ContainerEditor({
 
 	const containerProps = {
 		ref: dragRef,
-		style: buildContainerEditorStyle(styleProps, sizing),
+		style: buildContainerStyle(styleProps, sizing),
 		ta: alignment,
 		fluid: true,
 		w: "100%",
 		className: clsx(
 			classes.container,
-			editorClasses.container,
 			layoutChrome.frame,
 			layoutChrome.labelContainer,
 			puckClasses.presentationSlot,

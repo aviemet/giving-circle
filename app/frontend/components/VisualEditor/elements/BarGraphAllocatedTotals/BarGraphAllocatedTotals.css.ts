@@ -9,7 +9,7 @@ export const host = css`
 export const root = css`
 	display: flex;
 	flex-direction: column;
-	gap: clamp(0.5rem, 1vh, 1rem);
+	gap: clamp(0.5rem, 1cqh, 1rem);
 	width: 100%;
 	height: 100%;
 	min-height: 0;
@@ -21,7 +21,7 @@ export const root = css`
 export const title = css`
 	flex: 0 0 auto;
 	text-align: center;
-	font-size: clamp(1.5rem, 2.5vw, 2.75rem);
+	font-size: clamp(1.5rem, 2.5cqw, 2.75rem);
 	font-weight: 700;
 	line-height: 1.1;
 `
@@ -33,8 +33,8 @@ export const chart = css`
 	height: 100%;
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr);
-	grid-template-rows: minmax(0, 2.4fr) minmax(11vh, 1fr);
-	column-gap: clamp(0.75rem, 1.5vw, 1.5rem);
+	grid-template-rows: minmax(0, 2.4fr) minmax(11cqh, 1fr);
+	column-gap: clamp(0.75rem, 1.5cqw, 1.5rem);
 	row-gap: 0;
 `
 
@@ -46,7 +46,7 @@ export const axis = css`
 	justify-content: space-between;
 	align-items: flex-end;
 	padding-right: 0.25rem;
-	font-size: clamp(1.15rem, 1.85vw, 1.75rem);
+	font-size: clamp(1.15rem, 1.85cqw, 1.75rem);
 	font-weight: 600;
 	line-height: 1;
 	user-select: none;
@@ -85,7 +85,7 @@ export const barsRow = css`
 	display: flex;
 	align-items: stretch;
 	justify-content: space-between;
-	gap: clamp(0.35rem, 1vw, 1rem);
+	gap: clamp(0.35rem, 1cqw, 1rem);
 	width: 100%;
 	height: 100%;
 	min-height: 0;
@@ -116,8 +116,8 @@ export const award = css`
 	top: 0;
 	left: 50%;
 	transform: translate(-50%, -40%);
-	width: clamp(3.5rem, 5.5vw, 5.5rem);
-	height: clamp(3.5rem, 5.5vw, 5.5rem);
+	width: clamp(3.5rem, 5.5cqw, 5.5rem);
+	height: clamp(3.5rem, 5.5cqw, 5.5rem);
 	object-fit: contain;
 	z-index: 2;
 	pointer-events: none;
@@ -125,7 +125,7 @@ export const award = css`
 
 export const bar = css`
 	position: relative;
-	width: clamp(3.25rem, 6.5vw, 7.5rem);
+	width: clamp(3.25rem, 6.5cqw, 7.5rem);
 	max-width: 82%;
 	min-height: 0.35rem;
 	display: flex;
@@ -141,7 +141,7 @@ export const barValue = css`
 	position: relative;
 	z-index: 1;
 	max-width: 100%;
-	font-size: clamp(0.5rem, 38cqi, 2.25rem);
+	font-size: clamp(1rem, 18cqi, 2.25rem);
 	font-weight: 700;
 	text-align: center;
 	line-height: 1;
@@ -158,32 +158,35 @@ export const labels = css`
 	display: flex;
 	align-items: stretch;
 	justify-content: space-between;
-	gap: clamp(0.35rem, 1vw, 1rem);
+	gap: clamp(0.35rem, 1cqw, 1rem);
 	width: 100%;
-	padding-top: clamp(0.9rem, 1.8vh, 1.5rem);
+	padding-top: clamp(0.9rem, 1.8cqh, 1.5rem);
 	box-sizing: border-box;
 `
 
+/** Text here is sized by column width, so it stays readable with few or many organizations. */
 export const labelColumn = css`
+	container-type: inline-size;
 	flex: 1 1 0;
 	min-width: 0;
 	display: flex;
 	flex-direction: column;
-	align-items: center;
+	align-items: stretch;
 	justify-content: flex-start;
-	gap: clamp(0.3rem, 0.8vh, 0.55rem);
+	gap: clamp(0.3rem, 0.8cqh, 0.55rem);
 	text-align: center;
 `
 
 export const orgName = css`
-	font-size: clamp(1.05rem, 1.85vw, 1.7rem);
+	font-size: clamp(1.25rem, 15cqi, 2rem);
+	overflow-wrap: break-word;
 	font-weight: 700;
 	line-height: 1.15;
 	max-width: 100%;
 `
 
 export const needLine = css`
-	font-size: clamp(0.95rem, 1.5vw, 1.4rem);
+	font-size: clamp(1.15rem, 13cqi, 1.75rem);
 	font-weight: 600;
 	line-height: 1.15;
 `

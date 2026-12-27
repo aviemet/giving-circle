@@ -21,9 +21,9 @@ describe("components/VisualEditor/components/Heading", () => {
 		expect(Object.keys(fields)).toEqual([
 			"title",
 			"metrics",
+			"alignment",
 			"font",
 			"typeStyle",
-			"alignment",
 			"flow",
 		])
 		expect(fields.title).toMatchObject({ type: "custom", label: "Title" })
@@ -81,7 +81,7 @@ describe("components/VisualEditor/components/Heading", () => {
 			clampPreferred: "4vw",
 			clampMax: "4rem",
 		})).toEqual({
-			fontSize: "clamp(1rem, 4vw, 4rem)",
+			fontSize: "clamp(1rem, 4cqw, 4rem)",
 		})
 
 		expect(resolveFontSize({

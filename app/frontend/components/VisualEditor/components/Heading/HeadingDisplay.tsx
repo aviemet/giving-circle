@@ -20,7 +20,9 @@ export function HeadingDisplay({
 	typeStyle,
 	alignment,
 	flow,
+	puck,
 }: HeadingComponentProps) {
+	const { dragRef } = puck
 	const evaluatedContent = useResolvedTags(title)
 	const resolvedMetrics = normalizeHeadingMetrics(metrics)
 
@@ -43,6 +45,7 @@ export function HeadingDisplay({
 		<>
 			<SlideFontFace font={ resolvedFont } />
 			<Box
+				ref={ dragRef }
 				p={ lengthCss(coerceLength(resolvedMetrics.padding, SPACING_LENGTH_UNITS, "px")) }
 				className={ clsx(classes.heading) }
 			>

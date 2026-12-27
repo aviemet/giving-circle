@@ -23,11 +23,6 @@ export const presentationSlot = css`
 		width: 100%;
 		box-sizing: border-box;
 	}
-
-	&[class*="DropZone--hasChildren"],
-	& [class*="DropZone--hasChildren"] {
-		min-height: 40px;
-	}
 `
 
 export const puckPreviewContainer = css`
@@ -41,6 +36,15 @@ export const puckPreviewContainer = css`
 		display: none !important;
 	}
 
+	&[data-slide-snapshot-capturing] .${ layoutChrome.frame }:not([class*="DropZone--hasChildren"]) {
+		min-height: 0 !important;
+		background-image: none;
+	}
+
+	&[data-slide-snapshot-capturing] [data-iterate-hint] {
+		display: none !important;
+	}
+
 	&[data-slide-snapshot-capturing] [class*="ActionBar"] {
 		display: none !important;
 	}
@@ -51,6 +55,26 @@ export const puckPreviewContainer = css`
 
 	&[data-slide-snapshot-capturing] [class*="DropZone--isRootZone"]:not([class*="DropZone--hasChildren"])::after {
 		content: none !important;
+	}
+`
+
+// Puck places its selection boxes in screen pixels, inside the scaled stage.
+export const editorStage = css`
+	&& {
+		background-color: var(--mantine-color-default-hover);
+	}
+
+	/* The dragged copy leaves the scaled stage, so scale its content to match. */
+	& [data-dnd-dragging][data-puck-component] > * {
+		zoom: var(--slide-scale);
+	}
+
+	& [data-puck-dropzone] {
+		--chrome-px: calc(1px / var(--slide-scale));
+	}
+
+	& [data-puck-overlay] {
+		zoom: var(--slide-scale-inverse);
 	}
 `
 
@@ -82,6 +106,7 @@ export const puckRoot = css`
 	--puck-field-selected-bg: color-mix(in oklch, var(--mantine-color-blue-6) 42%, var(--puck-field-color-bg, var(--editor-input-bg)));
 	--puck-field-selected-border: color-mix(in oklch, var(--mantine-color-blue-5) 55%, var(--puck-field-color-border, var(--editor-input-border)));
 	--puck-field-control-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+	--chrome-px: 1px;
 	--puck-slot-min-empty-height: ${ SLOT_MIN_EMPTY_HEIGHT }px;
 	position: relative;
 	height: calc(100dvh - ${ theme.other.header.height }px - ${ theme.other.footer.height }px);
@@ -160,10 +185,11 @@ export const puckRoot = css`
 
 		[data-puck-dragging] .${ layoutChrome.frame } {
 			box-sizing: border-box;
-			padding-block: ${ DRAG_SLOT_GUTTER_PX }px !important;
-			padding-inline: ${ DRAG_SLOT_EDGE_PX }px !important;
-			gap: ${ DRAG_SLOT_GAP_PX }px !important;
-			min-height: ${ DRAG_SLOT_GUTTER_PX * 2 + 48 }px;
+			padding-block: calc(${ DRAG_SLOT_GUTTER_PX } * var(--chrome-px)) !important;
+			padding-inline: calc(${ DRAG_SLOT_EDGE_PX } * var(--chrome-px)) !important;
+			gap: calc(${ DRAG_SLOT_GAP_PX } * var(--chrome-px)) !important;
+			overflow: visible !important;
+			min-height: calc(${ DRAG_SLOT_GUTTER_PX * 2 + 48 } * var(--chrome-px));
 			background-color: color-mix(in oklch, #38bdf8 8%, transparent);
 		}
 
@@ -171,7 +197,7 @@ export const puckRoot = css`
 			height: auto !important;
 			flex-grow: 0 !important;
 			flex-shrink: 0 !important;
-			min-height: ${ SLOT_MIN_EMPTY_HEIGHT + DRAG_SLOT_GUTTER_PX * 2 }px !important;
+			min-height: calc(${ SLOT_MIN_EMPTY_HEIGHT + DRAG_SLOT_GUTTER_PX * 2 } * var(--chrome-px)) !important;
 		}
 
 		[data-puck-dragging] .${ layoutChrome.frame }[class*="DropZone--isEnabled"],
@@ -181,9 +207,9 @@ export const puckRoot = css`
 
 		[data-puck-dragging] [class*="DropZone--isRootZone"] {
 			box-sizing: border-box;
-			padding-block: ${ DRAG_SLOT_GUTTER_PX }px;
-			padding-inline: ${ DRAG_SLOT_EDGE_PX }px;
-			gap: ${ DRAG_SLOT_GAP_PX }px;
+			padding-block: calc(${ DRAG_SLOT_GUTTER_PX } * var(--chrome-px));
+			padding-inline: calc(${ DRAG_SLOT_EDGE_PX } * var(--chrome-px));
+			gap: calc(${ DRAG_SLOT_GAP_PX } * var(--chrome-px));
 		}
 
 		[data-puck-dragging] [class*="DropZone-hitbox"] {

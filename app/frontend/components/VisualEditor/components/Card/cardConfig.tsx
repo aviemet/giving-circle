@@ -16,6 +16,7 @@ import {
 
 export const cardConfig: ComponentConfig<CardProps> = {
 	label: i18n.t("slides.editor.components.card.label"),
+	inline: true,
 	fields: {
 		title: tagsField({
 			label: i18n.t("slides.editor.components.card.title"),
@@ -23,16 +24,16 @@ export const cardConfig: ComponentConfig<CardProps> = {
 		description: tagsField({
 			label: i18n.t("slides.editor.components.card.description"),
 		}),
-		sizing: flexItemSizingField(),
-		spacing: boxModelField(),
-		border: borderField(),
-		flex: flexField(),
 		backgroundColor: colorField({
 			label: i18n.t("slides.editor.components.card.background_color"),
 		}),
 		fontColor: colorField({
 			label: i18n.t("slides.editor.components.card.font_color"),
 		}),
+		sizing: flexItemSizingField(),
+		flex: flexField(),
+		spacing: boxModelField(),
+		border: borderField(),
 	},
 	defaultProps: {
 		title: i18n.t("slides.editor.components.card.default_title"),

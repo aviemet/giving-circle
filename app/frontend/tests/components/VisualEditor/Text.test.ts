@@ -15,9 +15,9 @@ describe("components/VisualEditor/components/Text", () => {
 
 		expect(Object.keys(fields)).toEqual([
 			"content",
+			"alignment",
 			"font",
 			"typeStyle",
-			"alignment",
 			"flow",
 			"layout",
 		])

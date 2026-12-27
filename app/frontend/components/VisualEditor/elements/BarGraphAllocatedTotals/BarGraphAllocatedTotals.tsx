@@ -1,6 +1,6 @@
 import clsx from "clsx"
 
-import { Box, Text } from "@/components"
+import { Box } from "@/components"
 import { type Money } from "@/types"
 
 import * as classes from "./BarGraphAllocatedTotals.css"
@@ -41,9 +41,9 @@ export function BarGraphAllocatedTotals({
 		<Box className={ clsx(classes.root) }>
 			<Box className={ clsx(classes.chart) }>
 				<Box className={ clsx(classes.axis) } style={ { color: colors.textColor } }>
-					<Text component="span">100%</Text>
-					<Text component="span">50%</Text>
-					<Text component="span">0%</Text>
+					<span>100%</span>
+					<span>50%</span>
+					<span>0%</span>
 				</Box>
 				<Box className={ clsx(classes.plot) } style={ { color: colors.gridColor } }>
 					<Box className={ clsx(classes.gridLines) }>

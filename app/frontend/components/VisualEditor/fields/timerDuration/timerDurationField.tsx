@@ -1,6 +1,5 @@
 import { type Field } from "@puckeditor/core"
 import clsx from "clsx"
-import { useState } from "react"
 
 import { NumberInput } from "@/components/Inputs"
 import { i18n } from "@/lib/i18n"
@@ -28,16 +27,13 @@ function TimerDurationFieldControl({
 	value,
 	onChange,
 }: TimerDurationFieldControlProps) {
-	const [localValue, setLocalValue] = useState<TimerDurationValue>(
-		() => normalizeTimerDuration(value),
-	)
+	const localValue = normalizeTimerDuration(value)
 
 	const updateValue = (patch: Partial<TimerDurationValue>) => {
 		const next = normalizeTimerDuration({
 			...localValue,
 			...patch,
 		})
-		setLocalValue(next)
 		onChange(next)
 	}
 

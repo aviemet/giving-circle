@@ -1,6 +1,6 @@
 import { Field } from "@puckeditor/core"
 import clsx from "clsx"
-import { useRef, useState, type ChangeEvent } from "react"
+import { useEffect, useRef, useState, type ChangeEvent } from "react"
 
 import { TrashIcon, UploadIcon } from "@/components/Icons"
 import { ColorInput, TextInput } from "@/components/Inputs"
@@ -35,12 +35,17 @@ function BackgroundFieldControl({
 	value,
 	onChange,
 }: BackgroundFieldControlProps) {
-	const [localValue, setLocalValue] = useState<BackgroundValue>(() => normalizeBackgroundValue(value))
+	const localValue = normalizeBackgroundValue(value)
 	const [isUploading, setIsUploading] = useState(false)
 	const fileInputRef = useRef<HTMLInputElement>(null)
 
+	// An upload can finish after other settings have changed.
+	const latestValueRef = useRef(localValue)
+	useEffect(() => {
+		latestValueRef.current = localValue
+	})
+
 	const commit = (next: BackgroundValue) => {
-		setLocalValue(next)
 		onChange(next)
 	}
 
@@ -78,16 +83,13 @@ function BackgroundFieldControl({
 		uploadFile(
 			file,
 			(signedId) => {
-				setLocalValue((previous) => {
-					const next: BackgroundValue = {
-						...previous,
-						image: {
-							...previous.image,
-							url: activeStorageBlobRedirectUrl(signedId, file.name),
-						},
-					}
-					onChange(next)
-					return next
+				const latest = latestValueRef.current
+				onChange({
+					...latest,
+					image: {
+						...latest.image,
+						url: activeStorageBlobRedirectUrl(signedId, file.name),
+					},
 				})
 				setIsUploading(false)
 			},

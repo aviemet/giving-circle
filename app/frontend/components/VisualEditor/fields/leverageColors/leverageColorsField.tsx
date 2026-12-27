@@ -1,6 +1,5 @@
 import { type Field } from "@puckeditor/core"
 import clsx from "clsx"
-import { useState } from "react"
 
 import { ColorInput } from "@/components/Inputs"
 import { i18n } from "@/lib/i18n"
@@ -52,16 +51,13 @@ function LeverageColorsFieldControl({
 	value,
 	onChange,
 }: LeverageColorsFieldControlProps) {
-	const [localValue, setLocalValue] = useState<LeverageColorsValue>(
-		() => normalizeLeverageColors(value),
-	)
+	const localValue = normalizeLeverageColors(value)
 
 	const updateValue = (patch: Partial<LeverageColorsValue>) => {
 		const next = {
 			...localValue,
 			...patch,
 		}
-		setLocalValue(next)
 		onChange(next)
 	}
 

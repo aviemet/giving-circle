@@ -1,6 +1,6 @@
 import clsx from "clsx"
 
-import { Box, Image, Text } from "@/components"
+import { Box, Image } from "@/components"
 import { fundedPercent, isFullyFunded } from "@/features/presentation/values/allocatedTotals"
 import { currency } from "@/lib/formatters"
 
@@ -41,9 +41,9 @@ export function BarPlotColumn({
 					} }
 				>
 					{ percent > 8 && (
-						<Text className={ clsx(classes.barValue) } style={ { color: colors.textColor } }>
+						<Box className={ clsx(classes.barValue) } style={ { color: colors.textColor } }>
 							{ currency.whole(entry.allocated) }
-						</Text>
+						</Box>
 					) }
 				</Box>
 			</Box>

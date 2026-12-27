@@ -22,9 +22,13 @@ import {
 
 export const textConfig: ComponentConfig<TextProps> = {
 	label: i18n.t("slides.editor.components.text.label"),
+	inline: true,
 	fields: {
 		content: tagsField({
 			label: i18n.t("slides.editor.components.text.content"),
+		}),
+		alignment: alignmentField({
+			label: i18n.t("slides.editor.components.text.alignment"),
 		}),
 		font: textFontField({
 			allowInherit: true,
@@ -33,9 +37,6 @@ export const textConfig: ComponentConfig<TextProps> = {
 			fallbackSizePreset: "xl",
 		}),
 		typeStyle: typeStyleField({ fallbackWeight: 400 }),
-		alignment: alignmentField({
-			label: i18n.t("slides.editor.components.text.alignment"),
-		}),
 		flow: textFlowField({ includeTruncate: true }),
 		layout: textLayoutField(),
 	},

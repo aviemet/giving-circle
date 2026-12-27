@@ -1,6 +1,5 @@
 import { type Field } from "@puckeditor/core"
 import clsx from "clsx"
-import { useState } from "react"
 
 import {
 	FontItalicIcon,
@@ -43,16 +42,13 @@ function TypeStyleFieldControl({
 	onChange,
 	fallbackWeight,
 }: TypeStyleFieldControlProps) {
-	const [localValue, setLocalValue] = useState<TypeStyleValue>(() => {
-		return normalizeTypeStyle(value, fallbackWeight)
-	})
+	const localValue = normalizeTypeStyle(value, fallbackWeight)
 
 	const updateValue = (patch: Partial<TypeStyleValue>) => {
 		const next = {
 			...localValue,
 			...patch,
 		}
-		setLocalValue(next)
 		onChange(next)
 	}
 

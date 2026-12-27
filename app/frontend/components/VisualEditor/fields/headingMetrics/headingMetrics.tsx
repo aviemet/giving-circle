@@ -1,6 +1,5 @@
 import { Field } from "@puckeditor/core"
 import clsx from "clsx"
-import { useState } from "react"
 
 import { i18n } from "@/lib/i18n"
 
@@ -77,14 +76,13 @@ interface HeadingMetricsFieldControlProps {
 }
 
 function HeadingMetricsFieldControl({ name, value, onChange }: HeadingMetricsFieldControlProps) {
-	const [localValue, setLocalValue] = useState<HeadingMetricsValue>(() => normalizeHeadingMetrics(value))
+	const localValue = normalizeHeadingMetrics(value)
 
 	const updateValue = (patch: Partial<HeadingMetricsValue>) => {
 		const next = {
 			...localValue,
 			...patch,
 		}
-		setLocalValue(next)
 		onChange(next)
 	}
 

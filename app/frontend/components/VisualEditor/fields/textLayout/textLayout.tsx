@@ -1,11 +1,10 @@
 import { Field } from "@puckeditor/core"
 import clsx from "clsx"
-import { useState } from "react"
 
 import { i18n } from "@/lib/i18n"
 
 import * as classes from "./textLayout.css"
-import { FieldRow, IconSegmented, PuckFieldLabel } from "../shared"
+import { AdvancedSection, FieldRow, IconSegmented, PuckFieldLabel } from "../shared"
 
 export type TextLayoutValue = {
 	inline: boolean
@@ -43,94 +42,95 @@ interface TextLayoutFieldControlProps {
 }
 
 function TextLayoutFieldControl({ name, value, onChange }: TextLayoutFieldControlProps) {
-	const [localValue, setLocalValue] = useState<TextLayoutValue>(() => normalizeTextLayout(value))
+	const localValue = normalizeTextLayout(value)
 
 	const updateValue = (patch: Partial<TextLayoutValue>) => {
 		const next = {
 			...localValue,
 			...patch,
 		}
-		setLocalValue(next)
 		onChange(next)
 	}
 
 	return (
 		<div className={ clsx(classes.layoutRoot) }>
-			<FieldRow
-				label={ layoutText("labels.inline") }
-				tooltip={ layoutText("hints.inline") }
-			>
-				<IconSegmented
-					className={ clsx(classes.layoutToggles) }
-					name={ `${name}.inline` }
-					value={ String(localValue.inline) }
-					options={ [
-						{
-							value: "false",
-							label: layoutText("boolean.off"),
-							tooltip: layoutText("inline_hints.off"),
-						},
-						{
-							value: "true",
-							label: layoutText("boolean.on"),
-							tooltip: layoutText("inline_hints.on"),
-						},
-					] }
-					onChange={ (nextValue) => {
-						updateValue({ inline: nextValue === "true" })
-					} }
-				/>
-			</FieldRow>
-			<FieldRow
-				label={ layoutText("labels.inherit") }
-				tooltip={ layoutText("hints.inherit") }
-			>
-				<IconSegmented
-					className={ clsx(classes.layoutToggles) }
-					name={ `${name}.inherit` }
-					value={ String(localValue.inherit) }
-					options={ [
-						{
-							value: "false",
-							label: layoutText("boolean.off"),
-							tooltip: layoutText("inherit_hints.off"),
-						},
-						{
-							value: "true",
-							label: layoutText("boolean.on"),
-							tooltip: layoutText("inherit_hints.on"),
-						},
-					] }
-					onChange={ (nextValue) => {
-						updateValue({ inherit: nextValue === "true" })
-					} }
-				/>
-			</FieldRow>
-			<FieldRow
-				label={ layoutText("labels.span") }
-				tooltip={ layoutText("hints.span") }
-			>
-				<IconSegmented
-					className={ clsx(classes.layoutToggles) }
-					name={ `${name}.span` }
-					value={ String(localValue.span) }
-					options={ [
-						{
-							value: "false",
-							label: layoutText("boolean.off"),
-							tooltip: layoutText("span_hints.off"),
-						},
-						{
-							value: "true",
-							label: layoutText("boolean.on"),
-							tooltip: layoutText("span_hints.on"),
-						},
-					] }
-					onChange={ (nextValue) => {
-						updateValue({ span: nextValue === "true" })
-					} }
-				/>
-			</FieldRow>
+			<AdvancedSection>
+				<FieldRow
+					label={ layoutText("labels.inline") }
+					tooltip={ layoutText("hints.inline") }
+				>
+					<IconSegmented
+						className={ clsx(classes.layoutToggles) }
+						name={ `${name}.inline` }
+						value={ String(localValue.inline) }
+						options={ [
+							{
+								value: "false",
+								label: layoutText("boolean.off"),
+								tooltip: layoutText("inline_hints.off"),
+							},
+							{
+								value: "true",
+								label: layoutText("boolean.on"),
+								tooltip: layoutText("inline_hints.on"),
+							},
+						] }
+						onChange={ (nextValue) => {
+							updateValue({ inline: nextValue === "true" })
+						} }
+					/>
+				</FieldRow>
+				<FieldRow
+					label={ layoutText("labels.inherit") }
+					tooltip={ layoutText("hints.inherit") }
+				>
+					<IconSegmented
+						className={ clsx(classes.layoutToggles) }
+						name={ `${name}.inherit` }
+						value={ String(localValue.inherit) }
+						options={ [
+							{
+								value: "false",
+								label: layoutText("boolean.off"),
+								tooltip: layoutText("inherit_hints.off"),
+							},
+							{
+								value: "true",
+								label: layoutText("boolean.on"),
+								tooltip: layoutText("inherit_hints.on"),
+							},
+						] }
+						onChange={ (nextValue) => {
+							updateValue({ inherit: nextValue === "true" })
+						} }
+					/>
+				</FieldRow>
+				<FieldRow
+					label={ layoutText("labels.span") }
+					tooltip={ layoutText("hints.span") }
+				>
+					<IconSegmented
+						className={ clsx(classes.layoutToggles) }
+						name={ `${name}.span` }
+						value={ String(localValue.span) }
+						options={ [
+							{
+								value: "false",
+								label: layoutText("boolean.off"),
+								tooltip: layoutText("span_hints.off"),
+							},
+							{
+								value: "true",
+								label: layoutText("boolean.on"),
+								tooltip: layoutText("span_hints.on"),
+							},
+						] }
+						onChange={ (nextValue) => {
+							updateValue({ span: nextValue === "true" })
+						} }
+					/>
+				</FieldRow>
+			</AdvancedSection>
 		</div>
 	)
 }

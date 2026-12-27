@@ -24,12 +24,12 @@ export const gridConfig: ComponentConfig<GridProps> = {
 	label: i18n.t("slides.editor.components.grid.label"),
 	inline: true,
 	fields: {
-		iterate: iterateField(),
-		sizing: flexItemSizingField(),
-		spacing: boxModelField(),
-		background: backgroundField(),
-		border: borderField(),
 		grid: gridField(),
+		sizing: flexItemSizingField(),
+		background: backgroundField(),
+		spacing: boxModelField(),
+		border: borderField(),
+		iterate: iterateField(),
 		content: { type: "slot" },
 	},
 	defaultProps: {

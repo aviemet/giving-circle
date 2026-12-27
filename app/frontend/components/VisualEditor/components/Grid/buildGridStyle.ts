@@ -14,7 +14,6 @@ import {
 	type GridLayoutValue,
 } from "../../fields/grid"
 import { buildSpacingStyle } from "../../fields/spacing"
-import { SLOT_MIN_EMPTY_HEIGHT, withEditorLayoutChromePadding } from "../../lib/slotEditor"
 
 type GridStyleProps = Omit<GridProps, "content" | "grid" | "sizing" | "iterate">
 
@@ -37,15 +36,4 @@ export function buildGridStyle(
 			: {}),
 		...buildBackgroundImageStyle(background.image),
 	}
-}
-
-export function buildGridEditorStyle(
-	styleProps: GridStyleProps,
-	layout: GridLayoutValue,
-	sizing: FlexItemSizing | undefined,
-): CSSProperties {
-	const style = buildGridStyle(styleProps, layout, sizing)
-	style.minHeight = `${ SLOT_MIN_EMPTY_HEIGHT }px`
-
-	return withEditorLayoutChromePadding(style)
 }

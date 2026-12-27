@@ -1,6 +1,5 @@
 import { Field } from "@puckeditor/core"
 import clsx from "clsx"
-import { useState } from "react"
 
 import { ColorInput } from "@/components/Inputs"
 import { i18n } from "@/lib/i18n"
@@ -32,14 +31,13 @@ function BorderFieldControl({
 	value,
 	onChange,
 }: BorderFieldControlProps) {
-	const [localValue, setLocalValue] = useState<BorderProps>(() => normalizeBorderValue(value))
+	const localValue = normalizeBorderValue(value)
 
 	const updateValue = (patch: Partial<BorderProps>) => {
 		const next = {
 			...localValue,
 			...patch,
 		}
-		setLocalValue(next)
 		onChange(next)
 	}
 

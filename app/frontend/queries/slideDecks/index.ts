@@ -22,7 +22,7 @@ interface UpdateDeckSlideData {
 
 export const useCreateDeckSlide: ReactMutationFunction<
 	Schema.SlidesDeck,
-	{ title: string },
+	{ title: string, data?: PuckSlideData },
 	SlideDeck
 > = (options) => {
 	return useMutation({

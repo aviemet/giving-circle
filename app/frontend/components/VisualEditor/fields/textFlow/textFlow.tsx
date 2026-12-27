@@ -1,6 +1,5 @@
 import { Field } from "@puckeditor/core"
 import clsx from "clsx"
-import { useState } from "react"
 
 import {
 	TextNowrapIcon,
@@ -12,7 +11,7 @@ import {
 import { i18n } from "@/lib/i18n"
 
 import * as classes from "./textFlow.css"
-import { FieldRow, IconSegmented, PuckFieldLabel, UnitNumber } from "../shared"
+import { AdvancedSection, FieldRow, IconSegmented, PuckFieldLabel, UnitNumber } from "../shared"
 
 export type TextWrapValue = "wrap" | "nowrap" | "balance" | "pretty" | "stable"
 export type TruncateValue = "none" | "end" | "start"
@@ -74,109 +73,108 @@ function TextFlowFieldControl({
 	onChange,
 	includeTruncate,
 }: TextFlowFieldControlProps) {
-	const [localValue, setLocalValue] = useState<TextFlowValue>(() => {
-		return normalizeTextFlow(value, includeTruncate)
-	})
+	const localValue = normalizeTextFlow(value, includeTruncate)
 
 	const updateValue = (patch: Partial<TextFlowValue>) => {
 		const next = {
 			...localValue,
 			...patch,
 		}
-		setLocalValue(next)
 		onChange(next)
 	}
 
 	return (
 		<div className={ clsx(classes.flowRoot) }>
-			<FieldRow
-				label={ flowText("labels.clamp") }
-				tooltip={ flowText("hints.clamp") }
-			>
-				<UnitNumber
-					name={ `${name}.lineClamp` }
-					value={ localValue.lineClamp }
-					unit=""
-					onChange={ (lineClamp) => updateValue({ lineClamp }) }
-				/>
-			</FieldRow>
-
-			<FieldRow
-				label={ flowText("labels.wrap") }
-				tooltip={ flowText("hints.wrap") }
-			>
-				<IconSegmented
-					className={ clsx(classes.wrapSegmented) }
-					name={ `${name}.textWrap` }
-					value={ localValue.textWrap }
-					options={ [
-						{
-							value: "wrap",
-							label: <TextWrapIcon />,
-							tooltip: `${flowText("wrap.wrap")} — ${flowText("wrap_hints.wrap")}`,
-						},
-						{
-							value: "nowrap",
-							label: <TextNowrapIcon />,
-							tooltip: `${flowText("wrap.nowrap")} — ${flowText("wrap_hints.nowrap")}`,
-						},
-						{
-							value: "balance",
-							label: <TextWrapBalanceIcon />,
-							tooltip: `${flowText("wrap.balance")} — ${flowText("wrap_hints.balance")}`,
-						},
-						{
-							value: "pretty",
-							label: <TextWrapPrettyIcon />,
-							tooltip: `${flowText("wrap.pretty")} — ${flowText("wrap_hints.pretty")}`,
-						},
-						{
-							value: "stable",
-							label: <TextWrapStableIcon />,
-							tooltip: `${flowText("wrap.stable")} — ${flowText("wrap_hints.stable")}`,
-						},
-					] }
-					onChange={ (nextValue) => {
-						if(isTextWrapValue(nextValue)) {
-							updateValue({ textWrap: nextValue })
-						}
-					} }
-				/>
-			</FieldRow>
-
-			{ includeTruncate && (
+			<AdvancedSection>
 				<FieldRow
-					label={ flowText("labels.truncate") }
-					tooltip={ flowText("hints.truncate") }
+					label={ flowText("labels.clamp") }
+					tooltip={ flowText("hints.clamp") }
+				>
+					<UnitNumber
+						name={ `${name}.lineClamp` }
+						value={ localValue.lineClamp }
+						unit=""
+						onChange={ (lineClamp) => updateValue({ lineClamp }) }
+					/>
+				</FieldRow>
+
+				<FieldRow
+					label={ flowText("labels.wrap") }
+					tooltip={ flowText("hints.wrap") }
 				>
 					<IconSegmented
-						name={ `${name}.truncate` }
-						value={ localValue.truncate ?? "none" }
+						className={ clsx(classes.wrapSegmented) }
+						name={ `${name}.textWrap` }
+						value={ localValue.textWrap }
 						options={ [
 							{
-								value: "none",
-								label: flowText("truncate.none"),
-								tooltip: flowText("truncate_hints.none"),
+								value: "wrap",
+								label: <TextWrapIcon />,
+								tooltip: `${flowText("wrap.wrap")} — ${flowText("wrap_hints.wrap")}`,
 							},
 							{
-								value: "end",
-								label: flowText("truncate.end"),
-								tooltip: flowText("truncate_hints.end"),
+								value: "nowrap",
+								label: <TextNowrapIcon />,
+								tooltip: `${flowText("wrap.nowrap")} — ${flowText("wrap_hints.nowrap")}`,
 							},
 							{
-								value: "start",
-								label: flowText("truncate.start"),
-								tooltip: flowText("truncate_hints.start"),
+								value: "balance",
+								label: <TextWrapBalanceIcon />,
+								tooltip: `${flowText("wrap.balance")} — ${flowText("wrap_hints.balance")}`,
+							},
+							{
+								value: "pretty",
+								label: <TextWrapPrettyIcon />,
+								tooltip: `${flowText("wrap.pretty")} — ${flowText("wrap_hints.pretty")}`,
+							},
+							{
+								value: "stable",
+								label: <TextWrapStableIcon />,
+								tooltip: `${flowText("wrap.stable")} — ${flowText("wrap_hints.stable")}`,
 							},
 						] }
 						onChange={ (nextValue) => {
-							if(isTruncateValue(nextValue)) {
-								updateValue({ truncate: nextValue })
+							if(isTextWrapValue(nextValue)) {
+								updateValue({ textWrap: nextValue })
 							}
 						} }
 					/>
 				</FieldRow>
-			) }
+
+				{ includeTruncate && (
+					<FieldRow
+						label={ flowText("labels.truncate") }
+						tooltip={ flowText("hints.truncate") }
+					>
+						<IconSegmented
+							name={ `${name}.truncate` }
+							value={ localValue.truncate ?? "none" }
+							options={ [
+								{
+									value: "none",
+									label: flowText("truncate.none"),
+									tooltip: flowText("truncate_hints.none"),
+								},
+								{
+									value: "end",
+									label: flowText("truncate.end"),
+									tooltip: flowText("truncate_hints.end"),
+								},
+								{
+									value: "start",
+									label: flowText("truncate.start"),
+									tooltip: flowText("truncate_hints.start"),
+								},
+							] }
+							onChange={ (nextValue) => {
+								if(isTruncateValue(nextValue)) {
+									updateValue({ truncate: nextValue })
+								}
+							} }
+						/>
+					</FieldRow>
+				) }
+			</AdvancedSection>
 		</div>
 	)
 }

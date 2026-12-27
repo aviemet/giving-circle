@@ -1,6 +1,5 @@
 import { type Field } from "@puckeditor/core"
 import clsx from "clsx"
-import { useState } from "react"
 
 import { ColorInput } from "@/components/Inputs"
 import { i18n } from "@/lib/i18n"
@@ -47,16 +46,13 @@ function TimerColorsFieldControl({
 	value,
 	onChange,
 }: TimerColorsFieldControlProps) {
-	const [localValue, setLocalValue] = useState<TimerColorsValue>(
-		() => normalizeTimerColors(value),
-	)
+	const localValue = normalizeTimerColors(value)
 
 	const updateValue = (patch: Partial<TimerColorsValue>) => {
 		const next = {
 			...localValue,
 			...patch,
 		}
-		setLocalValue(next)
 		onChange(next)
 	}
 

@@ -22,11 +22,15 @@ import {
 
 export const headingConfig: ComponentConfig<HeadingProps> = {
 	label: i18n.t("slides.editor.components.heading.label"),
+	inline: true,
 	fields: {
 		title: tagsField({
 			label: i18n.t("slides.editor.components.heading.title"),
 		}),
 		metrics: headingMetricsField(),
+		alignment: alignmentField({
+			label: i18n.t("slides.editor.components.heading.alignment"),
+		}),
 		font: textFontField({
 			allowInherit: true,
 			allowAutoSize: true,
@@ -34,9 +38,6 @@ export const headingConfig: ComponentConfig<HeadingProps> = {
 			fallbackSizePreset: "auto",
 		}),
 		typeStyle: typeStyleField({ fallbackWeight: 700 }),
-		alignment: alignmentField({
-			label: i18n.t("slides.editor.components.heading.alignment"),
-		}),
 		flow: textFlowField(),
 	},
 

@@ -1,5 +1,4 @@
 import clsx from "clsx"
-import { useState } from "react"
 
 import {
 	OverflowAutoIcon,
@@ -16,6 +15,7 @@ import {
 } from "./grid"
 import * as classes from "./gridField.css"
 import {
+	AdvancedSection,
 	FieldRow,
 	IconSegmented,
 	UnitNumber,
@@ -40,14 +40,13 @@ interface GridFieldControlProps {
 }
 
 export function GridFieldControl({ name, value, onChange }: GridFieldControlProps) {
-	const [localValue, setLocalValue] = useState<GridLayoutValue>(() => normalizeGridLayoutValue(value))
+	const localValue = normalizeGridLayoutValue(value)
 
 	const updateValue = (patch: Partial<GridLayoutValue>) => {
 		const next = normalizeGridLayoutValue({
 			...localValue,
 			...patch,
 		})
-		setLocalValue(next)
 		onChange(next)
 	}
 
@@ -119,59 +118,61 @@ export function GridFieldControl({ name, value, onChange }: GridFieldControlProp
 				/>
 			</FieldRow>
 
-			<FieldRow
-				label={ gridText("labels.last_row") }
-				tooltip={ gridText("last_row.hint") }
-			>
-				<IconSegmented
-					name={ `${name}.centerLastRow` }
-					value={ localValue.centerLastRow ? LAST_ROW_CENTER : LAST_ROW_START }
-					options={ [
-						{
-							value: LAST_ROW_START,
-							label: gridText("last_row.start"),
-							tooltip: gridText("last_row.start_hint"),
-						},
-						{
-							value: LAST_ROW_CENTER,
-							label: gridText("last_row.center"),
-							tooltip: gridText("last_row.center_hint"),
-						},
-					] }
-					onChange={ (nextValue) => {
-						updateValue({ centerLastRow: nextValue === LAST_ROW_CENTER })
-					} }
-				/>
-			</FieldRow>
+			<AdvancedSection>
+				<FieldRow
+					label={ gridText("labels.last_row") }
+					tooltip={ gridText("last_row.hint") }
+				>
+					<IconSegmented
+						name={ `${name}.centerLastRow` }
+						value={ localValue.centerLastRow ? LAST_ROW_CENTER : LAST_ROW_START }
+						options={ [
+							{
+								value: LAST_ROW_START,
+								label: gridText("last_row.start"),
+								tooltip: gridText("last_row.start_hint"),
+							},
+							{
+								value: LAST_ROW_CENTER,
+								label: gridText("last_row.center"),
+								tooltip: gridText("last_row.center_hint"),
+							},
+						] }
+						onChange={ (nextValue) => {
+							updateValue({ centerLastRow: nextValue === LAST_ROW_CENTER })
+						} }
+					/>
+				</FieldRow>
 
-			<FieldRow label={ gridText("labels.overflow") }>
-				<IconSegmented
-					name={ `${name}.overflow` }
-					value={ localValue.overflow }
-					options={ [
-						{
-							value: "visible",
-							label: <OverflowVisibleIcon />,
-							tooltip: `${gridText("overflow.visible")} — ${gridText("overflow.visible_hint")}`,
-						},
-						{
-							value: "auto",
-							label: <OverflowAutoIcon />,
-							tooltip: `${gridText("overflow.auto")} — ${gridText("overflow.auto_hint")}`,
-						},
-						{
-							value: "hidden",
-							label: <OverflowHiddenIcon />,
-							tooltip: `${gridText("overflow.hidden")} — ${gridText("overflow.hidden_hint")}`,
-						},
-					] }
-					onChange={ (nextValue) => {
-						if(isGridOverflow(nextValue)) {
-							updateValue({ overflow: nextValue })
-						}
-					} }
-				/>
-			</FieldRow>
+				<FieldRow label={ gridText("labels.overflow") }>
+					<IconSegmented
+						name={ `${name}.overflow` }
+						value={ localValue.overflow }
+						options={ [
+							{
+								value: "visible",
+								label: <OverflowVisibleIcon />,
+								tooltip: `${gridText("overflow.visible")} — ${gridText("overflow.visible_hint")}`,
+							},
+							{
+								value: "auto",
+								label: <OverflowAutoIcon />,
+								tooltip: `${gridText("overflow.auto")} — ${gridText("overflow.auto_hint")}`,
+							},
+							{
+								value: "hidden",
+								label: <OverflowHiddenIcon />,
+								tooltip: `${gridText("overflow.hidden")} — ${gridText("overflow.hidden_hint")}`,
+							},
+						] }
+						onChange={ (nextValue) => {
+							if(isGridOverflow(nextValue)) {
+								updateValue({ overflow: nextValue })
+							}
+						} }
+					/>
+				</FieldRow>
+			</AdvancedSection>
 		</div>
 	)
 }

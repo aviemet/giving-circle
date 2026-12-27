@@ -1,6 +1,6 @@
 import clsx from "clsx"
 
-import { Box, Text } from "@/components"
+import { Box } from "@/components"
 import { isFullyFunded, remainingNeed } from "@/features/presentation/values/allocatedTotals"
 import { currency } from "@/lib/formatters"
 
@@ -20,15 +20,15 @@ export function LabelColumn({
 
 	return (
 		<Box className={ clsx(classes.labelColumn) }>
-			<Text className={ clsx(classes.orgName) } style={ { color: colors.textColor } }>
+			<Box className={ clsx(classes.orgName) } style={ { color: colors.textColor } }>
 				{ entry.orgName }
-			</Text>
-			<Text className={ clsx(classes.needLine) } style={ { color: colors.needColor } }>
+			</Box>
+			<Box className={ clsx(classes.needLine) } style={ { color: colors.needColor } }>
 				Need: { fullyFunded
 					? "--"
 					: currency.compact(remainingNeed(entry))
 				}
-			</Text>
+			</Box>
 		</Box>
 	)
 }

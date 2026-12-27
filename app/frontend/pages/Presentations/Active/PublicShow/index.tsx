@@ -1,8 +1,12 @@
 import { Head } from "@inertiajs/react"
+import clsx from "clsx"
 
+import { Box } from "@/components"
 import { SlidePresentation } from "@/components/SlidePresentation"
 import { usePresentationDataContext } from "@/features/presentation"
 import { withLayout } from "@/lib"
+
+import * as classes from "./PublicShow.css"
 
 interface PublicShowPresentationProps {
 	presentation: Schema.PresentationsPresentation
@@ -27,14 +31,16 @@ const PublicShowPresentation = ({ presentation, circle, theme, meta }: PublicSho
 				{ meta && meta }
 			</Head>
 
-			<SlidePresentation
-				presentation={ presentation }
-				circle={ circle }
-				theme={ theme }
-				activeSlide={ activeSlide }
-				transitionType="fade"
-				transitionDuration={ 0.33 }
-			/>
+			<Box className={ clsx(classes.screen) }>
+				<SlidePresentation
+					presentation={ presentation }
+					circle={ circle }
+					theme={ theme }
+					activeSlide={ activeSlide }
+					transitionType="fade"
+					transitionDuration={ 0.33 }
+				/>
+			</Box>
 		</>
 	)
 }

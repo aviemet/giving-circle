@@ -1,6 +1,5 @@
 import { Field } from "@puckeditor/core"
 import clsx from "clsx"
-import { useState } from "react"
 
 import {
 	FlexColumnIcon,
@@ -15,6 +14,7 @@ import { i18n } from "@/lib/i18n"
 import * as classes from "./flexField.css"
 import { type FlexProps } from "./style"
 import {
+	AdvancedSection,
 	AlignMatrix,
 	FieldRow,
 	IconControlTooltip,
@@ -93,14 +93,13 @@ interface FlexFieldControlProps {
 }
 
 function FlexFieldControl({ name, value, onChange }: FlexFieldControlProps) {
-	const [localValue, setLocalValue] = useState<FlexProps>(() => normalizeFlexValue(value))
+	const localValue = normalizeFlexValue(value)
 
 	const updateValue = (patch: Partial<FlexProps>) => {
 		const next = {
 			...localValue,
 			...patch,
 		}
-		setLocalValue(next)
 		onChange(next)
 	}
 
@@ -123,68 +122,30 @@ function FlexFieldControl({ name, value, onChange }: FlexFieldControlProps) {
 
 	return (
 		<div className={ clsx(classes.flexFieldRoot) }>
-			<FieldRow label={ flexText("labels.display") }>
-				<IconSegmented
-					name={ `${name}.display` }
-					value={ localValue.display }
-					options={ [
-						{ value: "block", label: flexText("display.block") },
-						{ value: "flex", label: flexText("display.flex") },
-					] }
-					onChange={ (nextValue) => {
-						if(isDisplayValue(nextValue)) {
-							updateValue({ display: nextValue })
-						}
-					} }
-				/>
-			</FieldRow>
-
 			{ localValue.display === "flex" && (
 				<>
 					<FieldRow label={ flexText("labels.direction") }>
-						<div className={ clsx(classes.flexDirectionGroup) }>
-							<IconSegmented
-								name={ `${name}.flexDirection` }
-								value={ localValue.flexDirection }
-								options={ [
-									{
-										value: "row",
-										label: <FlexRowIcon />,
-										tooltip: `${flexText("direction.row")} — ${flexText("direction.row_hint")}`,
-									},
-									{
-										value: "column",
-										label: <FlexColumnIcon />,
-										tooltip: `${flexText("direction.column")} — ${flexText("direction.column_hint")}`,
-									},
-								] }
-								onChange={ (nextValue) => {
-									if(isDirectionValue(nextValue)) {
-										updateValue({ flexDirection: nextValue })
-									}
-								} }
-							/>
-							<IconControlTooltip
-								label={ localValue.flexWrap === "wrap"
-									? `${flexText("wrap.wrap")} — ${flexText("wrap.wrap_hint")}`
-									: `${flexText("wrap.nowrap")} — ${flexText("wrap.wrap_off_hint")}` }
-							>
-								<button
-									type="button"
-									className={ clsx(classes.flexWrapToggle) }
-									data-active={ localValue.flexWrap === "wrap" ? "true" : "false" }
-									aria-label={ flexText("labels.wrap") }
-									aria-pressed={ localValue.flexWrap === "wrap" }
-									onClick={ () => {
-										updateValue({
-											flexWrap: localValue.flexWrap === "wrap" ? "nowrap" : "wrap",
-										})
-									} }
-								>
-									<FlexWrapIcon />
-								</button>
-							</IconControlTooltip>
-						</div>
+						<IconSegmented
+							name={ `${name}.flexDirection` }
+							value={ localValue.flexDirection }
+							options={ [
+								{
+									value: "row",
+									label: <FlexRowIcon />,
+									tooltip: `${flexText("direction.row")} — ${flexText("direction.row_hint")}`,
+								},
+								{
+									value: "column",
+									label: <FlexColumnIcon />,
+									tooltip: `${flexText("direction.column")} — ${flexText("direction.column_hint")}`,
+								},
+							] }
+							onChange={ (nextValue) => {
+								if(isDirectionValue(nextValue)) {
+									updateValue({ flexDirection: nextValue })
+								}
+							} }
+						/>
 					</FieldRow>
 
 					<FieldRow label={ flexText("labels.align") }>
@@ -229,34 +190,75 @@ function FlexFieldControl({ name, value, onChange }: FlexFieldControlProps) {
 				</>
 			) }
 
-			<FieldRow label={ flexText("labels.overflow") }>
-				<IconSegmented
-					name={ `${name}.overflow` }
-					value={ localValue.overflow }
-					options={ [
-						{
-							value: "visible",
-							label: <OverflowVisibleIcon />,
-							tooltip: `${flexText("overflow.visible")} — ${flexText("overflow.visible_hint")}`,
-						},
-						{
-							value: "auto",
-							label: <OverflowAutoIcon />,
-							tooltip: `${flexText("overflow.auto")} — ${flexText("overflow.auto_hint")}`,
-						},
-						{
-							value: "hidden",
-							label: <OverflowHiddenIcon />,
-							tooltip: `${flexText("overflow.hidden")} — ${flexText("overflow.hidden_hint")}`,
-						},
-					] }
-					onChange={ (nextValue) => {
-						if(isOverflowValue(nextValue)) {
-							updateValue({ overflow: nextValue })
-						}
-					} }
-				/>
-			</FieldRow>
+			<AdvancedSection inUse={ localValue.display !== "flex" }>
+				<FieldRow label={ flexText("labels.display") }>
+					<IconSegmented
+						name={ `${name}.display` }
+						value={ localValue.display }
+						options={ [
+							{ value: "block", label: flexText("display.block") },
+							{ value: "flex", label: flexText("display.flex") },
+						] }
+						onChange={ (nextValue) => {
+							if(isDisplayValue(nextValue)) {
+								updateValue({ display: nextValue })
+							}
+						} }
+					/>
+				</FieldRow>
+				{ localValue.display === "flex" && (
+					<FieldRow label={ flexText("labels.wrap") }>
+						<IconControlTooltip
+							label={ localValue.flexWrap === "wrap"
+								? `${flexText("wrap.wrap")} — ${flexText("wrap.wrap_hint")}`
+								: `${flexText("wrap.nowrap")} — ${flexText("wrap.wrap_off_hint")}` }
+						>
+							<button
+								type="button"
+								className={ clsx(classes.flexWrapToggle) }
+								data-active={ localValue.flexWrap === "wrap" ? "true" : "false" }
+								aria-label={ flexText("labels.wrap") }
+								aria-pressed={ localValue.flexWrap === "wrap" }
+								onClick={ () => {
+									updateValue({
+										flexWrap: localValue.flexWrap === "wrap" ? "nowrap" : "wrap",
+									})
+								} }
+							>
+								<FlexWrapIcon />
+							</button>
+						</IconControlTooltip>
+					</FieldRow>
+				) }
+				<FieldRow label={ flexText("labels.overflow") }>
+					<IconSegmented
+						name={ `${name}.overflow` }
+						value={ localValue.overflow }
+						options={ [
+							{
+								value: "visible",
+								label: <OverflowVisibleIcon />,
+								tooltip: `${flexText("overflow.visible")} — ${flexText("overflow.visible_hint")}`,
+							},
+							{
+								value: "auto",
+								label: <OverflowAutoIcon />,
+								tooltip: `${flexText("overflow.auto")} — ${flexText("overflow.auto_hint")}`,
+							},
+							{
+								value: "hidden",
+								label: <OverflowHiddenIcon />,
+								tooltip: `${flexText("overflow.hidden")} — ${flexText("overflow.hidden_hint")}`,
+							},
+						] }
+						onChange={ (nextValue) => {
+							if(isOverflowValue(nextValue)) {
+								updateValue({ overflow: nextValue })
+							}
+						} }
+					/>
+				</FieldRow>
+			</AdvancedSection>
 		</div>
 	)
 }

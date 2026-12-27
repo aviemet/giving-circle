@@ -66,6 +66,7 @@ describe("captureSlideSnapshot", () => {
 		expect(file?.type).toBe("image/jpeg")
 		expect(host.hasAttribute(SLIDE_SNAPSHOT_CAPTURING_ATTR)).toBe(false)
 		expect(mockedToBlob()).toHaveBeenCalledTimes(1)
+		expect(mockedToBlob()).toHaveBeenCalledWith(root, expect.objectContaining({ canvasWidth: 960, canvasHeight: 540 }))
 	})
 
 	test("returns undefined when toBlob yields null", async () => {

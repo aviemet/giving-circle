@@ -20,17 +20,17 @@ export const imageConfig: ComponentConfig<ImageProps> = {
 	label: i18n.t("slides.editor.components.image.label"),
 	inline: true,
 	fields: {
+		src: imageField(),
 		title: {
 			type: "text",
 			label: i18n.t("slides.editor.components.image.title"),
 		},
-		src: imageField(),
-		size: imageSizeField(),
-		spacing: boxModelField(),
-		border: borderField(),
 		alignment: alignmentField({
 			label: i18n.t("slides.editor.components.image.alignment"),
 		}),
+		size: imageSizeField(),
+		spacing: boxModelField(),
+		border: borderField(),
 	},
 
 	defaultProps: {

@@ -1,3 +1,5 @@
+import { toStageUnits } from "@/components/SlideStage/stageGeometry"
+
 import { type HeadingOrder } from "../headingMetrics"
 
 export type FontSizeMode = "preset" | "custom" | "clamp"
@@ -34,9 +36,9 @@ export const HEADING_LEVEL_FONT_SIZE = {
 	1: "4.25rem",
 	2: "3.25rem",
 	3: "2.5rem",
-	4: "2rem",
-	5: "1.5rem",
-	6: "1.25rem",
+	4: "var(--slide-font-size-h4, 2rem)",
+	5: "var(--slide-font-size-h5, 1.5rem)",
+	6: "var(--slide-font-size-h6, 1.25rem)",
 } as const satisfies Record<HeadingOrder, string>
 
 const HEADING_PRESET_ORDER = {
@@ -49,7 +51,7 @@ const HEADING_PRESET_ORDER = {
 } as const satisfies Record<"h1" | "h2" | "h3" | "h4" | "h5" | "h6", HeadingOrder>
 
 const DISPLAY_PRESET_CSS: Record<"2xl" | "3xl" | "4xl" | "5xl" | "6xl", string> = {
-	"2xl": "2.25rem",
+	"2xl": "var(--slide-font-size-2xl, 2.25rem)",
 	"3xl": "3rem",
 	"4xl": "4.5rem",
 	"5xl": "6rem",
@@ -154,14 +156,14 @@ export function resolveFontSize(
 		if(custom.length === 0) {
 			return {}
 		}
-		return { fontSize: custom }
+		return { fontSize: toStageUnits(custom) }
 	}
 
 	if(size.mode === "clamp") {
 		const min = size.clampMin.trim() || "1rem"
 		const preferred = size.clampPreferred.trim() || "5vw"
 		const max = size.clampMax.trim() || "3rem"
-		return { fontSize: `clamp(${min}, ${preferred}, ${max})` }
+		return { fontSize: toStageUnits(`clamp(${min}, ${preferred}, ${max})`) }
 	}
 
 	if(size.preset === "auto") {

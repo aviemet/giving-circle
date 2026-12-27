@@ -1,6 +1,5 @@
 import { type Field } from "@puckeditor/core"
 import clsx from "clsx"
-import { useState } from "react"
 
 import { i18n } from "@/lib/i18n"
 
@@ -30,16 +29,13 @@ function LeverageBarSizeFieldControl({
 	value,
 	onChange,
 }: LeverageBarSizeFieldControlProps) {
-	const [localValue, setLocalValue] = useState<LeverageBarSizeValue>(
-		() => normalizeLeverageBarSize(value),
-	)
+	const localValue = normalizeLeverageBarSize(value)
 
 	const updateValue = (patch: Partial<LeverageBarSizeValue>) => {
 		const next = normalizeLeverageBarSize({
 			...localValue,
 			...patch,
 		})
-		setLocalValue(next)
 		onChange(next)
 	}
 

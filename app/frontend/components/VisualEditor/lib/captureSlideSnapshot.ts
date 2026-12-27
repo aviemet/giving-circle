@@ -1,10 +1,13 @@
 import { toBlob } from "html-to-image"
 
+import { SLIDE_HEIGHT, SLIDE_WIDTH } from "@/components/SlideStage/stageGeometry"
 import { uploadFileAsPromise } from "@/lib/files"
 
 export const SLIDE_SNAPSHOT_ROOT_ATTR = "data-slide-snapshot-root"
 export const SLIDE_SNAPSHOT_HOST_ATTR = "data-slide-snapshot-host"
 export const SLIDE_SNAPSHOT_CAPTURING_ATTR = "data-slide-snapshot-capturing"
+
+const THUMBNAIL_WIDTH = 960
 
 export interface SlideSaveExtras {
 	thumbnail?: string
@@ -65,7 +68,9 @@ export async function captureSlideSnapshot() {
 			backgroundColor: snapshotBackgroundColor(root),
 			cacheBust: true,
 			filter: isSnapshotIncluded,
-			pixelRatio: 2,
+			canvasWidth: THUMBNAIL_WIDTH,
+			canvasHeight: THUMBNAIL_WIDTH * SLIDE_HEIGHT / SLIDE_WIDTH,
+			pixelRatio: 1,
 			quality: 0.82,
 			type: "image/jpeg",
 		})

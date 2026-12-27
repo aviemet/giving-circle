@@ -4,6 +4,7 @@ import { Render } from "@puckeditor/core"
 import { motion, AnimatePresence } from "motion/react"
 
 import { Box } from "@/components"
+import { SlideStage } from "@/components/SlideStage"
 import { config } from "@/components/VisualEditor/config"
 import { ActiveSlideProvider } from "@/features/presentation/ActiveSlideProvider"
 
@@ -94,7 +95,7 @@ export function SlidePresentation({
 	const variants = transitionVariants[transitionType]
 
 	return (
-		<Box style={ { width: "100%", height: "100vh", backgroundColor: "#000", overflow: "hidden" } }>
+		<SlideStage>
 			<AnimatePresence mode="wait">
 				<motion.div
 					key={ activeSlide.id }
@@ -113,6 +114,6 @@ export function SlidePresentation({
 					</ActiveSlideProvider>
 				</motion.div>
 			</AnimatePresence>
-		</Box>
+		</SlideStage>
 	)
 }

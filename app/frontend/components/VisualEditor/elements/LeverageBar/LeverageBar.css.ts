@@ -2,6 +2,7 @@ import { css } from "@linaria/core"
 
 export const root = css`
 	position: relative;
+	container-type: size;
 	display: flex;
 	align-items: stretch;
 	width: 100%;

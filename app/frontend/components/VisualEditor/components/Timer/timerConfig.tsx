@@ -21,18 +21,19 @@ import {
 
 export const timerConfig: ComponentConfig<TimerProps> = {
 	label: i18n.t("slides.editor.components.timer.label"),
+	inline: true,
 	fields: {
-		displayType: timerDisplayField(),
-		exhausted: timerExhaustedField(),
-		sizing: flexItemSizingField(),
 		duration: timerDurationField(),
-		colors: timerColorsField(),
+		displayType: timerDisplayField(),
 		font: textFontField({
 			allowInherit: false,
 			allowAutoSize: false,
 			fallbackColor: "#FFFFFF",
 			fallbackSizePreset: "4xl",
 		}),
+		colors: timerColorsField(),
+		sizing: flexItemSizingField(),
+		exhausted: timerExhaustedField(),
 	},
 	defaultProps: {
 		displayType: "circle",

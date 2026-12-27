@@ -42,8 +42,8 @@ export const slidePuckOverrides: SlideEditorConfig = {
 			font: fontField({
 				allowInherit: false,
 			}),
-			spacing: boxModelField(),
 			flex: flexField(),
+			spacing: boxModelField(),
 		},
 		defaultProps: {
 			title: "Slide",

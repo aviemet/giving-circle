@@ -1,6 +1,5 @@
 import { Field } from "@puckeditor/core"
 import clsx from "clsx"
-import { useState } from "react"
 
 import {
 	ImageScaleBoxIcon,
@@ -34,7 +33,7 @@ import {
 	type DimensionInput,
 	type DimensionUnit,
 } from "../dimension"
-import { FieldRow, IconSegmented, PuckFieldLabel } from "../shared"
+import { AdvancedSection, FieldRow, IconSegmented, PuckFieldLabel } from "../shared"
 
 function sizeText(key: string) {
 	return i18n.t(`slides.editor.fields.image_size.${key}`)
@@ -100,10 +99,9 @@ interface ImageSizeFieldControlProps {
 }
 
 function ImageSizeFieldControl({ name, value, onChange }: ImageSizeFieldControlProps) {
-	const [localValue, setLocalValue] = useState<ImageSizeValue>(() => normalizeImageSize(value))
+	const localValue = normalizeImageSize(value)
 
 	const commit = (next: ImageSizeValue) => {
-		setLocalValue(next)
 		onChange(next)
 	}
 
@@ -218,79 +216,81 @@ function ImageSizeFieldControl({ name, value, onChange }: ImageSizeFieldControlP
 				</FieldRow>
 			) }
 
-			<FieldRow label={ sizeText("labels.max_width") }>
-				<DimensionControl
-					name={ `${name}.maxWidth` }
-					value={ localValue.maxWidth }
-					onChange={ (maxWidth) => updateValue({ maxWidth }) }
-				/>
-			</FieldRow>
-
-			<FieldRow label={ sizeText("labels.max_height") }>
-				<DimensionControl
-					name={ `${name}.maxHeight` }
-					value={ localValue.maxHeight }
-					onChange={ (maxHeight) => updateValue({ maxHeight }) }
-				/>
-			</FieldRow>
-
-			<FieldRow
-				label={ sizeText("labels.aspect") }
-				tooltip={ sizeText("aspect_hint") }
-			>
-				<Select
-					wrapper={ false }
-					name={ `${name}.aspectRatio` }
-					value={ localValue.aspectRatio }
-					options={ aspectOptions }
-					onChange={ (nextValue) => {
-						if(!nextValue || !isImageAspectRatio(nextValue)) {
-							return
-						}
-						updateValue({ aspectRatio: nextValue })
-					} }
-				/>
-			</FieldRow>
-
-			{ localValue.aspectRatio === "custom" && (
-				<FieldRow label={ sizeText("labels.custom_aspect") }>
-					<TextInput
-						wrapper={ false }
-						name={ `${name}.customAspectRatio` }
-						value={ localValue.customAspectRatio }
-						placeholder={ sizeText("custom_aspect_placeholder") }
-						onChange={ (event) => updateValue({ customAspectRatio: event.currentTarget.value }) }
+			<AdvancedSection>
+				<FieldRow label={ sizeText("labels.max_width") }>
+					<DimensionControl
+						name={ `${name}.maxWidth` }
+						value={ localValue.maxWidth }
+						onChange={ (maxWidth) => updateValue({ maxWidth }) }
 					/>
 				</FieldRow>
-			) }
 
-			{ showCropControls && (
-				<>
-					<FieldRow label={ sizeText("labels.fit") }>
-						<IconSegmented
-							name={ `${name}.objectFit` }
-							value={ localValue.objectFit }
-							options={ fitOptions }
-							onChange={ (nextValue) => {
-								if(!isImageObjectFit(nextValue)) {
-									return
-								}
-								updateValue({ objectFit: nextValue })
-							} }
+				<FieldRow label={ sizeText("labels.max_height") }>
+					<DimensionControl
+						name={ `${name}.maxHeight` }
+						value={ localValue.maxHeight }
+						onChange={ (maxHeight) => updateValue({ maxHeight }) }
+					/>
+				</FieldRow>
+
+				<FieldRow
+					label={ sizeText("labels.aspect") }
+					tooltip={ sizeText("aspect_hint") }
+				>
+					<Select
+						wrapper={ false }
+						name={ `${name}.aspectRatio` }
+						value={ localValue.aspectRatio }
+						options={ aspectOptions }
+						onChange={ (nextValue) => {
+							if(!nextValue || !isImageAspectRatio(nextValue)) {
+								return
+							}
+							updateValue({ aspectRatio: nextValue })
+						} }
+					/>
+				</FieldRow>
+
+				{ localValue.aspectRatio === "custom" && (
+					<FieldRow label={ sizeText("labels.custom_aspect") }>
+						<TextInput
+							wrapper={ false }
+							name={ `${name}.customAspectRatio` }
+							value={ localValue.customAspectRatio }
+							placeholder={ sizeText("custom_aspect_placeholder") }
+							onChange={ (event) => updateValue({ customAspectRatio: event.currentTarget.value }) }
 						/>
 					</FieldRow>
+				) }
 
-					<FieldRow label={ sizeText("labels.position") }>
-						<ObjectPositionGrid
-							objectPositionX={ localValue.objectPositionX }
-							objectPositionY={ localValue.objectPositionY }
-							onChange={ ({ objectPositionX, objectPositionY }) => {
-								updateValue({ objectPositionX, objectPositionY })
-							} }
-						/>
-					</FieldRow>
-				</>
-			) }
+				{ showCropControls && (
+					<>
+						<FieldRow label={ sizeText("labels.fit") }>
+							<IconSegmented
+								name={ `${name}.objectFit` }
+								value={ localValue.objectFit }
+								options={ fitOptions }
+								onChange={ (nextValue) => {
+									if(!isImageObjectFit(nextValue)) {
+										return
+									}
+									updateValue({ objectFit: nextValue })
+								} }
+							/>
+						</FieldRow>
+
+						<FieldRow label={ sizeText("labels.position") }>
+							<ObjectPositionGrid
+								objectPositionX={ localValue.objectPositionX }
+								objectPositionY={ localValue.objectPositionY }
+								onChange={ ({ objectPositionX, objectPositionY }) => {
+									updateValue({ objectPositionX, objectPositionY })
+								} }
+							/>
+						</FieldRow>
+					</>
+				) }
+			</AdvancedSection>
 		</div>
 	)
 }

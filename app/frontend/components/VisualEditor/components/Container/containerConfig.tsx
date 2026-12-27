@@ -23,16 +23,16 @@ export const containerConfig: ComponentConfig<ContainerProps> = {
 	label: i18n.t("slides.editor.components.container.label"),
 	inline: true,
 	fields: {
-		iterate: iterateField(),
-		sizing: flexItemSizingField(),
-		spacing: boxModelField(),
-		background: backgroundField(),
-		border: borderField(),
-		flex: flexField(),
-		content: { type: "slot" },
 		alignment: alignmentField({
 			label: i18n.t("slides.editor.components.container.alignment"),
 		}),
+		sizing: flexItemSizingField(),
+		background: backgroundField(),
+		flex: flexField(),
+		spacing: boxModelField(),
+		border: borderField(),
+		iterate: iterateField(),
+		content: { type: "slot" },
 	},
 
 	defaultProps: {

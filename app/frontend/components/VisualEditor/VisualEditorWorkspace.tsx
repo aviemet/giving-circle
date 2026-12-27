@@ -8,7 +8,7 @@ import { Box, AsyncBoundary, ErrorBoundary } from "@/components"
 import { PresentationDataProvider, type PresentationDataPresentation } from "@/features/presentation/PresentationDataProvider"
 import { useMockCircle } from "@/queries"
 
-import { config } from "./config"
+import { config, slidePuckConfig } from "./config"
 import { useEditorSave } from "./lib/EditorSave"
 import { EDITOR_LOAD_SOURCE, type PuckSlideData } from "./lib/EditorSave/editorPersistence"
 import { HeaderActions, VisualEditorUiProvider } from "./lib/HeaderActions"
@@ -130,12 +130,12 @@ export function VisualEditorWorkspace({
 			),
 			headerActions: () => <HeaderActions />,
 			preview: ({ children }: { children: React.ReactNode }) => (
-				<PreviewWithPageSelection>
+				<PreviewWithPageSelection onSlideStage={ puckConfig === slidePuckConfig }>
 					<VisualEditorMemberPreview>{ children }</VisualEditorMemberPreview>
 				</PreviewWithPageSelection>
 			),
 		}
-	}, [])
+	}, [puckConfig])
 
 	return (
 		<Box className={ clsx(classes.puckRoot) }>

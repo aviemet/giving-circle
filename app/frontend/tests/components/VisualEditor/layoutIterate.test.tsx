@@ -4,7 +4,6 @@ import clsx from "clsx"
 import { describe, expect, test, vi } from "vitest"
 
 import * as containerClasses from "@/components/VisualEditor/components/Container/Container.css"
-import * as containerEditorClasses from "@/components/VisualEditor/components/Container/Container.editor.css"
 import { containerConfig } from "@/components/VisualEditor/components/Container/containerConfig"
 import { ContainerDisplay } from "@/components/VisualEditor/components/Container/ContainerDisplay"
 import { ContainerEditor } from "@/components/VisualEditor/components/Container/ContainerEditor"
@@ -153,7 +152,6 @@ describe("components/VisualEditor/layout iterate", () => {
 
 		const host = container.getElementsByClassName(containerClasses.container)[0]
 		expect(host?.className).toContain(containerClasses.container)
-		expect(host?.className).not.toContain(containerEditorClasses.container)
 		expect(host?.className).not.toContain(puckClasses.presentationSlot)
 		expect(host?.className).not.toContain(layoutChrome.frame)
 	})
@@ -205,7 +203,6 @@ describe("components/VisualEditor/layout iterate", () => {
 
 		const host = container.getElementsByClassName(containerClasses.container)[0]
 		expect(host?.className).toContain(containerClasses.container)
-		expect(host?.className).toContain(containerEditorClasses.container)
 		expect(host?.className).toContain(puckClasses.presentationSlot)
 		expect(host?.className).toContain(layoutChrome.frame)
 		expect(host?.className).toContain(layoutChrome.labelContainer)

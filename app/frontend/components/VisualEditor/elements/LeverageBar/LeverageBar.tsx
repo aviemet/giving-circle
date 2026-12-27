@@ -62,9 +62,9 @@ export function LeverageBar({
 		fontFamily: componentFontFamilyCss(resolvedFont),
 	}
 
-	if(resolvedSize.fontSize !== undefined) {
-		labelStyle.fontSize = resolvedSize.fontSize
-	}
+	const fontSize = resolvedSize.fontSize ?? `var(--mantine-font-size-${ resolvedSize.mantineSize ?? "xl" })`
+	// Never taller than the bar, which clips its contents
+	labelStyle.fontSize = `min(${ fontSize }, 75cqh)`
 
 	return (
 		<>
@@ -87,7 +87,6 @@ export function LeverageBar({
 				<Text
 					className={ clsx(classes.label) }
 					style={ labelStyle }
-					size={ resolvedSize.mantineSize }
 					ff={ componentFontFamilyCss(resolvedFont) }
 					c={ resolvedFont.color.length > 0 ? resolvedFont.color : undefined }
 					fw={ 700 }

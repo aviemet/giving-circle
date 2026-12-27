@@ -26,7 +26,7 @@ export const circleWrap = css`
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: min(70vmin, 100%);
+	width: min(70cqmin, 100%);
 	aspect-ratio: 1;
 `
 

@@ -1,3 +1,5 @@
+import { toStageUnits } from "@/components/SlideStage/stageGeometry"
+
 export type DimensionUnit = "px" | "%" | "vh" | "vw" | "rem" | "auto"
 
 export type DimensionInput = {
@@ -30,7 +32,7 @@ export function formatDimensionValue(amount: number | undefined, unit: Dimension
 	if(amount === undefined || Number.isNaN(amount)) {
 		return undefined
 	}
-	return `${amount}${unit}`
+	return toStageUnits(`${amount}${unit}`)
 }
 
 export function parseNumberInputAmount(nextAmount: string | number | null | undefined): number | undefined {

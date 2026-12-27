@@ -2,10 +2,9 @@ import clsx from "clsx"
 
 import { Box } from "@/components"
 
-import { buildGridEditorStyle } from "./buildGridStyle"
+import { buildGridStyle } from "./buildGridStyle"
 import { type GridComponentProps } from "./Grid"
 import * as classes from "./Grid.css"
-import * as editorClasses from "./Grid.editor.css"
 import { normalizeGridLayoutValue } from "../../fields/grid"
 import { isIterateOn, IterateHint } from "../../fields/iterate"
 import * as iterateEditorClasses from "../../fields/iterate/iterate.editor.css"
@@ -26,13 +25,12 @@ export function GridEditor({
 	const layout = normalizeGridLayoutValue(grid)
 
 	const gridProps = {
-		style: buildGridEditorStyle(styleProps, layout, sizing),
+		style: buildGridStyle(styleProps, layout, sizing),
 		ref: dragRef,
 		"data-center-last-row": layout.centerLastRow ? "true" : "false",
 		w: "100%",
 		className: clsx(
 			classes.grid,
-			editorClasses.grid,
 			puckClasses.presentationSlot,
 			layoutChrome.frame,
 			layoutChrome.labelGrid,

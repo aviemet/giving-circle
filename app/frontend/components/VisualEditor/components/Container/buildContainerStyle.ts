@@ -10,7 +10,6 @@ import { normalizeBorderValue, buildBorderStyle } from "../../fields/border"
 import { buildFlexStyle } from "../../fields/flex"
 import { buildFlexItemSizingStyle, type FlexItemSizing } from "../../fields/flexItemSizing"
 import { buildSpacingStyle } from "../../fields/spacing"
-import { SLOT_MIN_EMPTY_HEIGHT, withEditorLayoutChromePadding } from "../../lib/slotEditor"
 
 type ContainerStyleProps = Omit<ContainerProps, "content" | "alignment" | "sizing"> & {
 	sizing?: FlexItemSizing
@@ -33,14 +32,4 @@ export function buildContainerStyle(
 			: {}),
 		...buildBackgroundImageStyle(background.image),
 	}
-}
-
-export function buildContainerEditorStyle(
-	styleProps: ContainerStyleProps,
-	sizing: FlexItemSizing | undefined,
-): CSSProperties {
-	const style = buildContainerStyle(styleProps, sizing)
-	style.minHeight = `${ SLOT_MIN_EMPTY_HEIGHT }px`
-
-	return withEditorLayoutChromePadding(style)
 }

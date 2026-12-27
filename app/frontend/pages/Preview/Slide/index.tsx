@@ -1,9 +1,11 @@
 import { Head } from "@inertiajs/react"
 import { Render } from "@puckeditor/core"
+import clsx from "clsx"
 import { useState, useEffect } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Box, Text } from "@/components"
+import { SlideStage } from "@/components/SlideStage"
 import { config } from "@/components/VisualEditor/config"
 import { type PuckSlideData } from "@/components/VisualEditor/lib/EditorSave/editorPersistence"
 import {
@@ -12,6 +14,8 @@ import {
 } from "@/features/presentation"
 import { withLayout } from "@/lib"
 import { useMockCircle } from "@/queries"
+
+import * as classes from "./PreviewSlide.css"
 
 
 const PREVIEW_STORAGE_KEY = "puck-preview-data"
@@ -110,14 +114,14 @@ const PreviewSlide = () => {
 		<>
 			<Head title={ t("presentations.slides.preview.title") } />
 			<PresentationDataProvider value={ value }>
-				<div style={ { width: "100%", minHeight: "100vh", height: "100vh", backgroundColor: "#000", overflow: "hidden" } }>
-					<div style={ { width: "100%", height: "100%" } }>
+				<div className={ clsx(classes.screen) }>
+					<SlideStage>
 						<Render
 							config={ config }
 							data={ slideData }
 							metadata={ {} }
 						/>
-					</div>
+					</SlideStage>
 				</div>
 			</PresentationDataProvider>
 		</>

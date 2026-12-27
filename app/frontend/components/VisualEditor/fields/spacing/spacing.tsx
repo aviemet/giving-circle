@@ -1,6 +1,5 @@
 import { Field } from "@puckeditor/core"
 import clsx from "clsx"
-import { useState } from "react"
 
 import { NumberInput, Select } from "@/components/Inputs"
 import { i18n } from "@/lib/i18n"
@@ -133,14 +132,13 @@ function sideLabel(region: "margin" | "padding", side: SpacingSide) {
 }
 
 function BoxModelFieldControl({ name, value, onChange }: BoxModelFieldControlProps) {
-	const [localValue, setLocalValue] = useState<BoxModelValue>(() => normalizeBoxModelValue(value))
+	const localValue = normalizeBoxModelValue(value)
 
 	const margin = localValue.margin ?? defaultSpacingGroup()
 	const padding = localValue.padding ?? defaultSpacingGroup(margin.unit)
 	const unit = margin.unit ?? padding.unit ?? "px"
 
 	const commit = (next: BoxModelValue) => {
-		setLocalValue(next)
 		onChange(next)
 	}
 

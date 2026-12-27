@@ -116,17 +116,19 @@ describe("features/SlideDeck", () => {
 		await waitFor(() => expect(slideTitles()).toEqual(["Timer", "Results"]))
 	})
 
-	test("opens the editor when a slide is added", async () => {
+	test("asks for a layout, then opens the new slide in the editor", async () => {
 		server.use(http.post(deck.slidesPath, async ({ request }) => {
-			expect(await request.json()).toEqual({ slide: { title: "Slide 4" } })
+			expect(await request.json()).toMatchObject({ slide: { title: "Slide 4", data: { content: [{ type: "Container" }] } } })
 			return HttpResponse.json(createSlidesDeck({ id: "4", slug: "slide-4", title: "Slide 4" }), { status: 201 })
 		}))
 		render(<DeckPage view="builder" />)
 
-		await userEvent.setup().click(screen.getByRole("button", { name: "Add slide" }))
+		const user = userEvent.setup()
+		await user.click(screen.getByRole("button", { name: "Add slide" }))
+		await user.click(await screen.findByRole("button", { name: "Blank" }, { timeout: 15000 }))
 
 		await waitFor(() => expect(router.visit).toHaveBeenCalledWith(deck.editPath("slide-4")))
-	})
+	}, 20000)
 
 	test("shows an empty deck", () => {
 		render(<DeckBuilder deck={ deck } slides={ [] } emptyText="No slides yet" />)

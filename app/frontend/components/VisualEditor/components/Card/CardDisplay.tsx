@@ -15,8 +15,10 @@ export function CardDisplay({
 	fontColor,
 	sizing,
 	border,
+	puck,
 	...styleProps
 }: CardComponentProps) {
+	const { dragRef } = puck
 	const evaluatedTitle = useResolvedTags(title)
 	const evaluatedDescription = useResolvedTags(description)
 
@@ -24,6 +26,7 @@ export function CardDisplay({
 
 	return (
 		<Card
+			ref={ dragRef }
 			padding="md"
 			style={ {
 				...buildSpacingStyle(styleProps),

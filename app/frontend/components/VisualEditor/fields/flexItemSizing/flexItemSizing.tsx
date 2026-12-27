@@ -1,6 +1,5 @@
 import { Field } from "@puckeditor/core"
 import clsx from "clsx"
-import { useState } from "react"
 import { type CSSProperties } from "react"
 
 import { NumberInput, Select, Textarea } from "@/components/Inputs"
@@ -14,7 +13,7 @@ import {
 	type DimensionUnit,
 } from "../dimension"
 import * as classes from "./flexItemSizing.css"
-import { IconSegmented, PuckFieldLabel } from "../shared"
+import { AdvancedSection, IconSegmented, PuckFieldLabel } from "../shared"
 
 export type FlexItemSizingMode = "auto" | "fixed" | "fill" | "clamp" | "custom"
 
@@ -319,11 +318,10 @@ interface FlexItemSizingFieldControlProps {
 }
 
 function FlexItemSizingFieldControl({ name, value, onChange }: FlexItemSizingFieldControlProps) {
-	const [localValue, setLocalValue] = useState<FlexItemSizing>(() => normalizeSizingValue(value))
+	const localValue = normalizeSizingValue(value)
 
 	const updateValue = (patch: Partial<FlexItemSizing>) => {
 		const next = { ...localValue, ...patch }
-		setLocalValue(next)
 		onChange(next)
 	}
 
@@ -345,33 +343,17 @@ function FlexItemSizingFieldControl({ name, value, onChange }: FlexItemSizingFie
 		})
 	}
 
-	const modeOptions = [
-		{
-			value: "auto",
-			label: sizingText("modes.short.auto"),
-			tooltip: sizingText("mode_hints.auto"),
-		},
-		{
-			value: "fixed",
-			label: sizingText("modes.short.fixed"),
-			tooltip: sizingText("mode_hints.fixed"),
-		},
-		{
-			value: "fill",
-			label: sizingText("modes.short.fill"),
-			tooltip: sizingText("mode_hints.fill"),
-		},
-		{
-			value: "clamp",
-			label: sizingText("modes.short.clamp"),
-			tooltip: sizingText("mode_hints.clamp"),
-		},
-		{
-			value: "custom",
-			label: sizingText("modes.short.custom"),
-			tooltip: sizingText("mode_hints.custom"),
-		},
-	]
+	const modeOption = (mode: FlexItemSizingMode) => ({
+		value: mode,
+		label: sizingText(`modes.short.${mode}`),
+		tooltip: sizingText(`mode_hints.${mode}`),
+	})
+
+	const handleModeChange = (nextMode: string) => {
+		if(isFlexItemSizingMode(nextMode)) updateValue({ mode: nextMode })
+	}
+
+	const isAdvancedMode = localValue.mode === "clamp" || localValue.mode === "custom"
 
 	const alignSelfOptions = [
 		{ value: "auto", label: sizingText("align_self.auto") },
@@ -387,195 +369,142 @@ function FlexItemSizingFieldControl({ name, value, onChange }: FlexItemSizingFie
 				className={ clsx(classes.modeSegmented) }
 				name={ `${name}.mode` }
 				value={ localValue.mode }
-				options={ modeOptions }
-				onChange={ (nextMode) => {
-					if(!isFlexItemSizingMode(nextMode)) {
-						return
-					}
-					updateValue({ mode: nextMode })
-				} }
+				options={ [modeOption("auto"), modeOption("fixed"), modeOption("fill")] }
+				onChange={ handleModeChange }
 			/>
 
 			{ localValue.mode === "fixed" && (
-				<div className={ clsx(classes.dimensionStack) }>
-					<DimensionInputControl
-						label={ sizingText("labels.width") }
-						name={ `${name}.width` }
-						value={ localValue.width ?? defaultDimensionInput() }
-						onChange={ (width) => updateValue({ width }) }
-					/>
-					<DimensionInputControl
-						label={ sizingText("labels.height") }
-						name={ `${name}.height` }
-						value={ localValue.height ?? defaultDimensionInput() }
-						onChange={ (height) => updateValue({ height }) }
-					/>
-					<DimensionInputControl
-						label={ sizingText("labels.max_width") }
-						name={ `${name}.maxWidth` }
-						value={ localValue.maxWidth ?? defaultDimensionInput() }
-						onChange={ (maxWidth) => updateValue({ maxWidth }) }
-					/>
-					<DimensionInputControl
-						label={ sizingText("labels.max_height") }
-						name={ `${name}.maxHeight` }
-						value={ localValue.maxHeight ?? defaultDimensionInput() }
-						onChange={ (maxHeight) => updateValue({ maxHeight }) }
-					/>
-				</div>
+				<DimensionInputControl
+					label={ sizingText("labels.width") }
+					name={ `${name}.width` }
+					value={ localValue.width ?? defaultDimensionInput() }
+					onChange={ (width) => updateValue({ width }) }
+				/>
 			) }
-
-			{ localValue.mode === "fill" && (
-				<div className={ clsx(classes.dimensionStack) }>
-					<DimensionInputControl
-						label={ sizingText("labels.height") }
-						name={ `${name}.height` }
-						value={ localValue.height ?? defaultDimensionInput() }
-						onChange={ (height) => updateValue({ height }) }
-					/>
-					<DimensionInputControl
-						label={ sizingText("labels.max_width") }
-						name={ `${name}.maxWidth` }
-						value={ localValue.maxWidth ?? defaultDimensionInput() }
-						onChange={ (maxWidth) => updateValue({ maxWidth }) }
-					/>
-					<DimensionInputControl
-						label={ sizingText("labels.max_height") }
-						name={ `${name}.maxHeight` }
-						value={ localValue.maxHeight ?? defaultDimensionInput() }
-						onChange={ (maxHeight) => updateValue({ maxHeight }) }
-					/>
-				</div>
-			) }
-
-			{ localValue.mode === "clamp" && (
-				<div className={ clsx(classes.dimensionStack) }>
-					<DimensionInputControl
-						label={ sizingText("labels.clamp_min") }
-						name={ `${name}.clamp.min` }
-						value={ localValue.clamp?.min ?? defaultClampSizing().min }
-						onChange={ (min) => updateClamp("min", min) }
-					/>
-					<DimensionInputControl
-						label={ sizingText("labels.clamp_preferred") }
-						name={ `${name}.clamp.preferred` }
-						value={ localValue.clamp?.preferred ?? defaultClampSizing().preferred }
-						onChange={ (preferred) => updateClamp("preferred", preferred) }
-					/>
-					<DimensionInputControl
-						label={ sizingText("labels.clamp_max") }
-						name={ `${name}.clamp.max` }
-						value={ localValue.clamp?.max ?? defaultClampSizing().max }
-						onChange={ (max) => updateClamp("max", max) }
-					/>
-					<DimensionInputControl
-						label={ sizingText("labels.height") }
-						name={ `${name}.height` }
-						value={ localValue.height ?? defaultDimensionInput() }
-						onChange={ (height) => updateValue({ height }) }
-					/>
-					<DimensionInputControl
-						label={ sizingText("labels.max_width") }
-						name={ `${name}.maxWidth` }
-						value={ localValue.maxWidth ?? defaultDimensionInput() }
-						onChange={ (maxWidth) => updateValue({ maxWidth }) }
-					/>
-					<DimensionInputControl
-						label={ sizingText("labels.max_height") }
-						name={ `${name}.maxHeight` }
-						value={ localValue.maxHeight ?? defaultDimensionInput() }
-						onChange={ (maxHeight) => updateValue({ maxHeight }) }
-					/>
-				</div>
-			) }
-
-			{ localValue.mode === "auto" && (
-				<div className={ clsx(classes.dimensionStack) }>
-					<DimensionInputControl
-						label={ sizingText("labels.height") }
-						name={ `${name}.height` }
-						value={ localValue.height ?? defaultDimensionInput() }
-						onChange={ (height) => updateValue({ height }) }
-					/>
-					<DimensionInputControl
-						label={ sizingText("labels.max_height") }
-						name={ `${name}.maxHeight` }
-						value={ localValue.maxHeight ?? defaultDimensionInput() }
-						onChange={ (maxHeight) => updateValue({ maxHeight }) }
-					/>
-				</div>
-			) }
-
-			{ localValue.mode === "custom" && (
-				<Textarea
-					wrapper={ false }
-					name={ `${name}.custom` }
-					value={ localValue.custom ?? "" }
-					onChange={ (event) => updateValue({ custom: event.currentTarget.value }) }
-					placeholder={ sizingText("custom_placeholder") }
-					minRows={ 2 }
-					autosize
+			{ localValue.mode !== "custom" && (
+				<DimensionInputControl
+					label={ sizingText("labels.height") }
+					name={ `${name}.height` }
+					value={ localValue.height ?? defaultDimensionInput() }
+					onChange={ (height) => updateValue({ height }) }
 				/>
 			) }
 
-			<details className={ clsx(classes.fineTune) }>
-				<summary>{ sizingText("fine_tune.title") }</summary>
-				<div className={ clsx(classes.fineTunePanel) }>
-					<div className={ clsx(classes.fineTuneRow) }>
-						<div className={ clsx(classes.dimensionRowLabel) }>
-							{ sizingText("fine_tune.flex_grow") }
-						</div>
-						<NumberInput
-							wrapper={ false }
-							name={ `${name}.fineTune.flexGrow` }
-							value={ localValue.fineTune?.flexGrow }
-							onChange={ (nextValue) => {
-								const numericValue = typeof nextValue === "number" ? nextValue : Number(nextValue)
-								updateFineTune({
-									flexGrow: Number.isNaN(numericValue) ? undefined : numericValue,
-								})
-							} }
-							min={ 0 }
-							step={ 1 }
+			<AdvancedSection inUse={ isAdvancedMode }>
+				<IconSegmented
+					className={ clsx(classes.modeSegmented) }
+					name={ `${name}.advancedMode` }
+					value={ localValue.mode }
+					options={ [modeOption("clamp"), modeOption("custom")] }
+					onChange={ handleModeChange }
+				/>
+
+				{ localValue.mode === "clamp" && (
+					<>
+						<DimensionInputControl
+							label={ sizingText("labels.clamp_min") }
+							name={ `${name}.clamp.min` }
+							value={ localValue.clamp?.min ?? defaultClampSizing().min }
+							onChange={ (min) => updateClamp("min", min) }
 						/>
-					</div>
-					<div className={ clsx(classes.fineTuneRow) }>
-						<div className={ clsx(classes.dimensionRowLabel) }>
-							{ sizingText("fine_tune.flex_shrink") }
-						</div>
-						<NumberInput
-							wrapper={ false }
-							name={ `${name}.fineTune.flexShrink` }
-							value={ localValue.fineTune?.flexShrink }
-							onChange={ (nextValue) => {
-								const numericValue = typeof nextValue === "number" ? nextValue : Number(nextValue)
-								updateFineTune({
-									flexShrink: Number.isNaN(numericValue) ? undefined : numericValue,
-								})
-							} }
-							min={ 0 }
-							step={ 1 }
+						<DimensionInputControl
+							label={ sizingText("labels.clamp_preferred") }
+							name={ `${name}.clamp.preferred` }
+							value={ localValue.clamp?.preferred ?? defaultClampSizing().preferred }
+							onChange={ (preferred) => updateClamp("preferred", preferred) }
 						/>
-					</div>
-					<div className={ clsx(classes.fineTuneRow) }>
-						<div className={ clsx(classes.dimensionRowLabel) }>
-							{ sizingText("fine_tune.align_self") }
-						</div>
-						<Select
-							wrapper={ false }
-							name={ `${name}.fineTune.alignSelf` }
-							value={ localValue.fineTune?.alignSelf ?? "auto" }
-							onChange={ (nextValue) => {
-								if(!nextValue || !isFlexItemAlignSelf(nextValue)) {
-									return
-								}
-								updateFineTune({ alignSelf: nextValue })
-							} }
-							options={ alignSelfOptions }
+						<DimensionInputControl
+							label={ sizingText("labels.clamp_max") }
+							name={ `${name}.clamp.max` }
+							value={ localValue.clamp?.max ?? defaultClampSizing().max }
+							onChange={ (max) => updateClamp("max", max) }
 						/>
+					</>
+				) }
+
+				{ localValue.mode === "custom" && (
+					<Textarea
+						wrapper={ false }
+						name={ `${name}.custom` }
+						value={ localValue.custom ?? "" }
+						onChange={ (event) => updateValue({ custom: event.currentTarget.value }) }
+						placeholder={ sizingText("custom_placeholder") }
+						minRows={ 2 }
+						autosize
+					/>
+				) }
+
+				{ localValue.mode !== "auto" && localValue.mode !== "custom" && (
+					<DimensionInputControl
+						label={ sizingText("labels.max_width") }
+						name={ `${name}.maxWidth` }
+						value={ localValue.maxWidth ?? defaultDimensionInput() }
+						onChange={ (maxWidth) => updateValue({ maxWidth }) }
+					/>
+				) }
+				{ localValue.mode !== "custom" && (
+					<DimensionInputControl
+						label={ sizingText("labels.max_height") }
+						name={ `${name}.maxHeight` }
+						value={ localValue.maxHeight ?? defaultDimensionInput() }
+						onChange={ (maxHeight) => updateValue({ maxHeight }) }
+					/>
+				) }
+
+				<div className={ clsx(classes.fineTuneRow) }>
+					<div className={ clsx(classes.dimensionRowLabel) }>
+						{ sizingText("fine_tune.flex_grow") }
 					</div>
+					<NumberInput
+						wrapper={ false }
+						name={ `${name}.fineTune.flexGrow` }
+						value={ localValue.fineTune?.flexGrow }
+						onChange={ (nextValue) => {
+							const numericValue = typeof nextValue === "number" ? nextValue : Number(nextValue)
+							updateFineTune({
+								flexGrow: Number.isNaN(numericValue) ? undefined : numericValue,
+							})
+						} }
+						min={ 0 }
+						step={ 1 }
+					/>
 				</div>
-			</details>
+				<div className={ clsx(classes.fineTuneRow) }>
+					<div className={ clsx(classes.dimensionRowLabel) }>
+						{ sizingText("fine_tune.flex_shrink") }
+					</div>
+					<NumberInput
+						wrapper={ false }
+						name={ `${name}.fineTune.flexShrink` }
+						value={ localValue.fineTune?.flexShrink }
+						onChange={ (nextValue) => {
+							const numericValue = typeof nextValue === "number" ? nextValue : Number(nextValue)
+							updateFineTune({
+								flexShrink: Number.isNaN(numericValue) ? undefined : numericValue,
+							})
+						} }
+						min={ 0 }
+						step={ 1 }
+					/>
+				</div>
+				<div className={ clsx(classes.fineTuneRow) }>
+					<div className={ clsx(classes.dimensionRowLabel) }>
+						{ sizingText("fine_tune.align_self") }
+					</div>
+					<Select
+						wrapper={ false }
+						name={ `${name}.fineTune.alignSelf` }
+						value={ localValue.fineTune?.alignSelf ?? "auto" }
+						onChange={ (nextValue) => {
+							if(!nextValue || !isFlexItemAlignSelf(nextValue)) {
+								return
+							}
+							updateFineTune({ alignSelf: nextValue })
+						} }
+						options={ alignSelfOptions }
+					/>
+				</div>
+			</AdvancedSection>
 		</div>
 	)
 }

@@ -1,11 +1,18 @@
 import clsx from "clsx"
 import { useEffect, useRef, type ReactNode } from "react"
 
+import { SlideStage } from "@/components/SlideStage"
+
+import * as classes from "../../styles/Puck.css"
 import { isSlideRootClickTarget } from "../SlideRoot"
 import { useEditorPuck } from "../useEditorPuck"
-import * as classes from "../../styles/Puck.css"
 
-export function PreviewWithPageSelection({ children }: { children: ReactNode }) {
+interface PreviewWithPageSelectionProps {
+	children: ReactNode
+	onSlideStage: boolean
+}
+
+export function PreviewWithPageSelection({ children, onSlideStage }: PreviewWithPageSelectionProps) {
 	const dispatch = useEditorPuck((state) => state.dispatch)
 	const previewRef = useRef<HTMLDivElement>(null)
 
@@ -32,7 +39,7 @@ export function PreviewWithPageSelection({ children }: { children: ReactNode }) 
 			className={ clsx(classes.puckPreviewContainer) }
 			data-slide-snapshot-host=""
 		>
-			{ children }
+			{ onSlideStage ? <SlideStage className={ clsx(classes.editorStage) }>{ children }</SlideStage> : children }
 		</div>
 	)
 }
