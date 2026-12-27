@@ -1,6 +1,20 @@
 ---
 en:
   memberships:
+    access:
+      cancel: Cancel Invitation
+      confirm_cancel:
+        body: The link in their email will stop working.
+        confirm: Cancel Invitation
+        title: Cancel the invitation for %{name}?
+      email: Email
+      invite: Send Invitation
+      resend: Send Again
+      status:
+        expired: Invitation expired
+        invited: Invited
+        joined: Joined
+        no_account: No account
     edit:
       title: Edit Member
     form:

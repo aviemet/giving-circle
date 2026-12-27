@@ -1,0 +1,9 @@
+<%= t("membership_invitation_mailer.invite.greeting", name: @invitation.person.first_name) %>
+
+<%= t("membership_invitation_mailer.invite.body", circle: @circle.name) %>
+
+<%= t("membership_invitation_mailer.invite.accept") %>: <%= @url %>
+
+<%= t("membership_invitation_mailer.invite.expires", count: @days) %>
+
+<%= t("membership_invitation_mailer.invite.ignore") %>

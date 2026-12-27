@@ -1,0 +1,33 @@
+---
+en:
+  invitations:
+    accept:
+      accept: Accept Invitation
+      accept_body: You are signed in as %{email}.
+      choose_password: Choose a password to create your account for %{email}.
+      create_account: Create Account
+      heading: Join %{circle}
+      invalid_body: This link has expired, was replaced by a newer one, or has already been used. Ask your circle's admin to send a new invitation.
+      invalid_heading: This invitation is no longer available
+      sign_in: Sign In
+      sign_in_body: You already have an account for %{email}. Sign in to accept the invitation.
+      sign_out: Sign Out
+      wrong_account_body: This invitation is for %{email}, but you are signed in with a different account. Sign out, then open the link in your invitation email again.
+    errors:
+      already_accepted: This invitation has already been accepted.
+      already_member: You are already part of this membership.
+      has_account: This person already has an account.
+    notices:
+      accepted: You have joined %{circle}.
+      cancelled: The invitation was cancelled.
+      sent: An invitation was sent to %{email}.
+  membership_invitation_mailer:
+    invite:
+      accept: Accept the invitation
+      body: You have been invited to join %{circle}.
+      expires:
+        one: This link expires in %{count} day.
+        other: This link expires in %{count} days.
+      greeting: Hi %{name},
+      ignore: If you were not expecting this, you can ignore this email.
+      subject: You're invited to join %{circle}

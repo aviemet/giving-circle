@@ -60,6 +60,9 @@ export const urlParams = {
       "id"
     ]
   },
+  "invitation": {
+    "params": []
+  },
   "settings": {
     "params": []
   },
@@ -399,6 +402,19 @@ export const urlParams = {
   "aboutCircle": {
     "params": [
       "circle_slug"
+    ]
+  },
+  "membershipInvitations": {
+    "params": [
+      "circle_slug",
+      "membership_slug"
+    ]
+  },
+  "membershipInvitation": {
+    "params": [
+      "circle_slug",
+      "membership_slug",
+      "id"
     ]
   },
   "circleMemberships": {

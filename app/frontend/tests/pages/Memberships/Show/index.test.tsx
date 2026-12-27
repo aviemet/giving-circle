@@ -18,6 +18,7 @@ describe("pages/Memberships/Show/index", () => {
 			circle: createCirclePersisted(),
 			funds: { amount: 1250.5, cents: 125_050, currency_iso: "USD" },
 			members: [createMembershipsPerson(), createMembershipsPerson({ id: "person-2", name: "Luis Ruiz" })],
+			pending_invitations: [],
 			name: persisted.name,
 			slug: persisted.slug,
 			number: persisted.number,

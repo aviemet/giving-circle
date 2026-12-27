@@ -66,6 +66,7 @@ class Memberships::Save
     removed = @membership.memberships_people.where.not(person_id: @others.map(&:id)).includes(:person).to_a
     removed.each do |link|
       link.destroy!
+      @membership.invitations.where(person: link.person).destroy_all
       link.person.destroy_if_unused!
     end
     (@others.map(&:id) - @membership.memberships_people.pluck(:person_id)).each do |person_id|

@@ -35,6 +35,8 @@ class Person < ApplicationRecord
   has_many :memberships_people, dependent: :destroy
   has_many :memberships, through: :memberships_people
 
+  has_many :membership_invitations, dependent: :destroy
+
   has_many :circles, through: :memberships
 
   validates :first_name, presence: true

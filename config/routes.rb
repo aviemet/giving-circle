@@ -45,6 +45,9 @@ Rails.application.routes.draw do
 
   resources :users
 
+  # The link in an invitation email. The token is a query parameter.
+  resource :invitation, only: [:show, :update]
+
   # SETTINGS PAGES #
 
   namespace :settings do
@@ -108,7 +111,9 @@ Rails.application.routes.draw do
     resource :circle, path: "/", param: :circle_slug, as: :circle, shallow: true, except: [:new, :create] do
       get :about
 
-      resources :memberships, param: :slug, concerns: [:bulk_delete]
+      resources :memberships, param: :slug, concerns: [:bulk_delete] do
+        resources :invitations, only: [:create, :destroy], shallow: false, controller: "memberships/invitations"
+      end
 
       resources :orgs, param: :slug do
         member do

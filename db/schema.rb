@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_04_140100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -164,6 +164,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_04_140100) do
     t.string "slug", null: false
     t.datetime "updated_at", null: false
     t.index ["slug"], name: "index_interaction_ui_templates_on_slug", unique: true
+  end
+
+  create_table "membership_invitations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "accepted_at"
+    t.datetime "created_at", null: false
+    t.string "email", null: false
+    t.uuid "invited_by_id"
+    t.uuid "membership_id", null: false
+    t.uuid "person_id", null: false
+    t.datetime "sent_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invited_by_id"], name: "index_membership_invitations_on_invited_by_id"
+    t.index ["membership_id", "person_id"], name: "index_membership_invitations_on_membership_id_and_person_id", unique: true
+    t.index ["person_id"], name: "index_membership_invitations_on_person_id"
   end
 
   create_table "memberships", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -532,6 +546,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_04_140100) do
   add_foreign_key "integrations", "circles"
   add_foreign_key "interaction_config_templates", "circles"
   add_foreign_key "interaction_config_templates", "interaction_ui_templates"
+  add_foreign_key "membership_invitations", "memberships"
+  add_foreign_key "membership_invitations", "people"
+  add_foreign_key "membership_invitations", "users", column: "invited_by_id", on_delete: :nullify
   add_foreign_key "memberships", "circles"
   add_foreign_key "memberships", "people"
   add_foreign_key "memberships_people", "memberships"

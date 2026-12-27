@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 
 import { Badge, Group, Menu, Money, Page, Section, Stack, Text, Title } from "@/components"
+import { MemberAccess } from "@/domains/memberships/MemberAccess"
 import { Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
 
@@ -61,7 +62,13 @@ const ShowMembership = ({ membership }: ShowMembershipProps) => {
 
 					<Title order={ 3 }>{ t("memberships.show.people") }</Title>
 					{ membership.members.map((person) => (
-						<Text key={ person.id }>{ person.name }</Text>
+						<MemberAccess
+							key={ person.id }
+							circleSlug={ params.circle_slug }
+							membershipSlug={ membership.slug }
+							person={ person }
+							invitation={ membership.pending_invitations.find((invitation) => invitation.person_id === person.id) }
+						/>
 					)) }
 				</Stack>
 			</Section>
