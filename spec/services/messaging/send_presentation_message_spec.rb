@@ -76,4 +76,16 @@ RSpec.describe Messaging::SendPresentationMessage do
       expect(recipients.map(&:membership_id)).to eq([membership.id.to_s])
     end
   end
+
+  it "does not send through another circle's integration" do
+    message = create(:presentation_message)
+    message.integration = create(:integration)
+    message.save!(validate: false)
+
+    expect { described_class.new(presentation_message: message).call }
+      .to raise_error(Messaging::SendPresentationMessage::Error)
+
+    expect(message.reload.status).to eq("ready")
+    expect(enqueued_jobs).to be_empty
+  end
 end

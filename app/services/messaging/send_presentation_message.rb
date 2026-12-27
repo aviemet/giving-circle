@@ -12,6 +12,9 @@ module Messaging
       raise Error, "Integration is required" if presentation_message.integration.nil?
       raise Error, "Integration is inactive" unless presentation_message.integration.active?
 
+      # A message saved before the model checked this may name another circle's integration.
+      raise Error, "Message has settings that are not valid" unless presentation_message.valid?
+
       presentation_message.update!(status: "sending", delivery_results: {})
 
       Messaging::SendPresentationMessageJob.perform_later(

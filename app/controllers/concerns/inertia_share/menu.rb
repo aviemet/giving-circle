@@ -29,7 +29,7 @@ module InertiaShare::Menu
                      elsif defined?(presentation) && presentation&.persisted?
                        presentation.theme
                      else
-                       Theme.find_by(slug: params[:theme_slug])
+                       Theme.joins(:circle).find_by(slug: params[:theme_slug], circles: { slug: params[:circle_slug] })
                      end
         menu_theme&.render(:inertia_share)
       end
@@ -42,7 +42,7 @@ module InertiaShare::Menu
         menu_presentation = if defined?(presentation) && presentation&.persisted?
                               presentation
                             else
-                              Presentation.find_by(slug: params[:presentation_slug])
+                              Presentation.joins(theme: :circle).find_by(slug: params[:presentation_slug], circles: { slug: params[:circle_slug] })
                             end
         menu_presentation&.render(:inertia_share)
       end

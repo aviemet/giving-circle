@@ -1,8 +1,9 @@
 class Presentations::InteractController < ApplicationController
   expose :circle, id: -> { params[:circle_slug] }, find_by: :slug
-  expose :presentation, -> {
-    Presentation.includes(:slides, :theme, :interactions).find_by!(slug: params.expect(:presentation_slug))
-  }
+  expose :presentation,
+    id: -> { params[:presentation_slug] },
+    scope: -> { circle.presentations.includes(:slides, :theme, :interactions) },
+    find_by: :slug
 
   strong_params :presentation_interaction_response, permit: [
     :submission_id,

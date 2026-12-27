@@ -1,8 +1,8 @@
 class ThemeOrgsController < ApplicationController
   MAX_IMPORT_ERRORS = 5
 
-  expose :circle, -> { theme.circle }
-  expose :theme, id: -> { params[:theme_slug] }, find_by: :slug
+  expose :circle, id: -> { params[:circle_slug] }, find_by: :slug
+  expose :theme, id: -> { params[:theme_slug] }, scope: -> { circle.themes }, find_by: :slug
 
   expose :orgs, -> { search(theme.orgs.includes_associated) }
   expose :org, id: -> { params[:slug] }, scope: -> { orgs }, find_by: :slug

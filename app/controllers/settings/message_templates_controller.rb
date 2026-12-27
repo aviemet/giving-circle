@@ -1,7 +1,7 @@
 module Admin
   class Settings::MessageTemplatesController < Settings::CircleSettingsController
     include FriendlyIdHistory
-    historical_slug_redirect_values MessageTemplate, :slug
+    historical_slug_redirect_values(:slug) { circle.message_templates }
 
     expose :message_templates, -> {
       search(circle.message_templates.includes_associated)

@@ -13,14 +13,17 @@ class Api::PresentationsController < Api::ApiController
 
   # @route POST /api/circles/:circle_slug/presentations (api_circle_presentations)
   def create
+    authorize Presentation.new(theme: Theme.new(circle:))
   end
 
   # @route PATCH /api/circles/:circle_slug/presentations/:slug (api_circle_presentation)
   # @route PUT /api/circles/:circle_slug/presentations/:slug (api_circle_presentation)
   def update
+    authorize presentation
   end
 
   # @route DELETE /api/circles/:circle_slug/presentations/:slug (api_circle_presentation)
   def destroy
+    authorize presentation
   end
 end

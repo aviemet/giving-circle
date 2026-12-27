@@ -65,4 +65,24 @@ RSpec.describe ActivePresentationChannel, type: :channel do
 
     expect(presentation.reload.active_slide).to be_nil
   end
+
+  it "rejects admins of another circle" do
+    presentation = create(:presentation)
+    stub_connection(current_user: user_with_role(:admin, create(:circle)))
+
+    subscribe(presentation_id: presentation.id)
+
+    expect(subscription).to be_rejected
+  end
+
+  it "does not show another circle's slide" do
+    presentation = create(:presentation)
+    slide = create(:slide, presentation: create(:presentation))
+    stub_connection(current_user: user_with_role(:admin, presentation.circle))
+    subscribe(presentation_id: presentation.id)
+
+    expect { perform :switch_slide, { "slide_id" => slide.id } }.to raise_error(ActiveRecord::RecordNotFound)
+
+    expect(presentation.reload.active_slide).to be_nil
+  end
 end

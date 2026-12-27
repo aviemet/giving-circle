@@ -59,6 +59,7 @@ class Presentation::Message < ApplicationRecord
   validates :subject, presence: true, if: -> { medium == "email" }
   validates :status, presence: true, inclusion: { in: STATUSES }
   validate :integration_medium_matches
+  validate :records_belong_to_presentation
 
   attr_readonly :medium
 
@@ -104,5 +105,13 @@ class Presentation::Message < ApplicationRecord
     return if integration.medium == medium
 
     errors.add(:integration_id, :invalid)
+  end
+
+  def records_belong_to_presentation
+    return if presentation.nil?
+
+    errors.add(:integration_id, :invalid) unless integration.nil? || integration.circle_id == presentation.circle.id
+    errors.add(:message_template_id, :invalid) unless message_template.nil? || message_template.circle_id == presentation.circle.id
+    errors.add(:skip_interaction_id, :invalid) unless skip_interaction.nil? || skip_interaction.presentation_id == presentation.id
   end
 end

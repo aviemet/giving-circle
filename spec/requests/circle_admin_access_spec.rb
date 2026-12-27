@@ -118,8 +118,8 @@ RSpec.describe "Circle admin access", type: :request do
     expect(response).to have_http_status(:created)
 
     post api_circle_presentation_slides_path(circle, other_presentation), params: slide, as: :json
-    expect(response).to have_http_status(:forbidden)
+    expect(response).to have_http_status(:not_found)
     post api_circle_template_slides_path(circle, other_template), params: slide, as: :json
-    expect(response).to have_http_status(:forbidden)
+    expect(response).to have_http_status(:not_found)
   end
 end

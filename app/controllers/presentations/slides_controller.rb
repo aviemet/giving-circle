@@ -1,5 +1,7 @@
 class Presentations::SlidesController < ApplicationController
-  expose :presentation, id: ->{ params[:presentation_slug] }, find_by: :slug
+  expose :circle, id: -> { params[:circle_slug] }, find_by: :slug
+  expose :theme, id: -> { params[:theme_slug] }, scope: -> { circle.themes }, find_by: :slug
+  expose :presentation, id: -> { params[:presentation_slug] }, scope: -> { theme.presentations }, find_by: :slug
 
   expose :slides, ->{ search(presentation.slides.includes_associated) }
   expose :slide, id: ->{ params[:slug] }, scope: ->{ presentation.slides }, find: ->(id, scope) { scope.friendly.find(id) }

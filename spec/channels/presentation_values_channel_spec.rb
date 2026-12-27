@@ -63,4 +63,14 @@ RSpec.describe PresentationValuesChannel, type: :channel do
 
     expect(subscription).to be_rejected
   end
+
+  it "rejects admins of another circle" do
+    other_admin = create(:user)
+    other_admin.add_role(:admin, create(:circle))
+    stub_connection(current_user: other_admin)
+
+    subscribe(presentation_id: presentation.id)
+
+    expect(subscription).to be_rejected
+  end
 end

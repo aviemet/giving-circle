@@ -1,7 +1,8 @@
 class Api::Templates::SlidesController < Api::ApiController
   include SlideDeckActions
 
-  expose :template, id: -> { params[:template_slug] }, scope: ->(scope){ scope.includes_associated }, find_by: :slug
+  expose :circle, id: -> { params[:circle_slug] }, find_by: :slug
+  expose :template, id: -> { params[:template_slug] }, scope: -> { circle.templates.includes_associated }, find_by: :slug
 
   expose :slides, -> { template.slides.includes_associated }
   expose :slide, id: -> { params[:slug] }, scope: -> { template.slides }, find: ->(id, scope) { scope.friendly.find(id) }

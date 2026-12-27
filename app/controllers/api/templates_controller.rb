@@ -1,6 +1,6 @@
 class Api::TemplatesController < Api::ApiController
   include FriendlyIdHistory
-  historical_slug_redirect_values Template, :slug
+  historical_slug_redirect_values(:slug) { circle.templates }
 
   expose :circle, id: -> { params[:circle_slug] }, find_by: :slug
 
@@ -8,7 +8,7 @@ class Api::TemplatesController < Api::ApiController
   expose(
     :template,
     id: -> { params[:slug] || params[:template_slug] },
-    scope: ->(scope){ scope.includes_associated },
+    scope: -> { circle.templates.includes_associated },
     find: ->(id, scope) { scope.friendly.find(id) },
   )
 
@@ -20,19 +20,20 @@ class Api::TemplatesController < Api::ApiController
 
   # @route POST /api/circles/:circle_slug/templates (api_circle_templates)
   def create
+    authorize Template.new(circle:)
     head :no_content
   end
 
   # @route PATCH /api/circles/:circle_slug/templates/:slug (api_circle_template)
   # @route PUT /api/circles/:circle_slug/templates/:slug (api_circle_template)
   def update
-    template
+    authorize template
     head :no_content
   end
 
   # @route DELETE /api/circles/:circle_slug/templates/:slug (api_circle_template)
   def destroy
-    template
+    authorize template
     head :no_content
   end
 end

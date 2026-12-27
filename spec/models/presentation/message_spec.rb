@@ -54,4 +54,26 @@ RSpec.describe Presentation::Message, type: :model do
 
     expect(message.reload.medium).to eq("email")
   end
+
+  it "only uses the integrations, templates, and interactions of its own circle and presentation" do
+    message = create(:presentation_message)
+    presentation = message.presentation
+
+    message.assign_attributes(
+      integration: create(:integration),
+      message_template: create(:message_template),
+      skip_interaction: create(:presentation_interaction),
+    )
+
+    expect(message).not_to be_valid
+    expect(message.errors.attribute_names).to contain_exactly(:integration_id, :message_template_id, :skip_interaction_id)
+
+    message.assign_attributes(
+      integration: create(:integration, circle: presentation.circle),
+      message_template: create(:message_template, circle: presentation.circle),
+      skip_interaction: create(:presentation_interaction, presentation:),
+    )
+
+    expect(message).to be_valid
+  end
 end

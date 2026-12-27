@@ -1,7 +1,7 @@
 module Admin
   class Settings::InteractionConfigTemplatesController < Settings::CircleSettingsController
     include FriendlyIdHistory
-    historical_slug_redirect_values InteractionConfigTemplate, :slug
+    historical_slug_redirect_values(:slug) { circle.interaction_config_templates }
 
     expose :interaction_config_templates, -> {
       search(circle.interaction_config_templates.includes_associated)

@@ -25,7 +25,7 @@ A SaaS product that any giving circle can sign up for and use to run its giving,
 - [x] Circle admins can open and manage their own circle's members, organizations, themes, presentations, slides, templates, interactions, messages, and integrations
 - [x] Every action on a presentation checks the user's role in that circle
 - [x] Admins can add and edit members, including several people who share a membership, and set their funds
-- [ ] **Now:** One circle's data cannot be reached from another circle, and tests prove it for every circle-owned resource.
+- [x] One circle's data cannot be reached from another circle, and tests prove it for every circle-owned resource.
 - [x] Admins can make a member with an account a circle admin, and remove admins. A circle always keeps at least one.
 - [x] Admins can invite members by email, and accepting links a new or existing account to the right membership
 - [ ] **Next:** Members can sign in and find their circles, themes, and presentations. Today the circle list only includes circles where the user has a role.

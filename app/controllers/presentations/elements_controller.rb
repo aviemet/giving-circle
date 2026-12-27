@@ -1,5 +1,7 @@
 class Presentations::ElementsController < ApplicationController
-  expose :presentation, id: -> { params[:presentation_slug] }, find_by: :slug
+  expose :circle, id: -> { params[:circle_slug] }, find_by: :slug
+  expose :theme, id: -> { params[:theme_slug] }, scope: -> { circle.themes }, find_by: :slug
+  expose :presentation, id: -> { params[:presentation_slug] }, scope: -> { theme.presentations }, find_by: :slug
 
   expose :presentation_elements, -> { search(Presentation::Element.includes_associated) }
   expose :presentation_element,
@@ -10,6 +12,9 @@ class Presentations::ElementsController < ApplicationController
   strong_params :presentation_element, permit: %i(name data template)
 
   sortable_fields %w(data name slug template)
+
+  # Elements are shared by every circle, so nothing else checks the presentation in the URL.
+  before_action :presentation
 
   # @route GET /:circle_slug/themes/:theme_slug/presentations/:presentation_slug/elements (theme_presentation_elements)
   def index

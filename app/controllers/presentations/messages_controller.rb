@@ -1,6 +1,6 @@
 class Presentations::MessagesController < ApplicationController
   include FriendlyIdHistory
-  historical_slug_redirect_values Presentation::Message, :slug
+  historical_slug_redirect_values(:slug) { presentation.messages }
 
   expose :circle, id: -> { params[:circle_slug] }, find_by: :slug
   expose :theme, id: -> { params[:theme_slug] }, scope: -> { circle.themes }, find_by: :slug
