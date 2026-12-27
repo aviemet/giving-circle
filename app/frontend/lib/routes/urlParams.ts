@@ -82,6 +82,17 @@ export const urlParams = {
       "circle_slug"
     ]
   },
+  "settingsAdmins": {
+    "params": [
+      "circle_slug"
+    ]
+  },
+  "settingsAdmin": {
+    "params": [
+      "circle_slug",
+      "id"
+    ]
+  },
   "settingsIntegrations": {
     "params": [
       "circle_slug"

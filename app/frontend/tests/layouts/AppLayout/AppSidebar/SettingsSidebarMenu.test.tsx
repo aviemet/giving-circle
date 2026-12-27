@@ -49,6 +49,7 @@ describe("layouts/AppLayout/AppSidebar/SettingsSidebarMenu", () => {
 
 		expect(screen.getByRole("link", { name: "General" })).toBeVisible()
 		expect(screen.getByRole("link", { name: "Branding" })).toBeVisible()
+		expect(screen.getByRole("link", { name: "Admins" })).toHaveAttribute("href", Routes.settingsAdmins(circle.slug))
 		expect(screen.getByRole("link", { name: "Integrations" })).toBeVisible()
 		expect(screen.getByRole("link", { name: "Presentation Templates" })).toBeVisible()
 		expect(screen.getByRole("link", { name: "Interaction Templates" })).toBeVisible()

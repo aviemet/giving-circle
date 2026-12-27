@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next"
+
 import { NavLink } from "@/components"
 import { Routes } from "@/lib"
 import { useLocation } from "@/lib/hooks"
@@ -7,6 +9,7 @@ interface CircleSettingsMenuProps {
 }
 
 export function CircleSettingsMenu({ circle }: CircleSettingsMenuProps) {
+	const { t } = useTranslation()
 	const { paths } = useLocation()
 	const isThisCircle = paths[1] === circle.slug
 
@@ -17,6 +20,13 @@ export function CircleSettingsMenu({ circle }: CircleSettingsMenuProps) {
 				active={ isThisCircle && paths[2] === "branding" }
 			>
 				Branding
+			</NavLink>
+
+			<NavLink
+				href={ Routes.settingsAdmins(circle.slug) }
+				active={ isThisCircle && paths[2] === "admins" }
+			>
+				{ t("navigation.admins") }
 			</NavLink>
 
 			<NavLink

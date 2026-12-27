@@ -63,6 +63,7 @@ Rails.application.routes.draw do
         patch path, to: "#{path}#update"
       end
 
+      resources :admins, only: [:index, :create, :destroy]
       resources :integrations, only: [:index, :new, :create, :edit, :update, :destroy], concerns: [:bulk_delete]
       get "mail", to: redirect(status: 301) { |params, _req|
         "/settings/#{params[:circle_slug]}/integrations"

@@ -36,6 +36,28 @@ RSpec.describe "Member privacy", type: :request do
     end
   end
 
+  describe "a member's page" do
+    it "sends their email and invitation to admins of the circle only" do
+      circle = create(:circle)
+      membership = create_private_member(circle)
+      membership.others << create(:user, email: "joined@example.com").person
+      create(:membership_invitation, membership:, email: "invited@example.com")
+
+      sign_in_with_role(:admin, circle)
+      get membership_path(circle, membership)
+      expect(response.body).to include("joined@example.com", "invited@example.com")
+
+      [[:admin, create(:circle)], [:editor, circle], [nil, nil]].each do |role, resource|
+        sign_in_with_role(role, resource)
+        get membership_path(circle, membership)
+        expect(response).not_to be_successful
+        expect(response.body).not_to include("joined@example.com")
+        expect(response.body).not_to include("invited@example.com")
+        expect_no_member_data
+      end
+    end
+  end
+
   describe "circle search" do
     it "is refused to users outside the circle" do
       circle = create(:circle)

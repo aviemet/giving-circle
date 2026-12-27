@@ -46,6 +46,29 @@ class Circle < ApplicationRecord
     write_attribute(:settings, value.to_h.stringify_keys)
   end
 
+  def admins
+    User.where(id: User.joins(:roles).where(roles: { name: "admin", resource_type: "Circle", resource_id: id }).select(:id))
+  end
+
+  # People on this circle's memberships who can sign in and are not admins yet.
+  def admin_candidates
+    additional_people = MembershipsPerson.where(membership: memberships)
+
+    User.where(person_id: memberships.select(:person_id))
+      .or(User.where(person_id: additional_people.select(:person_id)))
+      .where.not(id: admins.select(:id))
+  end
+
+  # Returns false for the last admin. The lock keeps two admins from being removed at the same moment.
+  def remove_admin(user)
+    with_lock do
+      next false if admins.where.not(id: user.id).none?
+
+      user.remove_role(:admin, self)
+      true
+    end
+  end
+
   # MockCircle should be used if mock data is needed, these scopes separate the two models
   default_scope { where(mock_data: false) }
   scope :with_mock, -> { unscoped }

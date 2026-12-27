@@ -19,6 +19,7 @@ function settingsPathForCircle(paths: string[], circleSlug: string) {
 	const section = paths[2]
 
 	if(section === "branding") return Routes.settingsBranding(circleSlug)
+	if(section === "admins") return Routes.settingsAdmins(circleSlug)
 	if(section === "mail" || section === "integrations") return Routes.settingsIntegrations(circleSlug)
 	if(section === "notifications") return Routes.settingsNotifications(circleSlug)
 	if(section === "templates") return Routes.settingsTemplates(circleSlug)

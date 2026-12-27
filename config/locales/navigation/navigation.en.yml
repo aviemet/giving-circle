@@ -1,6 +1,7 @@
 ---
 en:
   navigation:
+    admins: Admins
     circles: Circles
     collapseSidebar: Collapse sidebar
     currentLanguage: Current language

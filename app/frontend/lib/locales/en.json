@@ -680,6 +680,7 @@
       }
     },
     "navigation": {
+      "admins": "Admins",
       "circles": "Circles",
       "collapseSidebar": "Collapse sidebar",
       "currentLanguage": "Current language",
@@ -1461,6 +1462,30 @@
       }
     },
     "settings": {
+      "admins": {
+        "actions": {
+          "add": "Make Admin",
+          "remove": "Remove"
+        },
+        "confirm_remove": {
+          "body": "They will no longer be able to manage this circle. They stay on their membership.",
+          "confirm": "Remove Admin",
+          "title": "Remove %{name} as an admin?"
+        },
+        "errors": {
+          "last_admin": "A circle needs at least one admin. Add another admin first."
+        },
+        "index": {
+          "candidates_empty": "Everyone in this circle who has an account is already an admin. Invite members to give them an account.",
+          "candidates_label": "Member",
+          "description": "Admins can manage everything in this circle, including its members and their funds.",
+          "title": "Settings: Admins"
+        },
+        "notices": {
+          "added": "Admin added.",
+          "removed": "Admin removed."
+        }
+      },
       "branding": {
         "circle_color": "Circle Color",
         "index": {

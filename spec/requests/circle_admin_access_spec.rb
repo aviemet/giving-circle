@@ -54,7 +54,7 @@ RSpec.describe "Circle admin access", type: :request do
     circle = create(:circle)
     sign_in_admin_of(circle)
 
-    statuses = admin_pages(circle).index_with { |path| get(path) }
+    statuses = [*admin_pages(circle), settings_admins_path(circle)].index_with { |path| get(path) }
 
     expect(statuses.reject { |_path, status| status == 200 }).to be_empty
   end
