@@ -24,10 +24,10 @@ A SaaS product that any giving circle can sign up for and use to run its giving,
 - [x] A member's funds and activity are only sent to that member and their circle's admins
 - [x] Circle admins can open and manage their own circle's members, organizations, themes, presentations, slides, templates, interactions, messages, and integrations
 - [x] Every action on a presentation checks the user's role in that circle
-- [ ] **Now:** The member form can add a member and set their funds. It does not supply the person a membership needs, and the server ignores the funds it sends.
+- [x] Admins can add and edit members, including several people who share a membership, and set their funds
 - [ ] **Now:** One circle's data cannot be reached from another circle, and tests prove it for every circle-owned resource.
-- [ ] **Now:** Admins can assign and remove circle roles in the app. Today only the creator of a circle gets one.
-- [ ] **Now:** Admins can invite members by email, and accepting links the new account to the right membership.
+- [x] Admins can make a member with an account a circle admin, and remove admins. A circle always keeps at least one.
+- [x] Admins can invite members by email, and accepting links a new or existing account to the right membership
 - [ ] **Next:** Members can sign in and find their circles, themes, and presentations. Today the circle list only includes circles where the user has a role.
 - [ ] **Next:** Users can finish resetting a forgotten password in the app's own UI. Only the request page has been built.
 

@@ -64,7 +64,6 @@ class Membership < ApplicationRecord
   has_many :others, source: :person, through: :memberships_people
 
   has_many :invitations, class_name: "MembershipInvitation", dependent: :destroy
-  has_many :pending_invitations, -> { pending }, class_name: "MembershipInvitation", inverse_of: :membership
 
   has_many :presentations_memberships, dependent: :destroy
   has_many :presentations, through: :presentations_memberships
@@ -75,6 +74,10 @@ class Membership < ApplicationRecord
 
   def members
     [person, *others].compact
+  end
+
+  def pending_invitations
+    invitations.pending
   end
 
   private
