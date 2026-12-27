@@ -1,11 +1,11 @@
 import { Field } from "@puckeditor/core"
+import clsx from "clsx"
 
 import { AlignLeftIcon, AlignCenterIcon, AlignRightIcon, AlignJustifyIcon } from "@/components/Icons"
 import { i18n } from "@/lib/i18n"
 
 import * as classes from "./alignment.css"
 import { IconSegmented, PuckFieldLabel } from "../shared"
-import clsx from "clsx"
 
 export type AlignmentValue = "left" | "center" | "right" | "justify"
 

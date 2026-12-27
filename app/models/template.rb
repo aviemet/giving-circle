@@ -26,6 +26,7 @@ class Template < ApplicationRecord
 
   include PgSearchable
   include SlideDeck
+  include FinalistCountSetting
   pg_search_config(
     against: [:name, :settings, :slug, :slides],
   )
@@ -45,17 +46,35 @@ class Template < ApplicationRecord
   has_many :templates_message_templates, dependent: :delete_all
   has_many :message_templates, through: :templates_message_templates
 
+  has_many :templates_interaction_config_templates,
+    -> { order(:order) },
+    dependent: :delete_all,
+    inverse_of: :template
+  has_many :interaction_config_templates, through: :templates_interaction_config_templates
+
   scope :includes_associated, -> { includes([:slides, :message_templates]) }
 
+  # Creates a presentation holding everything in this template.
   def create_presentation(name, theme)
-    presentation = Presentation.create!({
-      theme: theme,
-      name: name,
-      template: self,
-    })
-    presentation.copy_template_slides
-    presentation.copy_template_messages
+    presentation = Presentation.new(theme:, name:, template: self)
+    raise ActiveRecord::RecordInvalid, presentation unless presentation.save_with_template_contents
+
     presentation
+  end
+
+  # Interactions keep the order in which they are given.
+  def replace_interaction_config_templates(config_templates)
+    transaction do
+      templates_interaction_config_templates.delete_all
+      config_templates.uniq.each.with_index(1) do |interaction_config_template, order|
+        templates_interaction_config_templates.create!(interaction_config_template:, order:)
+      end
+    end
+    interaction_config_templates.reset
+  end
+
+  def settings=(value)
+    super((settings || {}).merge(value.to_h.stringify_keys))
   end
 
   private

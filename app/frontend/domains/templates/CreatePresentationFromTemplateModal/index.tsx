@@ -1,11 +1,12 @@
-import { modals } from "@mantine/modals"
 import { useTranslation } from "react-i18next"
 
 import { ActionIcon, Tooltip } from "@/components"
 import { PresentationIcon } from "@/components/Icons"
 import { rem } from "@/lib"
 
-import { CreatePresentationFromTemplateModalContent } from "./CreatePresentationFromTemplateModalContent"
+import { useCreatePresentationModal } from "./useCreatePresentationModal"
+
+export { useCreatePresentationModal }
 
 interface CreatePresentationFromTemplateButtonProps {
 	template: Schema.TemplatesIndex
@@ -20,18 +21,7 @@ export function CreatePresentationFromTemplateButton({
 }: CreatePresentationFromTemplateButtonProps) {
 	const { t } = useTranslation()
 
-	const handleOpenModal = () => {
-		modals.open({
-			title: t("templates.index.createPresentationModal.title"),
-			children: (
-				<CreatePresentationFromTemplateModalContent
-					template={ template }
-					themes={ themes }
-					circleSlug={ circleSlug }
-				/>
-			),
-		})
-	}
+	const handleOpenModal = useCreatePresentationModal({ template, themes, circleSlug })
 
 	return (
 		<Tooltip label={ t("templates.index.createPresentation") }>

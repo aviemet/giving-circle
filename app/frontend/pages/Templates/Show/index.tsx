@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next"
 
-import { Group, Menu, Page, Section, Title } from "@/components"
+import { Button, Divider, Group, Menu, Page, Section, Title } from "@/components"
+import { useCreatePresentationModal } from "@/domains/templates/CreatePresentationFromTemplateModal"
+import { EventSetup } from "@/domains/templates/EventSetup"
 import { AddSlideButton, DeckBuilder } from "@/features/SlideDeck"
 import { Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
@@ -9,14 +11,30 @@ import { templateDeck } from "@/queries"
 interface ShowTemplateProps {
 	template: Schema.TemplatesPersisted
 	slides: Schema.SlidesDeck[]
+	themes: Schema.ThemesIndex[]
+	finalist_count: number
+	interaction_config_template_ids: string[]
+	message_template_ids: string[]
+	interaction_config_templates: Schema.InteractionConfigTemplatesPersisted[]
+	message_templates: Schema.MessageTemplatesPersisted[]
 }
 
 // @path: /settings/:circle_slug/templates/:slug
 // @route: settingsTemplate
-const ShowTemplate = ({ template, slides }: ShowTemplateProps) => {
+const ShowTemplate = ({
+	template,
+	slides,
+	themes,
+	finalist_count,
+	interaction_config_template_ids,
+	message_template_ids,
+	interaction_config_templates,
+	message_templates,
+}: ShowTemplateProps) => {
 	const { t } = useTranslation()
 	const { params, active_circle } = usePageProps<"settingsTemplate">()
 
+	const handleCreatePresentation = useCreatePresentationModal({ template, themes, circleSlug: params.circle_slug })
 	const deck = templateDeck(params.circle_slug, template.slug)
 
 	if(!active_circle) return <></>
@@ -29,7 +47,9 @@ const ShowTemplate = ({ template, slides }: ShowTemplateProps) => {
 			heading={ <>
 				<Title>{ title }</Title>
 				<Group>
-					<AddSlideButton deck={ deck } slideCount={ slides.length } />
+					<Button onClick={ handleCreatePresentation }>
+						{ t("templates.index.createPresentation") }
+					</Button>
 					<Menu position="bottom-end">
 						<Menu.Target />
 						<Menu.Dropdown>
@@ -48,10 +68,27 @@ const ShowTemplate = ({ template, slides }: ShowTemplateProps) => {
 			] }
 		>
 			<Section>
+				<Group my="xs">
+					<Title order={ 2 }>{ t("templates.show.slides") }</Title>
+					<AddSlideButton deck={ deck } slideCount={ slides.length } />
+				</Group>
 				<DeckBuilder
 					deck={ deck }
 					slides={ slides }
 					emptyText={ t("templates.show.emptySlides") }
+				/>
+			</Section>
+			<Divider my="lg" />
+			<Section>
+				<Title order={ 2 } my="xs">{ t("templates.show.event.title") }</Title>
+				<EventSetup
+					circleSlug={ params.circle_slug }
+					templateSlug={ template.slug }
+					finalistCount={ finalist_count }
+					interactionConfigTemplateIds={ interaction_config_template_ids }
+					messageTemplateIds={ message_template_ids }
+					interactionConfigTemplates={ interaction_config_templates }
+					messageTemplates={ message_templates }
 				/>
 			</Section>
 		</Page>

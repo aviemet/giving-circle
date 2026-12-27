@@ -8,5 +8,7 @@ class CreateThemesOrgs < ActiveRecord::Migration[7.0]
 
       t.timestamps
     end
+
+    add_index :themes_orgs, [:theme_id, :org_id], unique: true
   end
 end

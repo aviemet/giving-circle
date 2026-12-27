@@ -45,4 +45,12 @@ class Org < ApplicationRecord
   has_many :presentations, through: :presentations_orgs
 
   scope :includes_associated, -> { includes([:presentations_orgs, :presentations, :themes_orgs, :themes]) }
+
+  # The ask belongs to the org's place in the theme, not to the org itself.
+  def self.build_for_theme(theme, attributes)
+    new(attributes).tap do |org|
+      org.circle = theme.circle
+      org.themes_orgs.build(theme:, ask: org.ask || 0)
+    end
+  end
 end

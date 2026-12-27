@@ -1,5 +1,6 @@
 import { Box, type BoxProps } from "@mantine/core"
-import sanitizeHtml from "sanitize-html"
+
+import { sanitizeHtml } from "./sanitizeHtml"
 
 type DangerousHtmlElement = "div" | "span"
 

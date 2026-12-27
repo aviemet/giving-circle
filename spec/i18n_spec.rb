@@ -13,8 +13,9 @@ RSpec.describe I18n do
       "Missing #{missing_keys.leaves.count} i18n keys, run `i18n-tasks missing' to show them"
   end
 
-  # DISABLED for development. Can enable once we're closer to a release
-  xit "does not have unused keys" do
+  it "does not have unused keys" do
+    skip "Enable unused-key checks closer to a release"
+
     expect(unused_keys).to be_empty,
       "#{unused_keys.leaves.count} unused i18n keys, run `i18n-tasks unused' to show them"
   end

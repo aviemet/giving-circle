@@ -617,6 +617,45 @@ export function createThemesOrgsShow(overrides?: Partial<Schema.ThemesOrgsShow>)
 	}
 }
 
+export function createThemesOrgsEdit(overrides?: Partial<Schema.ThemesOrgsEdit>): Schema.ThemesOrgsEdit {
+	return {
+		...createOrgsEdit(),
+		ask: 1000,
+		...overrides,
+	}
+}
+
+export function createThemesOrgsRound(overrides?: Partial<Schema.ThemesOrgsRound>): Schema.ThemesOrgsRound {
+	return {
+		id: "round-1",
+		ask: { amount: 5000, cents: 500_000, currency_iso: "USD" },
+		theme_id: "theme-past",
+		theme_name: "Housing",
+		...overrides,
+	}
+}
+
+export function createOrgsWithRounds(overrides?: Partial<Schema.OrgsWithRounds>): Schema.OrgsWithRounds {
+	return {
+		id: "org-1",
+		name: "Food Bank",
+		slug: "food-bank",
+		rounds: [createThemesOrgsRound()],
+		...overrides,
+	}
+}
+
+export function createOrgsImportMatch(overrides?: Partial<Schema.OrgsImportMatch>): Schema.OrgsImportMatch {
+	return {
+		id: "1",
+		row: 1,
+		name: "Food Bank",
+		repeated_in_file: false,
+		orgs: [createOrgsWithRounds()],
+		...overrides,
+	}
+}
+
 export function createOrgsFormData(overrides?: Partial<Schema.OrgsFormData>): Schema.OrgsFormData {
 	return {
 		name: "Org 1",

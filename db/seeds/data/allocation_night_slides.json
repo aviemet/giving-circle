@@ -708,7 +708,48 @@
     "data": {
       "root": {
         "props": {
+          "flex": {
+            "gap": 0,
+            "display": "flex",
+            "flexWrap": "nowrap",
+            "overflow": "hidden",
+            "alignItems": "stretch",
+            "flexDirection": "column",
+            "justifyContent": "flex-start"
+          },
+          "font": {
+            "url": "seed://Linotype - TradeGothicLTStd.otf",
+            "family": "Linotype - TradeGothicLTStd"
+          },
           "title": "Finalist Orgs",
+          "spacing": {
+            "margin": {
+              "top": 0,
+              "left": 0,
+              "unit": "px",
+              "right": 0,
+              "bottom": 0
+            },
+            "padding": {
+              "top": 0,
+              "left": 0,
+              "unit": "px",
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          "background": {
+            "color": "#000000",
+            "image": {
+              "url": "",
+              "size": "cover",
+              "repeat": "no-repeat",
+              "offsetX": "center",
+              "offsetY": "center",
+              "attachment": "scroll",
+              "customSize": "100% 100%"
+            }
+          },
           "backgroundColor": "#000000"
         }
       },
@@ -717,11 +758,182 @@
         {
           "type": "Heading",
           "props": {
-            "id": "Heading-e44bbd03-1ed1-4ee2-ac9c-5b30768c718f",
+            "id": "Heading-c5e756d7-78d2-424d-a9fa-789d1e68d1c2",
+            "flow": {
+              "textWrap": "wrap",
+              "lineClamp": 0
+            },
+            "font": {
+              "url": "",
+              "size": {
+                "mode": "preset",
+                "custom": "",
+                "preset": "auto",
+                "clampMax": "3rem",
+                "clampMin": "1rem",
+                "clampPreferred": "5vw"
+              },
+              "color": "#FFFFFF",
+              "family": ""
+            },
             "color": "#FFFFFF",
             "order": 1,
-            "title": "Finalist Orgs",
-            "padding": 16
+            "title": "Finalist Organizations",
+            "metrics": {
+              "order": 1,
+              "padding": 16
+            },
+            "padding": 16,
+            "alignment": "center",
+            "typeStyle": {
+              "fs": "normal",
+              "fw": 700,
+              "td": "none",
+              "tt": "uppercase"
+            }
+          }
+        },
+        {
+          "type": "Container",
+          "props": {
+            "id": "Container-59676359-9156-4d49-835c-13720c3ff354",
+            "flex": {
+              "gap": 0,
+              "display": "flex",
+              "flexWrap": "nowrap",
+              "overflow": "hidden",
+              "alignItems": "stretch",
+              "flexDirection": "column",
+              "justifyContent": "flex-start"
+            },
+            "border": {},
+            "sizing": {
+              "mode": "fill"
+            },
+            "content": [
+              {
+                "type": "Grid",
+                "props": {
+                  "id": "Grid-ea7a6914-6d91-4d80-bb02-8aa439ea5fa8",
+                  "grid": {
+                    "gap": 16,
+                    "columns": 3,
+                    "overflow": "visible",
+                    "alignItems": "stretch",
+                    "centerLastRow": true
+                  },
+                  "border": {},
+                  "columns": 3,
+                  "content": [
+                    {
+                      "type": "Card",
+                      "props": {
+                        "id": "Card-cb70c03e-04fc-4dec-bd15-20fbe951a269",
+                        "flex": {
+                          "gap": 0,
+                          "display": "flex",
+                          "flexWrap": "nowrap",
+                          "overflow": "visible",
+                          "alignItems": "center",
+                          "flexDirection": "column",
+                          "justifyContent": "center"
+                        },
+                        "title": "#presentation.finalist_org[].name ",
+                        "border": {
+                          "borderColor": "#fefefe",
+                          "borderWidth": 3,
+                          "borderRadius": 3
+                        },
+                        "sizing": {
+                          "mode": "fill",
+                          "clamp": {
+                            "max": {
+                              "unit": "rem",
+                              "amount": 20
+                            },
+                            "min": {
+                              "unit": "rem",
+                              "amount": 10
+                            },
+                            "preferred": {
+                              "unit": "rem",
+                              "amount": 15
+                            }
+                          },
+                          "height": {
+                            "unit": "rem",
+                            "amount": 9
+                          }
+                        },
+                        "spacing": {
+                          "margin": {
+                            "top": 0,
+                            "left": 0,
+                            "unit": "px",
+                            "right": 0,
+                            "bottom": 0
+                          },
+                          "padding": {
+                            "top": 8,
+                            "left": 8,
+                            "unit": "px",
+                            "right": 8,
+                            "bottom": 8
+                          }
+                        },
+                        "fontColor": "#fefefe",
+                        "borderColor": "#fefefe",
+                        "description": "",
+                        "backgroundColor": "#0c8744"
+                      }
+                    }
+                  ],
+                  "iterate": "presentation.finalist_org",
+                  "background": {
+                    "color": "#000000",
+                    "image": {
+                      "url": "",
+                      "size": "cover",
+                      "repeat": "no-repeat",
+                      "offsetX": "center",
+                      "offsetY": "center",
+                      "attachment": "scroll",
+                      "customSize": "100% 100%"
+                    }
+                  }
+                }
+              }
+            ],
+            "iterate": "none",
+            "spacing": {
+              "margin": {
+                "top": 0,
+                "left": 0,
+                "unit": "rem",
+                "right": 0,
+                "bottom": 0
+              },
+              "padding": {
+                "top": 0,
+                "left": 2,
+                "unit": "rem",
+                "right": 2,
+                "bottom": 0
+              }
+            },
+            "alignment": "left",
+            "background": {
+              "color": "",
+              "image": {
+                "url": "",
+                "size": "cover",
+                "repeat": "no-repeat",
+                "offsetX": "center",
+                "offsetY": "center",
+                "attachment": "scroll",
+                "customSize": "100% 100%"
+              }
+            }
           }
         }
       ]
@@ -909,7 +1121,51 @@
     "data": {
       "root": {
         "props": {
+          "flex": {
+            "gap": {
+              "unit": "px",
+              "amount": 0
+            },
+            "display": "flex",
+            "flexWrap": "nowrap",
+            "overflow": "hidden",
+            "alignItems": "center",
+            "flexDirection": "column",
+            "justifyContent": "center"
+          },
+          "font": {
+            "url": "",
+            "family": ""
+          },
           "title": "Results",
+          "spacing": {
+            "margin": {
+              "top": 0,
+              "left": 0,
+              "unit": "px",
+              "right": 0,
+              "bottom": 0
+            },
+            "padding": {
+              "top": 0,
+              "left": 0,
+              "unit": "px",
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          "background": {
+            "color": "#000000",
+            "image": {
+              "url": "",
+              "size": "cover",
+              "repeat": "no-repeat",
+              "offsetX": "center",
+              "offsetY": "center",
+              "attachment": "scroll",
+              "customSize": "100% 100%"
+            }
+          },
           "backgroundColor": "#000000"
         }
       },
@@ -918,11 +1174,158 @@
         {
           "type": "Heading",
           "props": {
-            "id": "Heading-cfddcce4-9408-4d6f-8a4e-bf721712ac3c",
+            "id": "Heading-3e7f22f7-7808-4615-99dc-bbbcf657b041",
+            "flow": {
+              "textWrap": "wrap",
+              "lineClamp": 0
+            },
+            "font": {
+              "url": "",
+              "size": {
+                "mode": "preset",
+                "custom": "",
+                "preset": "auto",
+                "clampMax": "3rem",
+                "clampMin": "1rem",
+                "clampPreferred": "5vw"
+              },
+              "color": "#FFFFFF",
+              "family": ""
+            },
             "color": "#FFFFFF",
             "order": 1,
             "title": "Results",
-            "padding": 16
+            "metrics": {
+              "order": 1,
+              "padding": 16
+            },
+            "padding": 16,
+            "alignment": "center",
+            "typeStyle": {
+              "fs": "normal",
+              "fw": 700,
+              "td": "none",
+              "tt": "uppercase"
+            }
+          }
+        },
+        {
+          "type": "Container",
+          "props": {
+            "id": "Container-7050b132-3a16-42f1-a2dd-0b381196303d",
+            "flex": {
+              "gap": 0,
+              "display": "flex",
+              "flexWrap": "nowrap",
+              "overflow": "hidden",
+              "alignItems": "stretch",
+              "flexDirection": "column",
+              "justifyContent": "flex-start"
+            },
+            "border": {},
+            "sizing": {
+              "mode": "fill",
+              "maxWidth": {
+                "unit": "%",
+                "amount": 100
+              },
+              "maxHeight": {
+                "unit": "%",
+                "amount": 95
+              }
+            },
+            "content": [
+              {
+                "type": "BarGraphAllocatedTotals",
+                "props": {
+                  "id": "BarGraphAllocatedTotals-aaab25b8-bb7d-4ee1-a5f2-29ac1d931fea",
+                  "sizing": {
+                    "mode": "fill"
+                  },
+                  "barColor": "#1B2A4A",
+                  "gridColor": "#FFFFFF",
+                  "needColor": "#7CFF2B",
+                  "textColor": "#FFFFFF",
+                  "awardImageSrc": "",
+                  "fundedBarColor": "#7CFF2B"
+                }
+              },
+              {
+                "type": "LeverageBar",
+                "props": {
+                  "id": "LeverageBar-f75148b6-efff-4da6-975e-5450933dbdc5",
+                  "font": {
+                    "url": "",
+                    "size": {
+                      "mode": "preset",
+                      "custom": "",
+                      "preset": "xl",
+                      "clampMax": "3rem",
+                      "clampMin": "1rem",
+                      "clampPreferred": "5vw"
+                    },
+                    "color": "#FFFFFF",
+                    "family": ""
+                  },
+                  "size": {
+                    "width": {
+                      "unit": "%",
+                      "amount": 100
+                    },
+                    "height": {
+                      "unit": "px",
+                      "amount": 36
+                    }
+                  },
+                  "colors": {
+                    "trackColor": "#1B2A4A",
+                    "borderRadius": {
+                      "unit": "px",
+                      "amount": 0
+                    },
+                    "remainingColor": "#7CFF2B"
+                  },
+                  "sizing": {
+                    "mode": "fill",
+                    "height": {
+                      "unit": "px",
+                      "amount": 36
+                    }
+                  },
+                  "currencyFormat": "compact"
+                }
+              }
+            ],
+            "iterate": "none",
+            "spacing": {
+              "margin": {
+                "top": 0,
+                "left": 0,
+                "unit": "px",
+                "right": 0,
+                "bottom": 0
+              },
+              "padding": {
+                "top": 48,
+                "left": 48,
+                "unit": "px",
+                "right": 48,
+                "bottom": 48
+              }
+            },
+            "alignment": "left",
+            "background": {
+              "color": "",
+              "image": {
+                "url": "",
+                "size": "cover",
+                "repeat": "no-repeat",
+                "offsetX": "center",
+                "offsetY": "center",
+                "attachment": "scroll",
+                "customSize": "100% 100%"
+              }
+            }
           }
         }
       ]

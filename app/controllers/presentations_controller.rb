@@ -3,7 +3,7 @@ class PresentationsController < ApplicationController
   historical_slug_redirect_values Presentation, :presentation_slug
 
   expose :circle, id: -> { params[:circle_slug] }, find_by: :slug
-  expose :theme, id: -> { params[:theme_slug] }, find_by: :slug
+  expose :theme, id: -> { params[:theme_slug] }, scope: -> { circle.themes }, find_by: :slug
 
   expose :presentations, -> { search(theme.presentations.includes_associated) }
   expose(
@@ -13,13 +13,13 @@ class PresentationsController < ApplicationController
     find_by: :slug,
   )
 
-  strong_params :presentation, permit: [:name, :theme_id, :template_id, settings: [:finalist_count]]
+  strong_params :presentation, permit: [:name, :template_id, settings: [:finalist_count]]
 
   sortable_fields %w(name theme_id)
 
   # @route GET /:circle_slug/themes/:theme_slug/presentations (theme_presentations)
   def index
-    authorize presentations
+    authorize Presentation.new(theme:)
 
     paginated_presentations = paginate(presentations, :presentations)
 
@@ -39,13 +39,14 @@ class PresentationsController < ApplicationController
     authorize presentation
 
     render inertia: "Presentations/Show", props: {
-      presentation: -> { presentation.render(:show) }
+      presentation: -> { presentation.render(:show) },
+      template_update_count: -> { Presentations::TemplateUpdates.new(presentation).changes.size },
     }
   end
 
   # @route GET /:circle_slug/themes/:theme_slug/presentations/new (new_theme_presentation)
   def new
-    authorize Presentation.new
+    authorize Presentation.new(theme:)
 
     render inertia: "Presentations/New", props: {
       presentation: Presentation.new.render(:form_data),
@@ -86,12 +87,11 @@ class PresentationsController < ApplicationController
 
   # @route POST /:circle_slug/themes/:theme_slug/presentations (theme_presentations)
   def create
-    authorize Presentation.new
+    authorize Presentation.new(theme:)
 
     presentation.theme = theme
 
-    if presentation.save
-      presentation.copy_template_slides if presentation.template_id.present?
+    if presentation.save_with_template_contents
       redirect_to theme_presentation_slides_path(params[:circle_slug], params[:theme_slug], presentation), notice: t("presentations.notices.created")
     else
       redirect_to new_theme_presentation_path(params[:circle_slug], params[:theme_slug]), inertia: { errors: presentation.errors }

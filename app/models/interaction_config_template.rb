@@ -38,6 +38,9 @@ class InteractionConfigTemplate < ApplicationRecord
   belongs_to :circle
   belongs_to :interaction_ui_template, optional: true
 
+  has_many :templates_interaction_config_templates, dependent: :delete_all
+  has_many :templates, through: :templates_interaction_config_templates
+
   validates :name, presence: true
   validates :slug, presence: true, uniqueness: { scope: :circle_id }
   validates :config, presence: true

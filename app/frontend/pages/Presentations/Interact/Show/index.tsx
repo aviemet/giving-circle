@@ -15,6 +15,7 @@ interface ShowPresentationInteractProps {
 	presentation_interaction_response: Schema.PresentationInteractionResponsesShow | null
 	available_funds: Money | null
 	available_votes: number | null
+	submission_id: string
 }
 
 // @path: /:circle_slug/p/:presentation_slug/interact
@@ -27,6 +28,7 @@ const ShowPresentationInteract = ({
 	presentation_interaction_response,
 	available_funds,
 	available_votes,
+	submission_id,
 }: ShowPresentationInteractProps) => {
 	const handleActivePresentationUpdated = useCallback(() => {
 		router.reload({
@@ -59,6 +61,7 @@ const ShowPresentationInteract = ({
 			responseData={ presentation_interaction_response?.response_data }
 			availableFunds={ available_funds }
 			availableVotes={ available_votes }
+			submissionId={ submission_id }
 		/>
 	)
 }

@@ -9,6 +9,8 @@ class Api::SpotlightsController < Api::ApiController
 
   # @route GET /api/circles/:circle_slug/spotlights (api_circle_spotlights)
   def index
+    authorize circle, :show?
+
     render json: {
       orgs: Orgs::IndexSerializer.render(orgs),
       themes: Themes::IndexSerializer.render(themes),

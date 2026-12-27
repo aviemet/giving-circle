@@ -99,7 +99,54 @@ RSpec.describe "ThemeOrgs", type: :request do
   describe "POST /create" do
     login_super_admin
 
-    # TODO: This needs to test sending an ask value
+    it "saves the ask for this theme" do
+      theme = create(:theme, circle: @admin.circles.first)
+
+      post theme_orgs_url(theme.circle, theme), params: { org: { name: "Food Bank", ask: "12500.50" } }
+
+      expect(theme.themes_orgs.sole.ask).to eq(Money.from_amount(12_500.50))
+    end
+
+    context "when importing rows" do
+      it "adds every org to the theme with its ask" do
+        theme = create(:theme, circle: @admin.circles.first)
+        rows = [
+          { name: "Food Bank", ask: 5000, description: "Meals" },
+          { name: "River Trust", ask: nil, description: "" },
+        ]
+
+        post theme_orgs_url(theme.circle, theme), params: { orgs: rows }, as: :json
+
+        expect(response).to redirect_to(theme_orgs_url(theme.circle, theme))
+        expect(flash[:notice]).to eq(I18n.t("theme_orgs.notices.bulk_created", count: 2))
+        expect(theme.orgs.map(&:name)).to contain_exactly("Food Bank", "River Trust")
+        expect(theme.orgs.map(&:circle).uniq).to eq([theme.circle])
+        expect(theme.themes_orgs.map(&:ask)).to contain_exactly(Money.from_amount(5000), Money.from_amount(0))
+      end
+
+      it "adds a returning org to the theme without copying it" do
+        theme = create(:theme, circle: @admin.circles.first)
+        org = create(:org, circle: theme.circle, name: "Food Bank")
+
+        expect {
+          post theme_orgs_url(theme.circle, theme), params: { orgs: [{ name: "Food Bank", ask: 5, decision: org.id }] }, as: :json
+        }.not_to change(Org, :count)
+
+        expect(theme.orgs.sole).to eq(org)
+      end
+
+      it "imports nothing and names the row when one is invalid" do
+        theme = create(:theme, circle: @admin.circles.first)
+
+        expect {
+          post theme_orgs_url(theme.circle, theme), params: { orgs: [{ name: "Food Bank" }, { name: "" }] }, as: :json
+        }.not_to change(Org, :count)
+
+        expect(response).to redirect_to(theme_orgs_import_url(theme.circle, theme))
+        expect(flash[:alert]).to include("Row 2")
+      end
+    end
+
     context "with valid parameters" do
       context "when adding a new org to the theme" do
         it "creates a new Org and adds it to a theme" do
@@ -204,6 +251,22 @@ RSpec.describe "ThemeOrgs", type: :request do
       delete theme_org_url(theme.circle, theme, org)
 
       expect(response).to redirect_to(theme_orgs_url(theme.circle, theme))
+    end
+  end
+
+  describe "changing the ask" do
+    login_super_admin
+
+    it "saves the new ask and leaves it alone when it is not sent" do
+      theme = create(:theme, circle: @admin.circles.first)
+      org = create(:org, circle: theme.circle)
+      themes_org = create(:themes_org, theme:, org:)
+
+      patch theme_org_url(theme.circle, theme, org), params: { org: { ask: "750" } }
+      expect(themes_org.reload.ask).to eq(Money.from_amount(750))
+
+      patch theme_org_url(theme.circle, theme, org), params: { org: { description: "New" } }
+      expect(themes_org.reload.ask).to eq(Money.from_amount(750))
     end
   end
 end

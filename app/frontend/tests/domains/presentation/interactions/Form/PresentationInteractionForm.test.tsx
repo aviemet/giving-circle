@@ -175,18 +175,11 @@ describe("domains/presentation/interactions/Form/PresentationInteractionForm", (
 			/>,
 		)
 
-		const hidden = document.querySelector("input[type=\"hidden\"][name=\"presentation.settings.finalist_count\"]")
-		if(!(hidden instanceof HTMLInputElement)) {
-			expect.unreachable()
-			return
-		}
-
-		await waitFor(() => {
-			expect(hidden.value).toBe("5")
-		})
+		const finalistCount = screen.getByLabelText("Number of finalists")
+		await waitFor(() => expect(finalistCount).toHaveValue("5"))
 
 		await user.click(screen.getByRole("button", { name: "Add another answer" }))
 
-		expect(hidden.value).toBe("5")
+		expect(finalistCount).toHaveValue("5")
 	})
 })

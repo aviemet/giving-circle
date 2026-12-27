@@ -1,10 +1,11 @@
 import { Render } from "@puckeditor/core"
 import clsx from "clsx"
-import { useMemo, type CSSProperties } from "react"
+import { useMemo, useRef, useState, type CSSProperties } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Stack, Text, Title } from "@/components"
-import { Form, Submit } from "@/components/Form"
+import { Form } from "@/components/Form"
+import { HiddenInput } from "@/components/Inputs"
 import { memberPuckConfig } from "@/components/VisualEditor/config"
 import {
 	buildBackgroundImageStyle,
@@ -17,6 +18,8 @@ import { Routes } from "@/lib"
 import { type Money } from "@/types"
 
 import * as classes from "./MemberInteractForm.css"
+import { MemberInteractSubmit } from "./MemberInteractSubmit"
+import { pledgeFieldKeys } from "./pledgeFieldKeys"
 import {
 	MemberInteractionFormProvider,
 	type ActiveInteractionProps,
@@ -33,10 +36,13 @@ export interface MemberInteractFormProps {
 	responseData?: unknown
 	availableFunds: Money | null
 	availableVotes: number | null
+	/** Identifies one filled-in form, so the server records it once however often it arrives. */
+	submissionId: string
 }
 
 type FormPayload = {
 	presentation_interaction_response: {
+		submission_id: string
 		response_data: Record<string, unknown>
 	}
 }
@@ -83,12 +89,27 @@ function MemberInteractFormInner({
 	responseData,
 	availableFunds,
 	availableVotes,
+	submissionId,
 	memberUi,
-}: MemberInteractFormProps & { memberUi: Record<string, unknown> }) {
+	onSaved,
+}: MemberInteractFormProps & { memberUi: Record<string, unknown>, onSaved: () => void }) {
 	const { t } = useTranslation()
 	const config = memberPuckConfig
 	const hasExistingResponse = Object.keys(responseDataFrom(responseData)).length > 0
 	const renderData = useMemo(() => withMemberUiDefaults(memberUi), [memberUi])
+	// The button is disabled on the next render. This also stops a second press before that.
+	const isSubmittingRef = useRef(false)
+
+	const handleBefore = () => {
+		if(isSubmittingRef.current) return false
+		isSubmittingRef.current = true
+		return true
+	}
+
+	const handleFinish = () => {
+		isSubmittingRef.current = false
+	}
+
 	const surfaceStyle = useMemo(() => pageSurfaceStyle(renderData), [renderData])
 
 	return (
@@ -104,16 +125,20 @@ function MemberInteractFormInner({
 				method="patch"
 				className={ clsx(classes.page) }
 				style={ surfaceStyle }
+				onBefore={ handleBefore }
+				onFinish={ handleFinish }
+				onSuccess={ onSaved }
 			>
+				<HiddenInput name="presentation_interaction_response.submission_id" value={ submissionId } />
 				<div className={ clsx(classes.canvas) }>
 					<Render config={ config } data={ renderData } />
 				</div>
 				<div className={ clsx(classes.actions) }>
-					<Submit>
+					<MemberInteractSubmit>
 						{ hasExistingResponse
 							? t("presentations.interact.form.update")
 							: t("presentations.interact.form.finalize") }
-					</Submit>
+					</MemberInteractSubmit>
 				</div>
 			</Form>
 		</MemberInteractionFormProvider>
@@ -123,6 +148,7 @@ function MemberInteractFormInner({
 export function MemberInteractForm(props: MemberInteractFormProps) {
 	const { t } = useTranslation()
 	const { circle, presentation, theme, activeInteraction } = props
+	const [savedCount, setSavedCount] = useState(0)
 	const memberUi = memberUiFromInteraction(activeInteraction)
 
 	if(!hasMemberUiContent(memberUi)) {
@@ -136,9 +162,14 @@ export function MemberInteractForm(props: MemberInteractFormProps) {
 		)
 	}
 
+	// Every pledge is a new one, so its form starts over. Votes and allocations stay, to be updated.
+	const handleSaved = () => {
+		if(pledgeFieldKeys(activeInteraction).length > 0) setSavedCount((count) => count + 1)
+	}
+
 	return (
 		<PresentationDataProvider value={ { circle, presentation, theme } }>
-			<MemberInteractFormInner { ...props } memberUi={ memberUi } />
+			<MemberInteractFormInner key={ savedCount } { ...props } memberUi={ memberUi } onSaved={ handleSaved } />
 		</PresentationDataProvider>
 	)
 }

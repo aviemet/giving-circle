@@ -16,7 +16,6 @@ import * as classes from "./InteractionOrgMoneyMap.css"
 import {
 	allocationAmountsFromEntries,
 	allocationEntriesFromAmounts,
-	canFinalizeVote,
 	clampOrgAmountCents,
 	orgSliderMaxCents,
 	remainingCents,
@@ -224,9 +223,7 @@ function PledgeOrgMoneyMap({
 		() => context?.getOrgMoneyMapEntries(fieldKey) ?? [],
 		[context, fieldKey],
 	)
-	const [selectedOrgIds, setSelectedOrgIds] = useState<string[]>(() => {
-		return entries.map((entry) => entry.org_id)
-	})
+	const selectedOrgIds = entries.map((entry) => entry.org_id)
 	const [amountCents, setAmountCents] = useState(() => entries[0]?.amount_cents ?? 0)
 	const currencyIso = orgs[0]?.ask?.currency_iso ?? "USD"
 
@@ -240,19 +237,20 @@ function PledgeOrgMoneyMap({
 
 	if(context === null) return editorPlaceholder(label)
 
-	const toggleOrg = (orgId: string) => {
-		setSelectedOrgIds((current) => {
-			if(current.includes(orgId)) {
-				return current.filter((id) => id !== orgId)
-			}
-			return [...current, orgId]
-		})
+	const setPledge = (orgIds: string[], nextAmountCents: number) => {
+		context.setFieldValue(fieldKey, orgIds.map((orgId) => ({
+			org_id: orgId,
+			amount_cents: nextAmountCents,
+		})))
 	}
 
-	const pledgeEntries = selectedOrgIds.map((orgId) => ({
-		org_id: orgId,
-		amount_cents: amountCents,
-	}))
+	const toggleOrg = (orgId: string) => {
+		const nextOrgIds = selectedOrgIds.includes(orgId)
+			? selectedOrgIds.filter((id) => id !== orgId)
+			: [...selectedOrgIds, orgId]
+		setPledge(nextOrgIds, amountCents)
+	}
+
 	const amountDollars = amountOf(fromCents(amountCents, currencyIso))
 
 	return (
@@ -286,21 +284,25 @@ function PledgeOrgMoneyMap({
 				}) }
 			</SimpleGrid>
 			<CurrencyInput
+				id={ `${fieldKey}-amount` }
 				label={ t("presentations.interact.form.pledge_amount") }
 				currency={ currencyIso }
-				value={ amountDollars }
+				value={ amountCents === 0 ? "" : amountDollars }
+				placeholder="0.00"
 				min={ 0 }
 				decimalScale={ 2 }
 				fixedDecimalScale
 				onChange={ (value) => {
 					const nextDollars = typeof value === "number" ? value : Number(value)
 					const safeDollars = Number.isFinite(nextDollars) ? nextDollars : 0
-					setAmountCents(Math.round(safeDollars * 100))
+					const nextAmountCents = Math.round(safeDollars * 100)
+					setAmountCents(nextAmountCents)
+					setPledge(selectedOrgIds, nextAmountCents)
 				} }
 			/>
 			<OrgMoneyMapHiddenInputs
 				fieldKey={ fieldKey }
-				entries={ pledgeEntries }
+				entries={ entries }
 			/>
 		</Stack>
 	)
@@ -320,26 +322,4 @@ export function InteractionOrgMoneyMapDisplay({
 	}
 
 	return <AllocationOrgMoneyMap fieldKey={ fieldKey } label={ label } />
-}
-
-export function interactionOrgMoneyMapCanSubmit(
-	outputMetric: string,
-	context: NonNullable<ReturnType<typeof useOptionalMemberInteractionFormContext>>,
-): boolean {
-	const orgIds = (context.formContext.presentation_orgs ?? []).map((org) => org.id)
-	const entries = context.getOrgMoneyMapEntries("")
-
-	if(outputMetric === "org_vote_totals") {
-		const available = Math.max(0, context.availableVotes ?? 0)
-		const amounts = allocationAmountsFromEntries(orgIds, entries)
-		return canFinalizeVote(available, amounts, true)
-	}
-
-	if(outputMetric === "pledge_totals") {
-		return entries.length > 0
-	}
-
-	const availableCents = context.availableFunds === null ? 0 : centsOf(context.availableFunds)
-	const amounts = allocationAmountsFromEntries(orgIds, entries)
-	return canFinalizeVote(availableCents, amounts, true)
 }

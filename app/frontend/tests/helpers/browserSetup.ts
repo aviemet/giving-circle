@@ -1,5 +1,5 @@
 import React from "react"
-import { afterAll, beforeAll, vi } from "vitest"
+import { afterAll, beforeAll, beforeEach, vi } from "vitest"
 
 const inertiaPageProps = {
 	auth: {
@@ -28,8 +28,9 @@ const inertiaPageProps = {
 	},
 }
 
-vi.mock("@inertiajs/react", () => {
+vi.mock("@inertiajs/react", async (importOriginal) => {
 	return {
+		...await importOriginal<typeof import("@inertiajs/react")>(),
 		router: {
 			get: vi.fn(),
 			post: vi.fn(),
@@ -76,6 +77,11 @@ if(!("BroadcastChannel" in globalThis)) {
 	}
 	globalThis.BroadcastChannel = BroadcastChannelMock
 }
+
+// Browser events are real, so React must not expect them to be wrapped in act().
+beforeEach(() => {
+	Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", false)
+})
 
 beforeAll(async () => {
 	return

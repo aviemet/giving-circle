@@ -14,6 +14,7 @@ class Presentations::SlidesController < ApplicationController
 
     render inertia: "Presentations/Slides/Index", props: {
       slides: -> { presentation.slides.includes_associated.render(:deck) },
+      template_update_count: -> { Presentations::TemplateUpdates.new(presentation).changes.size },
     }
   end
 
@@ -28,7 +29,7 @@ class Presentations::SlidesController < ApplicationController
 
   # @route GET /:circle_slug/themes/:theme_slug/presentations/:presentation_slug/slides/new (new_theme_presentation_slide)
   def new
-    authorize Slide.new, policy_class: Presentation::SlidePolicy
+    authorize Slide.new(presentation:), policy_class: Presentation::SlidePolicy
 
     render inertia: "Presentations/Slides/New", props: {
       slide: Slide.new.render(:form_data)
@@ -47,7 +48,7 @@ class Presentations::SlidesController < ApplicationController
 
   # @route POST /:circle_slug/themes/:theme_slug/presentations/:presentation_slug/slides (theme_presentation_slides)
   def create
-    authorize Slide.new, policy_class: Presentation::SlidePolicy
+    authorize Slide.new(presentation:), policy_class: Presentation::SlidePolicy
 
     slide.presentation = presentation
 

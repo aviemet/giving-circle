@@ -22,15 +22,15 @@ class ApplicationPolicy
   end
 
   def index?
-    standard_auth(:index)
+    circle_admin?
   end
 
   def show?
-    standard_auth(:show)
+    circle_admin?
   end
 
   def create?
-    standard_auth(:create)
+    circle_admin?
   end
 
   def new?
@@ -38,7 +38,7 @@ class ApplicationPolicy
   end
 
   def update?
-    standard_auth(:update)
+    circle_admin?
   end
 
   def edit?
@@ -46,12 +46,24 @@ class ApplicationPolicy
   end
 
   def destroy?
-    standard_auth(:destroy)
+    circle_admin?
   end
 
   private
 
-  def standard_auth(_action)
-    user.has_role?(:super_admin)
+  def super_admin?
+    user.present? && user.has_role?(:super_admin)
+  end
+
+  # Super admins, and admins of the circle that owns the record.
+  def circle_admin?
+    return true if super_admin?
+
+    user.present? && circle.present? && user.has_role?(:admin, circle)
+  end
+
+  # The circle that owns the record. Records without one are left to super admins.
+  def circle
+    record.circle if record.respond_to?(:circle)
   end
 end

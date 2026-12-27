@@ -1,6 +1,6 @@
 class Presentations::ActiveController < ApplicationController
   expose :circle, id: -> { params[:circle_slug] }, find_by: :slug
-  expose :theme, id: -> { params[:theme_slug] }, find_by: :slug
+  expose :theme, id: -> { params[:theme_slug] }, scope: -> { circle.themes }, find_by: :slug
 
   expose :presentations, -> { search(theme.presentations.includes_associated) }
   expose :presentation, id: -> { params[:presentation_slug] }, scope: -> { theme.presentations.includes_associated }, find_by: :slug

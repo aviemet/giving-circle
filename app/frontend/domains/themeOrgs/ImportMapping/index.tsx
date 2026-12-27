@@ -208,7 +208,7 @@ const ImportMapping = <T extends Record<string, unknown>>({
 							<React.Fragment key={ i }>
 								<Table.Row>
 									<Table.Cell className={ clsx("align-middle") }>
-										<Text m="xs">{ i }</Text>
+										<Text m="xs">{ i + 1 }</Text>
 									</Table.Cell>
 									<>{ headings.map((heading, j) => {
 										const headingMapForType = mapping.find(map => map.name === headingMap[heading])

@@ -1,4 +1,6 @@
 class ThemeOrgsController < ApplicationController
+  MAX_IMPORT_ERRORS = 5
+
   expose :circle, -> { theme.circle }
   expose :theme, id: -> { params[:theme_slug] }, find_by: :slug
 
@@ -9,7 +11,7 @@ class ThemeOrgsController < ApplicationController
 
   strong_params :orgs do
     self.map do |org|
-      org.permit(%i(name ask description)).to_h
+      org.permit(%i(name ask description decision)).to_h
     end
   end
 
@@ -17,7 +19,7 @@ class ThemeOrgsController < ApplicationController
 
   # @route GET /:circle_slug/themes/:theme_slug/orgs (theme_orgs)
   def index
-    authorize orgs
+    authorize Org.new(circle:)
 
     paginated_orgs = paginate(orgs, :theme_orgs)
 
@@ -43,10 +45,10 @@ class ThemeOrgsController < ApplicationController
 
   # @route GET /:circle_slug/themes/:theme_slug/orgs/new (new_theme_org)
   def new
-    authorize Org.new
+    authorize Org.new(circle:)
 
     render inertia: "ThemeOrgs/New", props: {
-      org: Org.new.render(:form_data),
+      org: Themes::Orgs::FormDataSerializer.render(Org.new),
       theme: theme.render(:inertia_share),
     }
   end
@@ -55,14 +57,14 @@ class ThemeOrgsController < ApplicationController
   def edit
     authorize org
     render inertia: "ThemeOrgs/Edit", props: {
-      org: org.render(:edit),
+      org: Themes::Orgs::EditSerializer.render(org),
       theme: theme.render(:inertia_share),
     }
   end
 
   # @route GET /:circle_slug/themes/:theme_slug/orgs/import (theme_orgs_import)
   def import
-    authorize Org.new
+    authorize Org.new(circle:)
 
     render inertia: "ThemeOrgs/Import", props: {
       theme: -> { theme.render(:inertia_share) },
@@ -72,11 +74,11 @@ class ThemeOrgsController < ApplicationController
 
   # @route POST /:circle_slug/themes/:theme_slug/orgs (theme_orgs)
   def create
-    authorize Org.new
+    authorize Org.new(circle:)
 
-    org = Org.new(org_params)
-    org.circle = circle
-    org.themes_orgs.build(theme: theme, ask_cents: 0)
+    return import_orgs if params.key?(:orgs)
+
+    org = Org.build_for_theme(theme, org_params)
 
     if org.save
       redirect_to theme_org_path(params[:circle_slug], params[:theme_slug], org), notice: t("theme_orgs.notices.created")
@@ -90,7 +92,7 @@ class ThemeOrgsController < ApplicationController
   def update
     authorize org
 
-    if org.update(org_params)
+    if update_org_and_ask
       redirect_to theme_org_path(params[:circle_slug], params[:theme_slug], org), notice: t("orgs.notices.updated")
     else
       redirect_to edit_theme_org_path(params[:circle_slug], params[:theme_slug], org), inertia: { errors: org.errors }
@@ -107,44 +109,32 @@ class ThemeOrgsController < ApplicationController
 
   private
 
-  def create_single_record
-    org = Org.new(org_params)
-    theme = Theme.find_by(slug: params[:theme_slug])
+  def update_org_and_ask
+    Org.transaction do
+      raise ActiveRecord::Rollback unless org.update(org_params)
 
-    ActiveRecord::Base.transaction do
-      if org.save
-        theme.orgs << org
-        redirect_to circle_theme_orgs_path(circle.slug, theme.slug), notice: [
-          t("orgs.notices.created"),
-          t("theme_orgs.notices.created")
-        ]
-      else
-        redirect_to new_circle_theme_org_path(circle.slug, theme.slug), inertia: { errors: e.message }
-      end
+      theme.themes_orgs.find_by!(org:).update!(ask: org.ask || 0) if org_params.key?(:ask)
+      true
     end
   end
 
-  def create_bulk_records
-    orgs = orgs_params
-    theme = Theme.find_by(slug: params[:theme_slug])
+  def import_orgs
+    theme_import = Orgs::ThemeImport.new(theme:, rows: orgs_params)
 
-    processed_orgs = orgs.map do |org|
-      org_model = Org.new(org)
-      org_model.circle = circle
-      org_model.themes_org.build({
-        theme_id: theme.id,
-        ask: ask_value
-      })
-      org_model
-    end
+    theme_import.save
 
-    imported_orgs = Org.import processed_orgs, :track_validation_failures, recursive: true
-
-    if imported_orgs[:failed_instances].empty?
-      redirect_to circle_theme_orgs_path(circle.slug, theme.slug), notice: t("theme_orgs.notices.bulk_created", orgs.size)
+    if theme_import.row_errors.any?
+      redirect_to theme_orgs_import_path(params[:circle_slug], params[:theme_slug]), alert: import_errors(theme_import.row_errors)
     else
-      redirect_to circle_theme_orgs_import_path(circle.slug, theme.slug), inertia: { errors: "" }
+      redirect_to theme_orgs_path(params[:circle_slug], params[:theme_slug]), notice: t("theme_orgs.notices.bulk_created", count: theme_import.added_count)
     end
   end
 
+  def import_errors(errors)
+    rows = errors.first(MAX_IMPORT_ERRORS).map do |row, message|
+      t("theme_orgs.errors.import_row", row:, errors: message)
+    end
+
+    [t("theme_orgs.errors.import_failed"), *rows].join(" ")
+  end
 end

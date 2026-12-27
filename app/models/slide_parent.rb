@@ -36,11 +36,16 @@ class SlideParent < ApplicationRecord
   belongs_to :parentable, polymorphic: true
 
   before_create :place_last, if: -> { order.nil? }
+  after_create :increment_template_version, if: -> { parentable.is_a?(Template) }
 
   scope :in_deck_order, -> { order(arel_table[:order].asc.nulls_first, arel_table[:created_at].asc) }
   scope :includes_associated, -> { includes([:slide, :parentable]) }
 
   private
+
+  def increment_template_version
+    parentable.increment!(:version) # rubocop:disable Rails/SkipsModelValidations
+  end
 
   def place_last
     self.order = SlideParent.where(parentable: parentable).maximum(:order).to_i + 1

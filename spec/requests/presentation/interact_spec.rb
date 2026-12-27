@@ -217,5 +217,56 @@ RSpec.describe "Presentations::Interact", type: :request do
 
       expect(pledges.interaction_responses.where(membership_id: membership.id).count).to eq(2)
     end
+
+    context "when a pledge form is sent more than once" do
+      def open_pledges
+        interaction.update!(accepting_responses: false)
+        create(
+          :presentation_interaction,
+          presentation: presentation,
+          accepting_responses: true,
+          interaction_ui_template: create(:interaction_ui_template, :pledges),
+          config: InteractionConfigFixtures::PLEDGES,
+        )
+      end
+
+      def submit_pledge(submission_id)
+        patch circle_presentation_interact_path(circle, presentation), params: {
+          presentation_interaction_response: {
+            submission_id:,
+            response_data: { pledges: [{ org_id: org.id, amount_cents: 750 }], anonymous: true },
+          },
+        }
+      end
+
+      it "records the pledge once and still reports it as saved" do
+        open_pledges
+        get circle_presentation_interact_path(circle, presentation)
+        submission_id = inertia.props[:submission_id]
+
+        expect { 2.times { submit_pledge(submission_id) } }.to change(Presentation::InteractionResponse, :count).by(1)
+
+        expect(flash[:notice]).to eq(I18n.t("presentations.interact.notices.saved"))
+      end
+
+      it "records a new pledge from a new form" do
+        open_pledges
+
+        expect { 2.times { submit_pledge(SecureRandom.uuid) } }.to change(Presentation::InteractionResponse, :count).by(2)
+      end
+
+      it "is stopped by the database when both arrive at the same moment" do
+        pledges = open_pledges
+        attributes = {
+          presentation_interaction: pledges,
+          membership: membership,
+          submission_id: SecureRandom.uuid,
+          response_data: { pledges: [{ org_id: org.id, amount_cents: 750 }], anonymous: true },
+        }
+        Presentation::InteractionResponse.create!(attributes)
+
+        expect { Presentation::InteractionResponse.create!(attributes) }.to raise_error(ActiveRecord::RecordNotUnique)
+      end
+    end
   end
 end

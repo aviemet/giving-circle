@@ -4,6 +4,9 @@ class Presentation::Settings
   LEVERAGE_FUNDING_BASIS_KEY = "leverage_funding_basis".freeze
   DEFAULT_LEVERAGE_FUNDING_BASIS = %w[pledge_totals allocated_totals].freeze
 
+  # Settings that are saved in, and copied from, templates
+  TEMPLATE_KEYS = [FINALIST_COUNT_KEY, LEVERAGE_FUNDING_BASIS_KEY].freeze
+
   def initialize(presentation)
     @presentation = presentation
   end

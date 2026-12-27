@@ -6,11 +6,35 @@ en:
       body: The organization stays in the circle.
       confirm: Remove
       title: Remove %{name} from this theme?
+    errors:
+      decision_needed: Choose whether %{name} is the same organization
+      import_failed: No organizations were imported.
+      import_row: 'Row %{row}: %{errors}.'
+      org_not_found: The chosen organization is no longer in this circle
     form:
+      ask: Ask
       create: Create Org
       description: Description
       name: Name
       update: Update Org
+    import_review:
+      back: Back
+      check_failed: The organizations could not be checked for matches. Nothing was imported.
+      columns:
+        decision: What to do
+        history: Past themes
+        name: In your file
+      different: A different organization
+      explanation: These names already exist in this circle or appear more than once in your file. Matching an existing organization adds this theme to its history and keeps its current name and description.
+      import: Import
+      in_this_theme: Already in this theme
+      no_history: Not in any theme yet
+      repeated: Listed more than once in your file
+      row: Row %{row}
+      same: Same as %{name}
+      same_with_history: Same as %{name} (%{history})
+      skip: Do not import
+      title: Are these the same organizations?
     index:
       add_existing: Add Existing Org To Theme
       add_label: Add Orgs to Theme

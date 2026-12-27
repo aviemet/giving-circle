@@ -5,6 +5,7 @@
 #  id              :uuid             not null, primary key
 #  data            :jsonb
 #  slug            :string
+#  source_digest   :string
 #  title           :string
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null

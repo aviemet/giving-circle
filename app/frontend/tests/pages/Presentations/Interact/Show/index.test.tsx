@@ -26,6 +26,7 @@ describe("pages/Presentations/Interact/Show", () => {
 				presentation_interaction_response={ null }
 				available_funds={ null }
 				available_votes={ null }
+				submission_id="submission-1"
 			/>,
 		)
 

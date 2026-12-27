@@ -16,7 +16,7 @@ describe("pages/Presentations/Slides/Index/index", () => {
 
 		render(
 			<>
-				<PresentationSlidesIndex slides={ [createSlidesDeck({ title: "Intro", slug: "intro" })] } />
+				<PresentationSlidesIndex template_update_count={ 0 } slides={ [createSlidesDeck({ title: "Intro", slug: "intro" })] } />
 				<AppHeader />
 			</>,
 		)

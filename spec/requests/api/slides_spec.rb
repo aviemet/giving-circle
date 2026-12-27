@@ -22,12 +22,10 @@ RSpec.describe "Api::Slides", type: :request do
     it "returns errors when create fails" do
       circle = @admin.circles.first
       presentation = create(:presentation, theme: create(:theme, circle:))
-      allow_any_instance_of(Slide).to receive(:save).and_return(false)
-      errors = ActiveModel::Errors.new(User.new)
-      without_partial_double_verification do
-        allow_any_instance_of(Api::Presentations::SlidesController).to receive(:user).and_return(
-          instance_double(User, errors: errors),
-        )
+      allow(Slide).to receive(:new).and_wrap_original do |method, *arguments, **keywords, &block|
+        record = method.call(*arguments, **keywords, &block)
+        allow(record).to receive(:save).and_return(false)
+        record
       end
 
       post api_circle_presentation_slides_path(
@@ -85,12 +83,10 @@ RSpec.describe "Api::Slides", type: :request do
       presentation = create(:presentation, theme: create(:theme, circle:))
       slide = create(:slide)
       create(:slide_parent, parentable: presentation, slide: slide)
-      allow_any_instance_of(Slide).to receive(:update).and_return(false)
-      errors = ActiveModel::Errors.new(User.new)
-      without_partial_double_verification do
-        allow_any_instance_of(Api::Presentations::SlidesController).to receive(:user).and_return(
-          instance_double(User, errors: errors),
-        )
+      allow(Slide).to receive(:allocate).and_wrap_original do |method|
+        record = method.call
+        allow(record).to receive(:update).and_return(false)
+        record
       end
 
       patch api_circle_presentation_slide_path(

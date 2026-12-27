@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 
 import { Group, Menu, Page, Section, Title } from "@/components"
+import { TemplateUpdatesNotice } from "@/domains/presentations/TemplateUpdatesNotice"
 import { AddSlideButton, DeckBuilder } from "@/features/SlideDeck"
 import { Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
@@ -8,11 +9,12 @@ import { presentationDeck } from "@/queries"
 
 interface PresentationSlidesIndexProps {
 	slides: Schema.SlidesDeck[]
+	template_update_count: number
 }
 
 // @path: /:circle_slug/themes/:theme_slug/presentations/:presentation_slug/slides
 // @route: themePresentationSlides
-const PresentationSlidesIndex = ({ slides }: PresentationSlidesIndexProps) => {
+const PresentationSlidesIndex = ({ slides, template_update_count }: PresentationSlidesIndexProps) => {
 	const { t } = useTranslation()
 	const { params, active_circle, active_theme, active_presentation } = usePageProps<"themePresentationSlides">()
 	const title = t("presentations.slides.index.title")
@@ -53,6 +55,10 @@ const PresentationSlidesIndex = ({ slides }: PresentationSlidesIndexProps) => {
 			] }
 		>
 			<Section>
+				<TemplateUpdatesNotice
+					count={ template_update_count }
+					href={ Routes.themePresentationTemplateUpdates(params.circle_slug, params.theme_slug, params.presentation_slug) }
+				/>
 				<DeckBuilder
 					deck={ deck }
 					slides={ slides }

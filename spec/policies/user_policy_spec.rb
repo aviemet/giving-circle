@@ -33,5 +33,13 @@ RSpec.describe UserPolicy, type: :policy do
     end
   end
 
+  it "lets users change their own preferences, but not their account" do
+    policy = described_class.new(record, record)
+
+    expect(policy.update_table_preferences?).to be(true)
+    expect(policy.update_user_preferences?).to be(true)
+    expect(policy.update?).to be(false)
+  end
+
   it_behaves_like "super_admin_only_policy", %i[show create update destroy]
 end

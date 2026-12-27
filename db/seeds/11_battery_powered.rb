@@ -29,6 +29,19 @@ if Rails.env.development?
       end
     end
 
+    # Sign in as these to see the app without super admin rights. Same password as the super admin.
+    [
+      { first_name: "Cora", last_name: "Circle-Admin", email: "circle-admin@example.com", admin: true },
+      { first_name: "Mel", last_name: "Member", email: "member@example.com", admin: false },
+    ].each do |attributes|
+      next if User.exists?(email: attributes[:email])
+
+      person = Person.create!(attributes.slice(:first_name, :last_name))
+      login = User.create!(email: attributes[:email], password: "Complex1!", confirmed_at: 1.year.ago, person:)
+      login.add_role :admin, circle if attributes[:admin]
+      FactoryBot.create(:membership, circle:, person:, name: person.name, funds_cents: 100_000)
+    end
+
     if circle.themes.empty?
       FactoryBot.create(:theme, circle:)
     end

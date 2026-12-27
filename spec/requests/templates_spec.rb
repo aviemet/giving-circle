@@ -68,13 +68,9 @@ RSpec.describe "/templates", type: :request do
 
     it "redirects with errors when save fails" do
       circle = @admin.circles.first
-      allow_any_instance_of(Template).to receive(:save).and_return(false)
-      allow_any_instance_of(Template).to receive(:errors).and_return(
-        ActiveModel::Errors.new(Template.new).tap { |errors| errors.add(:name, "invalid") },
-      )
 
       post settings_templates_url(circle), params: {
-        template: { name: "Kickoff deck" },
+        template: { name: "" },
       }
 
       expect(response).to redirect_to(settings_templates_path(circle.slug))
@@ -93,19 +89,51 @@ RSpec.describe "/templates", type: :request do
       }
 
       expect(template.reload.name).to eq("Renamed")
-      expect(response).to redirect_to(edit_settings_template_path(circle, template))
+      expect(response).to redirect_to(settings_template_path(circle, template))
+    end
+
+    it "saves the event setup, keeping the interaction order and ignoring other circles" do
+      circle = @admin.circles.first
+      template = create(:template, circle:)
+      first, second = create_list(:interaction_config_template, 2, circle:)
+      message = create(:message_template, circle:)
+      elsewhere = create(:interaction_config_template)
+
+      patch settings_template_url(circle, template), params: {
+        template: {
+          settings: { finalist_count: 3 },
+          interaction_config_template_ids: [second.id, elsewhere.id, first.id],
+          message_template_ids: [message.id],
+        },
+      }, as: :json
+
+      template.reload
+      expect(template.settings["finalist_count"].to_i).to eq(3)
+      expect(template.interaction_config_templates).to eq([second, first])
+      expect(template.message_templates).to eq([message])
+    end
+
+    it "can remove every interaction and message" do
+      circle = @admin.circles.first
+      template = create(:template, circle:)
+      template.replace_interaction_config_templates([create(:interaction_config_template, circle:)])
+      template.message_templates = [create(:message_template, circle:)]
+
+      patch settings_template_url(circle, template), params: {
+        template: { interaction_config_template_ids: [], message_template_ids: [], settings: { finalist_count: 5 } },
+      }, as: :json
+
+      template.reload
+      expect(template.interaction_config_templates).to be_empty
+      expect(template.message_templates).to be_empty
     end
 
     it "redirects with errors when update fails" do
       circle = @admin.circles.first
       template = create(:template, circle:, name: "Original")
-      allow_any_instance_of(Template).to receive(:update).and_return(false)
-      allow_any_instance_of(Template).to receive(:errors).and_return(
-        ActiveModel::Errors.new(template).tap { |errors| errors.add(:name, "invalid") },
-      )
 
       patch settings_template_url(circle, template), params: {
-        template: { name: "Renamed" },
+        template: { name: "" },
       }
 
       expect(response).to redirect_to(edit_settings_template_path(circle, template))

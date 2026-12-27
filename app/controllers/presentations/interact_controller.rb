@@ -5,6 +5,7 @@ class Presentations::InteractController < ApplicationController
   }
 
   strong_params :presentation_interaction_response, permit: [
+    :submission_id,
     { response_data: {} },
   ]
 
@@ -36,6 +37,7 @@ class Presentations::InteractController < ApplicationController
 
         active_interaction.available_votes_for(membership)
       },
+      submission_id: -> { SecureRandom.uuid },
     }
   end
 
@@ -53,23 +55,43 @@ class Presentations::InteractController < ApplicationController
       return
     end
 
+    if pledges_interaction?(interaction) && already_submitted?(membership)
+      redirect_to_saved
+      return
+    end
+
     response_record = if pledges_interaction?(interaction)
                         interaction.interaction_responses.build(membership_id: membership.id)
                       else
                         interaction.interaction_responses.find_or_initialize_by(membership_id: membership.id)
                       end
-    response_record.assign_attributes(presentation_interaction_response_params)
+    # Votes and allocations update one record, so only pledges can be recorded twice.
+    response_attributes = presentation_interaction_response_params
+    response_attributes = response_attributes.except(:submission_id) unless pledges_interaction?(interaction)
+    response_record.assign_attributes(response_attributes)
 
     if response_record.save
-      redirect_to circle_presentation_interact_path(circle, presentation),
-        notice: t("presentations.interact.notices.saved")
+      redirect_to_saved
     else
       redirect_to circle_presentation_interact_path(circle, presentation),
         inertia: { errors: response_record.errors }
     end
+  rescue ActiveRecord::RecordNotUnique
+    # The same form arrived twice at once, and the other request has saved it.
+    redirect_to_saved
   end
 
   private
+
+  def already_submitted?(membership)
+    submission_id = presentation_interaction_response_params[:submission_id]
+    submission_id.present? && Presentation::InteractionResponse.exists?(membership_id: membership.id, submission_id:)
+  end
+
+  def redirect_to_saved
+    redirect_to circle_presentation_interact_path(circle, presentation),
+      notice: t("presentations.interact.notices.saved")
+  end
 
   def pledges_interaction?(interaction)
     interaction.interaction_ui_template&.slug == "pledges"

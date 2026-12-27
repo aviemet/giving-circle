@@ -8,11 +8,13 @@
 #  updated_at                  :datetime         not null
 #  membership_id               :uuid             not null
 #  presentation_interaction_id :uuid             not null
+#  submission_id               :uuid
 #
 # Indexes
 #
 #  idx_on_presentation_interaction_id_d5003055ab                 (presentation_interaction_id)
 #  idx_pres_interaction_responses_on_interaction_and_membership  (presentation_interaction_id,membership_id)
+#  idx_pres_interaction_responses_on_membership_and_submission   (membership_id,submission_id) UNIQUE
 #  index_presentation_interaction_responses_on_membership_id     (membership_id)
 #
 # Foreign Keys

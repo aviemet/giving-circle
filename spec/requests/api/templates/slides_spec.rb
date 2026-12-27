@@ -66,10 +66,12 @@ RSpec.describe "Api::Templates::Slides", type: :request do
       template = create(:template, circle:)
       slide = create(:slide, title: "Intro")
       template.slides << slide
-      allow_any_instance_of(Slide).to receive(:update).and_return(false)
-      allow_any_instance_of(Slide).to receive(:errors).and_return(
-        ActiveModel::Errors.new(slide).tap { |errors| errors.add(:title, "invalid") },
-      )
+      allow(Slide).to receive(:allocate).and_wrap_original do |method|
+        record = method.call
+        allow(record).to receive(:update).and_return(false)
+        record.errors.add(:title, "invalid")
+        record
+      end
 
       patch api_circle_template_slide_path(
         circle_slug: circle.slug,
@@ -85,25 +87,12 @@ RSpec.describe "Api::Templates::Slides", type: :request do
     it "returns unprocessable when save fails" do
       circle = @admin.circles.first
       template = create(:template, circle:)
-      allow_any_instance_of(Slide).to receive(:save).and_return(false)
-
-      post api_circle_template_slides_path(
-        circle_slug: circle.slug,
-        template_slug: template.slug,
-      ), params: { slide: { title: "New Slide", data: {} } }
-
-      expect(response).to have_http_status(:unprocessable_content)
-    end
-  end
-
-  describe "POST create failure" do
-    it "returns unprocessable when save fails" do
-      circle = @admin.circles.first
-      template = create(:template, circle:)
-      allow_any_instance_of(Slide).to receive(:save).and_return(false)
-      allow_any_instance_of(Slide).to receive(:errors).and_return(
-        ActiveModel::Errors.new(Slide.new).tap { |errors| errors.add(:title, "invalid") },
-      )
+      allow(Slide).to receive(:new).and_wrap_original do |method, *arguments, **keywords, &block|
+        record = method.call(*arguments, **keywords, &block)
+        allow(record).to receive(:save).and_return(false)
+        record.errors.add(:title, "invalid")
+        record
+      end
 
       post api_circle_template_slides_path(
         circle_slug: circle.slug,

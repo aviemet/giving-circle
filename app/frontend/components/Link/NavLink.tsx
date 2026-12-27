@@ -3,12 +3,12 @@ import {
 	NavLink as MantineNavLink,
 	type NavLinkProps as MantineNavLinkProps,
 } from "@mantine/core"
+import clsx from "clsx"
 
 import { useLocation } from "@/lib/hooks"
 
 import { ExternalLink, isExternalLink } from "./ExternalLink"
 import * as classes from "./Link.css"
-import clsx from "clsx"
 
 export interface NavLinkProps extends Omit<MantineNavLinkProps, "label" | "component"> {
 	external?: boolean

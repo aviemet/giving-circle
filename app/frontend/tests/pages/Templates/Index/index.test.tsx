@@ -26,7 +26,7 @@ describe("pages/Templates/Index", () => {
 			/>,
 		)
 
-		screen.getByText(/Reusable slide layouts/i)
+		screen.getByText(/Everything for a repeatable event/i)
 		screen.getByLabelText("Search")
 		screen.getByRole("button", { name: "Actions" })
 	})

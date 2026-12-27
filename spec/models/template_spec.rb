@@ -61,6 +61,42 @@ RSpec.describe Template, type: :model do
     end
   end
 
+  describe "#create_presentation with event setup" do
+    it "copies interactions, settings and budgets" do
+      circle = create(:circle)
+      membership = create(:membership, circle:)
+      template = create(:template, circle:, settings: { finalist_count: 3 })
+      template.replace_interaction_config_templates(create_list(:interaction_config_template, 2, circle:))
+
+      presentation = template.create_presentation("Allocation Night", create(:theme, circle:))
+
+      expect(presentation.settings.finalist_count).to eq(3)
+      expect(presentation.interactions.order(:created_at).map(&:name)).to eq(template.interaction_config_templates.map(&:name))
+      expect(presentation.interactions.first.interaction_memberships.map(&:membership)).to eq([membership])
+    end
+
+    it "creates nothing when part of the template cannot be copied" do
+      template = create(:template)
+      template.slides << create(:slide)
+      theme = create(:theme, circle: template.circle)
+      template.replace_interaction_config_templates([create(:interaction_config_template, circle: template.circle)])
+      template.interaction_config_templates.first.tap { |config| config.name = "" }.save!(validate: false)
+
+      expect {
+        template.reload.create_presentation("Allocation Night", theme)
+      }.to raise_error(ActiveRecord::RecordInvalid)
+
+      expect(theme.presentations.count).to eq(0)
+      expect(Slide.count).to eq(1)
+    end
+
+    it "rejects a template from another circle" do
+      expect {
+        create(:template).create_presentation("Allocation Night", create(:theme))
+      }.to raise_error(ActiveRecord::RecordInvalid)
+    end
+  end
+
   describe "#destroy" do
     it "keeps presentations and their slides" do
       template = create(:template)

@@ -14,4 +14,10 @@ class Presentation::InteractionPolicy < ApplicationPolicy
   def edit_member_ui?
     update?
   end
+
+  private
+
+  def circle
+    record.try(:presentation)&.circle
+  end
 end

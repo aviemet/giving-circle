@@ -18,4 +18,3 @@ export function InteractionOrgMoneyMap(props: InteractionOrgMoneyMapComponentPro
 		: <InteractionOrgMoneyMapDisplay { ...props } />
 }
 
-export { interactionOrgMoneyMapCanSubmit } from "./InteractionOrgMoneyMapDisplay"

@@ -10,6 +10,7 @@ en:
       equal_to: Must be equal to %{count}
       even: Must be even
       exclusion: Is reserved
+      finalist_count_must_be_positive: Finalist count must be at least 1
       greater_than: Must be greater than %{count}
       greater_than_or_equal_to: Must be greater than or equal to %{count}
       in: Must be in %{count}

@@ -11,15 +11,16 @@ module PresentationValues
         @data[key]
       end
 
-      def set(key, value, nx: false, ex: nil)
+      def set(key, value, **options)
         expire_key(key)
 
-        if nx && @data.key?(key)
+        if options[:nx] && @data.key?(key)
           return nil
         end
 
         @data[key] = value
-        @expiry[key] = Time.current.to_f + ex if ex
+        expires_in = options[:ex]
+        @expiry[key] = Time.current.to_f + expires_in if expires_in
 
         "OK"
       end

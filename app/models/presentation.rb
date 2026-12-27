@@ -2,18 +2,19 @@
 #
 # Table name: presentations
 #
-#  id               :uuid             not null, primary key
-#  active           :boolean          default(FALSE), not null
-#  element_controls :jsonb            not null
-#  name             :string           not null
-#  settings         :jsonb
-#  slug             :string
-#  template_version :integer
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  active_slide_id  :uuid
-#  template_id      :uuid
-#  theme_id         :uuid             not null
+#  id                 :uuid             not null, primary key
+#  active             :boolean          default(FALSE), not null
+#  element_controls   :jsonb            not null
+#  name               :string           not null
+#  settings           :jsonb
+#  slug               :string
+#  template_synced_at :datetime
+#  template_version   :integer
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
+#  active_slide_id    :uuid
+#  template_id        :uuid
+#  theme_id           :uuid             not null
 #
 # Indexes
 #
@@ -35,6 +36,7 @@ class Presentation < ApplicationRecord
 
   include PgSearchable
   include SlideDeck
+  include FinalistCountSetting
 
   pg_search_config(
     against: [:name, :template],
@@ -43,7 +45,7 @@ class Presentation < ApplicationRecord
   resourcify
 
   validates :name, presence: true
-  validate :finalist_count_must_be_positive
+  validate :template_must_belong_to_circle, if: :template_id_changed?
 
   belongs_to :theme, optional: false
   delegate :circle, to: :theme, allow_nil: true
@@ -129,34 +131,19 @@ class Presentation < ApplicationRecord
     presentations_memberships.find_by(membership_id: membership.id)&.funds
   end
 
-  def copy_template_slides
-    return unless template
+  # Saves a new presentation together with the contents of its template, or nothing at all.
+  def save_with_template_contents
+    transaction do
+      raise ActiveRecord::Rollback unless save
 
-    template.transaction do
-      template.slides.each do |slide|
-        copy_slide(slide, source_slide: slide)
-      end
-
-      update(template_version: template.version)
-    end
+      copy_template_contents if template
+      true
+    end || false
   end
 
-  def copy_template_messages
-    return unless template
-
-    template.message_templates.each do |message_template|
-      Presentation::Message.copy_from_template!(
-        presentation: self,
-        message_template: message_template,
-      )
-    end
-  end
-
-  def sync_template_slides
-    return unless template
-
-    destroy_slides
-    copy_template_slides
+  # Marks everything now in the template as seen, whether or not it was copied.
+  def mark_template_synced!
+    update!(template_version: template.reload.version, template_synced_at: Time.current)
   end
 
   def merge_element_control!(slide_id:, element_id:, element_type:, control:, value:)
@@ -184,14 +171,24 @@ class Presentation < ApplicationRecord
     raw.is_a?(Hash) ? raw.stringify_keys : {}
   end
 
-  def finalist_count_must_be_positive
-    raw = self[:settings]
-    return unless raw.is_a?(Hash) && raw.key?("finalist_count")
+  def template_must_belong_to_circle
+    return if template.nil? || circle.nil? || template.circle_id == circle.id
 
-    parsed = raw["finalist_count"].to_i
-    return if parsed >= 1
+    errors.add(:template_id, :invalid)
+  end
 
-    errors.add(:settings, :finalist_count_must_be_positive)
+  def copy_template_contents
+    self.settings = template.settings.slice(*Presentation::Settings::TEMPLATE_KEYS).merge(data_settings)
+    template.slides.each do |slide|
+      copy_slide(slide, source_slide: slide, source_digest: slide.content_digest)
+    end
+    template.interaction_config_templates.each do |config_template|
+      Presentation::Interaction.copy_from_template!(presentation: self, config_template:)
+    end
+    template.message_templates.each do |message_template|
+      Presentation::Message.copy_from_template!(presentation: self, message_template:)
+    end
+    mark_template_synced!
   end
 
   def sync_orgs_from_theme

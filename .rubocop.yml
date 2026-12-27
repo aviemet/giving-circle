@@ -10,6 +10,7 @@ AllCops:
     - "tmp/**/*"
     - "vendor/**/*"
     - ".git/**/*"
+    - "db/schema.rb"
   NewCops: enable
   SuggestExtensions: false
 
@@ -116,6 +117,10 @@ Lint/MixedRegexpCaptureTypes:
 Bundler/OrderedGems:
   Enabled: false
 
+RSpec/DescribeClass:
+  Exclude:
+    - "spec/i18n/**/*"
+    - "spec/serializers/**/views_spec.rb"
 RSpec/MultipleExpectations:
   Enabled: false
 RSpec/ExampleLength:
@@ -296,6 +301,11 @@ Layout/CaseIndentation:
 
 Naming/AccessorMethodName:
   Enabled: false
+
+Naming/PredicateMethod:
+  AllowedMethods:
+    - call
+    - setnx
 
 Naming/VariableNumber:
   Enabled: false

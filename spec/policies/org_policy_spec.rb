@@ -11,8 +11,15 @@ RSpec.describe OrgPolicy, type: :policy do
   end
 
   describe "#import?" do
-    it "allows everyone" do
-      expect(described_class.new(nil, org).import?).to be(true)
+    it "denies guests" do
+      expect(described_class.new(nil, org).import?).to be(false)
+    end
+
+    it "allows admins of the circle" do
+      user = create(:user)
+      user.add_role(:admin, org.circle)
+
+      expect(described_class.new(user, org).import?).to be(true)
     end
   end
 

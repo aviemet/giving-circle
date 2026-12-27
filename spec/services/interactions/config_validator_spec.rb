@@ -23,7 +23,7 @@ RSpec.describe Interactions::ConfigValidator do
 
   it "rejects blank config" do
     interaction = create(:presentation_interaction)
-    interaction.update_column(:config, {})
+    interaction.config = {}
 
     expect(interaction).not_to be_valid
     expect(interaction.errors[:config]).to be_present

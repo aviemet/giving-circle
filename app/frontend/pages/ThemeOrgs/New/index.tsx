@@ -7,7 +7,7 @@ import { usePageProps } from "@/lib/hooks"
 
 
 interface NewThemeOrgProps {
-	org: Schema.OrgsFormData
+	org: Schema.ThemesOrgsFormData
 }
 
 // @path: /:circle_slug/themes/:theme_slug/orgs/new

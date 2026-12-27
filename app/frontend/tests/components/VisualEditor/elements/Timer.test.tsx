@@ -1,6 +1,6 @@
 import { MantineProvider } from "@mantine/core"
 import { render, screen } from "@testing-library/react"
-import { describe, expect, test } from "vitest"
+import { describe, expect, test, vi } from "vitest"
 
 import {
 	Timer,
@@ -8,6 +8,11 @@ import {
 	formatTimerSeconds,
 	remainingFraction,
 } from "@/components/VisualEditor/elements/Timer"
+
+// The real component injects a stylesheet that jsdom cannot parse.
+vi.mock("react-led-digit", () => ({
+	Digit: ({ value }: { value: string }) => <span data-testid="led-digit">{ value }</span>,
+}))
 
 const defaultColors = {
 	ringTrackColor: "#333333",
@@ -96,7 +101,7 @@ describe("components/VisualEditor/elements/Timer", () => {
 	})
 
 	test("renders seven-segment countdown digits", () => {
-		const { container } = render(
+		render(
 			<MantineProvider>
 				<Timer
 					remainingSeconds={ 595 }
@@ -109,7 +114,7 @@ describe("components/VisualEditor/elements/Timer", () => {
 			</MantineProvider>,
 		)
 
-		expect(container.querySelectorAll("[class*=\"digit\"]").length).toBeGreaterThan(0)
+		expect(screen.getAllByTestId("led-digit").map((digit) => digit.textContent).join("")).toBe("9:55")
 	})
 
 	test("shows custom message when exhausted", () => {

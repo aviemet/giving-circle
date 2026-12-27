@@ -327,12 +327,6 @@ export const urlParams = {
       "slug"
     ]
   },
-  "syncSlidesApiCirclePresentation": {
-    "params": [
-      "circle_slug",
-      "slug"
-    ]
-  },
   "apiCirclePresentations": {
     "params": [
       "circle_slug"
@@ -342,6 +336,12 @@ export const urlParams = {
     "params": [
       "circle_slug",
       "slug"
+    ]
+  },
+  "apiCircleThemeOrgMatches": {
+    "params": [
+      "circle_slug",
+      "theme_slug"
     ]
   },
   "apiCircleThemes": {
@@ -777,6 +777,13 @@ export const urlParams = {
     ]
   },
   "themePresentationAdminSettings": {
+    "params": [
+      "circle_slug",
+      "theme_slug",
+      "presentation_slug"
+    ]
+  },
+  "themePresentationTemplateUpdates": {
     "params": [
       "circle_slug",
       "theme_slug",

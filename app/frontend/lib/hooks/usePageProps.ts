@@ -24,8 +24,8 @@ export interface InitialInertiaShareProps extends Omit<PageProps, "errors" | "pa
 	params: Record<string, string>
 }
 
-export type UsePagePropsParams<T extends keyof UrlParams = keyof UrlParams> = InitialInertiaShareProps
-
+// The route name is not used at runtime. It is checked against the known routes and documents the page.
+// eslint-disable-next-line no-unused-vars
 export const usePageProps = <T extends keyof UrlParams = keyof UrlParams>(): InitialInertiaShareProps => {
 	return usePage<InitialInertiaShareProps>().props
 }

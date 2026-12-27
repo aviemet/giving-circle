@@ -12,7 +12,7 @@ describe("pages/Presentations/Show/index", () => {
 	test("renders presentation overview actions", () => {
 		const presentation = createPresentationsShow({ active: false })
 
-		render(<ShowPresentation presentation={ presentation } />)
+		render(<ShowPresentation presentation={ presentation } template_update_count={ 0 } />)
 
 		screen.getByRole("button", { name: /Start Presentation/ })
 		screen.getByRole("link", { name: "Slides" })

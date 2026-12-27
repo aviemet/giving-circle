@@ -8,6 +8,7 @@ import { useSlotProps } from "./formFieldUtils"
 
 export interface SubmitProps extends ButtonProps {
 	children: React.ReactNode
+	disabled?: boolean
 	cancelRoute?: string
 	ref?: React.Ref<HTMLButtonElement>
 }
@@ -15,6 +16,7 @@ export interface SubmitProps extends ButtonProps {
 export function Submit({
 	children,
 	cancelRoute,
+	disabled = false,
 	style,
 	ref,
 	...props
@@ -25,7 +27,7 @@ export function Submit({
 		<Flex gap="md" className={ clsx("submit") }>
 			<Button
 				type="submit"
-				disabled={ slotProps?.processing }
+				disabled={ disabled || slotProps?.processing }
 				style={ [{ flex: 1 }, style] }
 				ref={ ref }
 				{ ...props }

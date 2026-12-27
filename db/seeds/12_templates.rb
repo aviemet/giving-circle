@@ -131,5 +131,25 @@ if Rails.env.development?
         member_ui: Interactions::MemberUiPresets::PLEDGES,
       })
     end
+
+    template = circle.templates.find_by!(slug: "allocation-night")
+    if template.interaction_config_templates.empty?
+      template.update!(settings: { finalist_count: 5 })
+      template.replace_interaction_config_templates(
+        %w[finalist-vote allocation-round pledges].map { |slug|
+          circle.interaction_config_templates.find_by!(slug:)
+        },
+      )
+    end
+
+    # A second, smaller template that shares a message with the first.
+    unless circle.templates.exists?(slug: "quick-vote")
+      quick_vote = circle.templates.create!(name: "Quick Vote", settings: { finalist_count: 3 })
+      template.slides.where(title: ["Introduction", "All Orgs", "Finalist Orgs"]).find_each do |slide|
+        quick_vote.copy_slide(slide)
+      end
+      quick_vote.replace_interaction_config_templates([circle.interaction_config_templates.find_by!(slug: "org-vote")])
+      quick_vote.message_templates = [circle.message_templates.find_by!(slug: "interact-invitation")]
+    end
   end
 end

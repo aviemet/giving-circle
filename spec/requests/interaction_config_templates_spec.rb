@@ -140,6 +140,18 @@ RSpec.describe "InteractionConfigTemplates", type: :request do
   end
 
   describe "DELETE several" do
+    it "removes interactions that a template uses, keeping the template" do
+      circle = @admin.circles.first
+      used = create(:interaction_config_template, circle:)
+      template = create(:template, circle:)
+      template.replace_interaction_config_templates([used])
+
+      delete settings_interaction_templates_path(circle), params: { ids: [used.id] }
+
+      expect(InteractionConfigTemplate.exists?(used.id)).to be(false)
+      expect(template.reload.interaction_config_templates).to be_empty
+    end
+
     it "destroys only the selected records in this circle" do
       circle = @admin.circles.first
       selected = create_list(:interaction_config_template, 2, circle:)

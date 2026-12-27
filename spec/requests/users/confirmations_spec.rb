@@ -22,7 +22,7 @@ RSpec.describe "Users::Confirmations", type: :request do
     it "confirms a user with a valid token" do
       user = create(:user)
       raw_token = Devise.friendly_token
-      user.update_columns(
+      user.update!(
         confirmation_token: Devise.token_generator.digest(User, :confirmation_token, raw_token),
         confirmation_sent_at: Time.current,
         confirmed_at: nil,

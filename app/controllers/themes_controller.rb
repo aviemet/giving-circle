@@ -15,7 +15,7 @@ class ThemesController < ApplicationController
 
   # @route GET /:circle_slug/themes (circle_themes)
   def index
-    authorize themes
+    authorize Theme.new(circle:)
 
     paginated_themes = paginate(themes, :themes)
 
@@ -40,6 +40,7 @@ class ThemesController < ApplicationController
 
   # @route GET /:circle_slug/themes/:theme_slug/about (theme_about)
   def about
+    disable_menu_rendering
     authorize theme
 
     render inertia: "Themes/About", props: {
@@ -49,7 +50,7 @@ class ThemesController < ApplicationController
 
   # @route GET /:circle_slug/themes/new (new_circle_theme)
   def new
-    authorize Theme.new
+    authorize Theme.new(circle:)
 
     render inertia: "Themes/New", props: {
       theme: Theme.new.render(:form_data),
@@ -69,7 +70,7 @@ class ThemesController < ApplicationController
 
   # @route POST /:circle_slug/themes (circle_themes)
   def create
-    authorize Theme.new
+    authorize Theme.new(circle:)
 
     theme.circle = circle
 

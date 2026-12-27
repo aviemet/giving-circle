@@ -950,6 +950,7 @@
           "partial_submit": "Submit without allocating all funds",
           "partial_votes_submit": "Submit without using all votes",
           "pledge_amount": "Pledge amount",
+          "pledge_required": "Choose an organization and enter an amount to pledge.",
           "submit": "Submit",
           "toggle_keyboard": "Enter amount with keyboard",
           "toggle_slider": "Adjust amount with slider",
@@ -1341,13 +1342,8 @@
           "title": "Start presentation"
         },
         "startPresentation": "Start Presentation",
-        "syncFromTemplateModal": {
-          "body": "This removes all presentation slides and replaces them with slides from the template.",
-          "confirm": "Sync slides",
-          "title": "Sync from Presentation Template"
-        },
         "updateSourceTemplateModal": {
-          "body": "This replaces all slides in %{templateName}. Presentation-specific data is not copied.",
+          "body": "The slides, interactions, messages and finalist count in %{templateName} will match this presentation. Slides you deleted here are deleted there too. Other presentations are not changed.",
           "confirm": "Update template",
           "title": "Update source Presentation Template"
         }
@@ -1367,6 +1363,30 @@
         "preview": {
           "title": "Slide preview"
         }
+      },
+      "template_updates": {
+        "added": "New slide",
+        "apply_one": "Update 1 slide",
+        "apply_other": "Update %{count} slides",
+        "available": {
+          "body_one": "1 slide in the template was added or changed since you last checked.",
+          "body_other": "%{count} slides in the template were added or changed since you last checked.",
+          "review": "Review updates",
+          "title": "Template updates available"
+        },
+        "changed": "Changed in template",
+        "choose": "Update %{name}",
+        "current": "In this presentation",
+        "dismiss": "Keep my slides",
+        "edited": "You also edited this slide. Updating it replaces your changes.",
+        "empty": "Your slides are up to date with the template.",
+        "helper_text": "Choose which slides to update. Slides you added yourself are never changed.",
+        "incoming": "From the template",
+        "notices": {
+          "applied": "Slides are up to date with the template.",
+          "outdated": "The template changed while you were reviewing it. Please check the updates again."
+        },
+        "title": "Template updates"
       }
     },
     "settings": {
@@ -2115,7 +2135,7 @@
           "theme": "Theme",
           "title": "Create presentation from template"
         },
-        "helperText": "Reusable slide layouts for your circle. Create a presentation from a theme to use these at an event.",
+        "helperText": "Everything for a repeatable event, including slides, interactions, messages and the finalist count. Create a presentation from one to use it at an event.",
         "newTemplate": "New Template",
         "title": "Templates"
       },
@@ -2131,7 +2151,20 @@
         },
         "defaultTitle": "Template",
         "emptySlides": "No slides yet. Add one to start building this template.",
-        "settings": "Settings"
+        "event": {
+          "finalist_count": "Number of finalists",
+          "helper_text": "Copied into every presentation created from this template.",
+          "interactions": "Interactions",
+          "interactions_placeholder": "Add an interaction",
+          "manage_interactions": "Manage interaction templates",
+          "manage_messages": "Manage message templates",
+          "messages": "Messages",
+          "messages_placeholder": "Add a message",
+          "save": "Save event setup",
+          "title": "Event setup"
+        },
+        "settings": "Rename",
+        "slides": "Slides"
       }
     },
     "theme_memberships": {
@@ -2175,11 +2208,38 @@
         "confirm": "Remove",
         "title": "Remove %{name} from this theme?"
       },
+      "errors": {
+        "decision_needed": "Choose whether %{name} is the same organization",
+        "import_failed": "No organizations were imported.",
+        "import_row": "Row %{row}: %{errors}.",
+        "org_not_found": "The chosen organization is no longer in this circle"
+      },
       "form": {
+        "ask": "Ask",
         "create": "Create Org",
         "description": "Description",
         "name": "Name",
         "update": "Update Org"
+      },
+      "import_review": {
+        "back": "Back",
+        "check_failed": "The organizations could not be checked for matches. Nothing was imported.",
+        "columns": {
+          "decision": "What to do",
+          "history": "Past themes",
+          "name": "In your file"
+        },
+        "different": "A different organization",
+        "explanation": "These names already exist in this circle or appear more than once in your file. Matching an existing organization adds this theme to its history and keeps its current name and description.",
+        "import": "Import",
+        "in_this_theme": "Already in this theme",
+        "no_history": "Not in any theme yet",
+        "repeated": "Listed more than once in your file",
+        "row": "Row %{row}",
+        "same": "Same as %{name}",
+        "same_with_history": "Same as %{name} (%{history})",
+        "skip": "Do not import",
+        "title": "Are these the same organizations?"
       },
       "index": {
         "add_existing": "Add Existing Org To Theme",

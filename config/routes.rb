@@ -201,6 +201,8 @@ Rails.application.routes.draw do
           get "admin/messaging", to: "presentations/active#messaging", as: :admin_messaging
           get "admin/settings", to: "presentations/active#settings", as: :admin_settings
 
+          resources :template_updates, only: [:index, :create], controller: "presentations/template_updates"
+
           post "activate", to: "presentations#activate", as: :activate
           post "deactivate", to: "presentations#deactivate", as: :deactivate
           get "settings", to: "presentations#settings", as: :settings

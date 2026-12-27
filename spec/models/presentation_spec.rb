@@ -2,18 +2,19 @@
 #
 # Table name: presentations
 #
-#  id               :uuid             not null, primary key
-#  active           :boolean          default(FALSE), not null
-#  element_controls :jsonb            not null
-#  name             :string           not null
-#  settings         :jsonb
-#  slug             :string
-#  template_version :integer
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  active_slide_id  :uuid
-#  template_id      :uuid
-#  theme_id         :uuid             not null
+#  id                 :uuid             not null, primary key
+#  active             :boolean          default(FALSE), not null
+#  element_controls   :jsonb            not null
+#  name               :string           not null
+#  settings           :jsonb
+#  slug               :string
+#  template_synced_at :datetime
+#  template_version   :integer
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
+#  active_slide_id    :uuid
+#  template_id        :uuid
+#  theme_id           :uuid             not null
 #
 # Indexes
 #
@@ -104,7 +105,7 @@ RSpec.describe Presentation do
     end
   end
 
-  describe "#copy_template_slides" do
+  describe "#save_with_template_contents" do
     it "copies slide thumbnails from the template" do
       template = create(:template)
       slide = create(:slide, title: "Intro")
@@ -115,9 +116,9 @@ RSpec.describe Presentation do
       )
       template.slides << slide
       theme = create(:theme, circle: template.circle)
-      presentation = create(:presentation, theme:, template:)
+      presentation = build(:presentation, theme:, template:)
 
-      presentation.copy_template_slides
+      presentation.save_with_template_contents
 
       copied = presentation.slides.find_by!(title: "Intro")
       expect(copied.thumbnail).to be_attached

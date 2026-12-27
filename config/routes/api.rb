@@ -43,13 +43,11 @@ namespace :api do
           get :preview_recipients
         end
       end
-
-      member do
-        patch :sync_slides
-      end
     end
 
-    resources :themes, param: :slug, only: [:create, :update]
+    resources :themes, param: :slug, only: [:create, :update] do
+      resources :org_matches, only: [:create], controller: "themes/org_matches"
+    end
   end
 
   resources :searches, only: [:index]

@@ -80,6 +80,16 @@ class Presentation::Interaction < ApplicationRecord
     name_changed? || super
   end
 
+  def self.copy_from_template!(presentation:, config_template:)
+    create!(
+      presentation:,
+      name: config_template.name,
+      config: config_template.config.deep_dup,
+      member_ui: config_template.member_ui.deep_dup,
+      interaction_ui_template: config_template.interaction_ui_template || InteractionUiTemplate.order(:name).first,
+    )
+  end
+
   def open_responses!
     transaction do
       presentation.interactions.where.not(id: id).where(accepting_responses: true).update_all(accepting_responses: false) # rubocop:disable Rails/SkipsModelValidations

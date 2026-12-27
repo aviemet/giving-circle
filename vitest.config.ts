@@ -1,9 +1,9 @@
 import path from "path"
 
 import react from "@vitejs/plugin-react"
-import { defineConfig, type Plugin } from "vitest/config"
+import { configDefaults, defineConfig, type Plugin } from "vitest/config"
 
-const frontendRoot = path.resolve(__dirname, "app", "frontend")
+const frontendRoot = path.resolve(import.meta.dirname, "app", "frontend")
 
 function stubLinariaCssModules(): Plugin {
 	return {
@@ -63,6 +63,8 @@ export default defineConfig({
 		fileParallelism: true,
 		globals: true,
 		environment: "jsdom",
+		// These run in Chromium through vitest.browser.config.ts.
+		exclude: [...configDefaults.exclude, "**/*.browser.test.{ts,tsx}"],
 		execArgv: ["--no-webstorage"],
 		pool: "forks",
 		teardownTimeout: 2000,
@@ -94,7 +96,7 @@ export default defineConfig({
 				"lib/routes/Routes.js",
 			],
 			reporter: ["text-summary", "json-summary", "lcov", "html"],
-			reportsDirectory: path.resolve(__dirname, "coverage", "frontend"),
+			reportsDirectory: path.resolve(import.meta.dirname, "coverage", "frontend"),
 		},
 		setupFiles: ["tests/helpers/mockServer.ts"],
 	},

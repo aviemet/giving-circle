@@ -1,10 +1,10 @@
 import { Link } from "@inertiajs/react"
+import clsx from "clsx"
 
 import { Badge, Card, Group, Stack, Text } from "@/components"
 import { Routes } from "@/lib"
 
 import * as classes from "../Cards.css"
-import clsx from "clsx"
 
 interface PresentationCardProps {
 	presentation: Schema.ThemesPresentationsSummary

@@ -28,6 +28,7 @@ export {
 	AppShell, type AppShellProps,
 	Avatar, type AvatarProps,
 	Badge, type BadgeProps,
+	Alert, type AlertProps,
 	Box, type BoxProps,
 	Card, type CardProps,
 	Center, type CenterProps,

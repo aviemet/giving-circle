@@ -11,8 +11,11 @@ RSpec.describe ActivePresentation::RefreshJob do
     ActivePresentation::Cache.write_if_changed(presentation.id, { interactions: [] })
     ActivePresentation::Cache.schedule_refresh(presentation.id)
     allow(ActivePresentation::Cache).to receive(:within_debounce_window?).and_return(false)
+    allow(ActivePresentationChannel).to receive(:broadcast_state)
 
-    expect(ActivePresentationChannel).to receive(:broadcast_state).with(
+    described_class.perform_now(presentation.id)
+
+    expect(ActivePresentationChannel).to have_received(:broadcast_state).with(
       presentation,
       hash_including(
         interactions: [
@@ -24,8 +27,6 @@ RSpec.describe ActivePresentation::RefreshJob do
         ],
       ),
     )
-
-    described_class.perform_now(presentation.id)
   end
 
   it "does not broadcast when the snapshot is unchanged" do
@@ -35,10 +36,11 @@ RSpec.describe ActivePresentation::RefreshJob do
     ActivePresentation::Cache.write_if_changed(presentation.id, snapshot)
     ActivePresentation::Cache.schedule_refresh(presentation.id)
     allow(ActivePresentation::Cache).to receive(:within_debounce_window?).and_return(false)
-
-    expect(ActivePresentationChannel).not_to receive(:broadcast_state)
+    allow(ActivePresentationChannel).to receive(:broadcast_state)
 
     described_class.perform_now(presentation.id)
+
+    expect(ActivePresentationChannel).not_to have_received(:broadcast_state)
   end
 
   it "reschedules when still inside the debounce window" do

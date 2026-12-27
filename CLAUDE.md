@@ -5,7 +5,7 @@ Rails + Inertia + React (Mantine) app for running giving circles: Circles have T
 This file is read by both Claude Code and Cursor. Shared project docs live in `.project/`:
 
 - `.project/architecture.md`: domain invariants and gotchas (Visual Editor/Puck, forms, serializers, tooling). Read it before any non-trivial work.
-- `.project/goals.md`: product intent that has not shipped yet. Read it when planning or designing a feature.
+- `.project/goals.md`: checklist of shipped and upcoming product goals. Read it when planning or designing a feature.
 
 File-type conventions live in `.cursor/rules/` and load automatically for matching files.
 
@@ -20,7 +20,7 @@ These project rules override generic language habits. Do not invent alternate "c
 - Rails tests: `bundle exec rspec <paths>`
 - Regenerate all generated code (needs the database): `bundle exec rails prepare`
 
-`yarn verify` autofixes the whole repo (`eslint --fix`, `rubocop -A`). Prefer linting only the files you touched. `yarn test` is watch mode; use `yarn test:once` for the full suite.
+`yarn verify` lints, autofixes, and type checks the whole repo (`eslint --fix`, `tsc`, `rubocop -A`); it does not run tests. Lint single files while working, but finish with the full run described in "Testing and honesty". `yarn test` is watch mode; use `yarn test:once` for the full suite.
 
 ## Generated files: never edit by hand
 
@@ -33,14 +33,17 @@ These project rules override generic language habits. Do not invent alternate "c
 
 ## Working style
 
-- The primary goal is human-readable code. Work only on the task at hand, and limit the response to it.
+- The primary goal is human-readable code. Work only on the task at hand, and limit the response to it. Getting the final checks clean is always part of the task.
 - Use only ASCII punctuation in code, comments, docs, and commit messages: straight quotes, hyphens, no em-dashes.
 - When a design choice has several valid options, settle the contract first (naming, source of truth, fallbacks), write it down in one place, apply it everywhere, and do not change it mid-task without saying so.
 - Fix the root cause at the source of truth, not the last UI layer that looks wrong. Label temporary mitigations and say what remains.
 
 ## Testing and honesty
 
-- Every behavior change needs new or updated tests. Run them and the related ones, and fix failures before finishing.
+- Every behavior change needs new or updated tests. Run them and the related ones as you work.
+- Finish every code change with a clean repo. After the last edit, run `yarn verify`, `bundle exec rspec`, `yarn test:once`, and `yarn test:browser --run`. If a fix changes code, run them again.
+- Fix every failure, error, and warning those commands report, including ones that were there before your task. Never finish by listing them as old, unrelated, or left alone.
+- Fix the cause. Do not skip tests, weaken assertions, or disable lint rules to get a clean run. If a fix needs a decision from the user, ask about it; the work is not done until it is resolved.
 - Do not claim what you did not verify. Prove behavior where the user experiences it: unit tests do not prove the UI works in a browser. Say "I have not verified X" instead of implying success, and never report a check you did not run.
 - If the user says something is broken, reproduce it before arguing from tests or theory.
 - "Done" means every acceptance criterion is met, including persistence, reload, and empty states. If only part is fixed, say exactly what still fails.
@@ -64,7 +67,7 @@ Never record bug-fix history, file paths, component splits, helper/type/field na
 
 ### `.project/goals.md`
 
-Unshipped product intent. Update it when a goal is adopted, narrowed, or reprioritized. Remove a goal once it ships.
+Checklist of product goals. Update it when a goal is adopted, narrowed, or reprioritized. Goals are grouped by feature, with **Now** and **Next** labels for priority. When a goal fully ships, check it off, remove its label, and keep it with its feature; if only part ships, split it.
 
 ### Rules
 

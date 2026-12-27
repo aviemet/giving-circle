@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react"
 import { playwright } from "@vitest/browser-playwright"
 import { defineConfig } from "vitest/config"
 
-const frontendRoot = path.resolve(__dirname, "app", "frontend")
+const frontendRoot = path.resolve(import.meta.dirname, "app", "frontend")
 
 const browserHeaded = ["1", "true", "yes"].includes(
 	String(process.env.BROWSER_HEADED ?? "").toLowerCase(),
@@ -25,6 +25,12 @@ export default defineConfig({
 		fs: {
 			strict: false,
 		},
+	},
+	// Finds every dependency before the tests start. Finding one later reloads the page and fails the test.
+	optimizeDeps: {
+		entries: ["tests/**/*.browser.test.{ts,tsx}", "tests/helpers/browserSetup.ts"],
+		// The scan misses this one.
+		include: ["@linaria/core"],
 	},
 	css: { devSourcemap: false },
 	test: {

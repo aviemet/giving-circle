@@ -5,6 +5,7 @@
 #  id              :uuid             not null, primary key
 #  data            :jsonb
 #  slug            :string
+#  source_digest   :string
 #  title           :string
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
@@ -25,7 +26,7 @@ class Slide < ApplicationRecord
   extend FriendlyId
   friendly_id :title, use: [:history, :scoped], scope: :deck_key
 
-  before_update :increment_template_version
+  after_update :increment_template_version, if: :saved_change_to_content?
 
   def should_generate_new_friendly_id?
     title_changed? || super
@@ -59,6 +60,18 @@ class Slide < ApplicationRecord
     "#{parent.class.name}:#{parent.id}"
   end
 
+  # Identifies what the slide shows, whatever the key order of its data.
+  def content_digest
+    Digest::SHA256.hexdigest([title, sort_keys(data)].to_json)
+  end
+
+  def replace_content_with(source, **attributes)
+    transaction do
+      update!(title: source.title, data: source.data.deep_dup, **attributes)
+      source.thumbnail.attached? ? copy_thumbnail_from(source) : thumbnail.detach
+    end
+  end
+
   def copy_thumbnail_from(source)
     return unless source.thumbnail.attached?
 
@@ -82,10 +95,18 @@ class Slide < ApplicationRecord
   end
 
   def increment_template_version
-    return if template.nil?
+    template&.increment!(:version) # rubocop:disable Rails/SkipsModelValidations
+  end
 
-    template.version = template.version.nil? ? 0 : template.version + 1
+  def saved_change_to_content?
+    saved_change_to_title? || saved_change_to_data?
+  end
 
-    template.save
+  def sort_keys(value)
+    case value
+    when Hash then value.sort.to_h { |key, nested| [key, sort_keys(nested)] }
+    when Array then value.map { |nested| sort_keys(nested) }
+    else value
+    end
   end
 end

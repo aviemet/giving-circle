@@ -12,7 +12,7 @@ class OrgsController < ApplicationController
 
   # @route GET /:circle_slug/orgs (circle_orgs)
   def index
-    authorize orgs
+    authorize Org.new(circle:)
 
     paginated_orgs = paginate(orgs, :orgs)
 
@@ -37,6 +37,7 @@ class OrgsController < ApplicationController
 
   # @route GET /:circle_slug/orgs/:slug/about (about_org)
   def about
+    disable_menu_rendering
     authorize org
 
     render inertia: "Orgs/About", props: {
@@ -48,7 +49,7 @@ class OrgsController < ApplicationController
 
   # @route GET /:circle_slug/orgs/new (new_circle_org)
   def new
-    authorize Org.new
+    authorize Org.new(circle:)
 
     render inertia: "Orgs/New", props: {
       org: Org.new.render(:form_data),
@@ -66,7 +67,7 @@ class OrgsController < ApplicationController
 
   # @route POST /:circle_slug/orgs (circle_orgs)
   def create
-    authorize Org.new
+    authorize Org.new(circle:)
 
     org.circle = circle
 

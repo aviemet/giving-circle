@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next"
 import { Badge, Box, Button, Divider, Menu } from "@/components"
 import { createContext } from "@/lib/hooks"
 
+import { ArrowLeftSquareIcon, DownArrowIcon, SaveIcon } from "../../../Icons"
 import { EDITOR_SAVE_STATUS, type EditorSaveStatus, type PuckSlideData } from "../EditorSave/editorPersistence"
 import { useEditorPuck } from "../useEditorPuck"
-import { ArrowLeftSquareIcon, DownArrowIcon, SaveIcon } from "../../../Icons"
 
 const [useVisualEditorUi, VisualEditorUiProvider] = createContext<{
 	saveStatus: EditorSaveStatus

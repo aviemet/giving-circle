@@ -204,9 +204,9 @@ RSpec.describe PresentationValues::Aggregator do
         "outputs" => [],
       },
     )
-    interaction.update_column(
-      :config,
-      {
+    allow(Interactions::ConfigValidator).to receive(:validate)
+    interaction.update!(
+      config: {
         "fields" => [
           { "key" => "note", "type" => "text", "label" => "Note" },
         ],
@@ -248,16 +248,12 @@ RSpec.describe PresentationValues::Aggregator do
         ],
       },
     )
-    response_record = build(
+    allow(Interactions::ResponseDataValidator).to receive(:validate)
+    create(
       :presentation_interaction_response,
       presentation_interaction: interaction,
       membership: membership,
-      response_data: {},
-    )
-    response_record.save!(validate: false)
-    response_record.update_column(
-      :response_data,
-      {
+      response_data: {
         "allocations" => [
           { "org_id" => org.id, "amount_cents" => 500 },
         ],

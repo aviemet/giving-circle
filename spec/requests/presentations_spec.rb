@@ -92,6 +92,29 @@ RSpec.describe "/presentations", type: :request do
         expect(presentation.slides.count).to eq(1)
         expect(presentation.slides.first.title).to eq("Template Slide")
       end
+
+      it "copies the interactions and messages of the template" do
+        theme = create(:theme, circle: @admin.circles.first)
+        template = create(:template, circle: theme.circle)
+        template.replace_interaction_config_templates([create(:interaction_config_template, circle: theme.circle, name: "Vote")])
+        template.message_templates = [create(:message_template, circle: theme.circle, name: "Invitation")]
+        presentation_attrs = attributes_for(:presentation).merge(template_id: template.id)
+
+        post theme_presentations_url(theme.circle, theme), params: { presentation: presentation_attrs }
+
+        presentation = Presentation.last
+        expect(presentation.interactions.map(&:name)).to eq(["Vote"])
+        expect(presentation.messages.map(&:name)).to eq(["Invitation"])
+      end
+
+      it "refuses a template from another circle" do
+        theme = create(:theme, circle: @admin.circles.first)
+        presentation_attrs = attributes_for(:presentation).merge(template_id: create(:template).id)
+
+        expect {
+          post theme_presentations_url(theme.circle, theme), params: { presentation: presentation_attrs }
+        }.not_to change(Presentation, :count)
+      end
     end
 
     context "with invalid parameters" do
@@ -310,7 +333,7 @@ RSpec.describe "/presentations", type: :request do
 
     it "alerts when update_source has no source template" do
       presentation = create(:presentation, theme: create(:theme, circle: @admin.circles.first))
-      presentation.update_column(:template_id, nil)
+      presentation.update!(template: nil)
 
       post theme_presentation_save_as_template_url(
         presentation.circle,

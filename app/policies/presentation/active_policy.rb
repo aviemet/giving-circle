@@ -11,7 +11,8 @@ class Presentation::ActivePolicy < ApplicationPolicy
     user.circles.include?(record.circle)
   end
 
+  # Memberships carry each member's funds, which are private.
   def public_memberships?
-    public_show?
+    circle_admin?
   end
 end

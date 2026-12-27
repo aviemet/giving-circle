@@ -25,7 +25,7 @@ class Presentations::InteractionResponsesController < ApplicationController
 
   # @route GET /:circle_slug/themes/:theme_slug/presentations/:presentation_slug/interactions/:interaction_slug/responses (theme_presentation_interaction_responses)
   def index
-    authorize presentation_interaction_responses, policy_class: Presentation::InteractionResponsePolicy
+    authorize Presentation::InteractionResponse.new(presentation_interaction:), policy_class: Presentation::InteractionResponsePolicy
 
     paginated_responses = paginate(presentation_interaction_responses, :presentation_interaction_responses)
 
@@ -50,7 +50,7 @@ class Presentations::InteractionResponsesController < ApplicationController
 
   # @route GET /:circle_slug/themes/:theme_slug/presentations/:presentation_slug/interactions/:interaction_slug/responses/new (new_theme_presentation_interaction_response)
   def new
-    authorize Presentation::InteractionResponse.new, policy_class: Presentation::InteractionResponsePolicy
+    authorize Presentation::InteractionResponse.new(presentation_interaction:), policy_class: Presentation::InteractionResponsePolicy
     response = presentation_interaction.interaction_responses.build
     render inertia: "Presentations/InteractionResponses/New", props: {
       presentation_interaction: -> { presentation_interaction.render(:show) },
@@ -69,7 +69,7 @@ class Presentations::InteractionResponsesController < ApplicationController
 
   # @route POST /:circle_slug/themes/:theme_slug/presentations/:presentation_slug/interactions/:interaction_slug/responses (theme_presentation_interaction_responses)
   def create
-    authorize Presentation::InteractionResponse.new, policy_class: Presentation::InteractionResponsePolicy
+    authorize Presentation::InteractionResponse.new(presentation_interaction:), policy_class: Presentation::InteractionResponsePolicy
 
     response = presentation_interaction.interaction_responses.build(presentation_interaction_response_params)
 

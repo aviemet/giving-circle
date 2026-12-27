@@ -11,18 +11,6 @@ class Api::PresentationsController < Api::ApiController
 
   strong_params :presentation, permit: [:name, :theme_id]
 
-  # @route PATCH /api/circles/:circle_slug/presentations/:slug/sync_slides (sync_slides_api_circle_presentation)
-  def sync_slides
-    authorize presentation, :update?
-
-    if presentation.sync_template_slides
-      ActivePresentation::Cache.schedule_refresh(presentation.id)
-      render json: {}, status: :ok
-    else
-      render json: { error: "Failed to sync slides" }, status: :unprocessable_content
-    end
-  end
-
   # @route POST /api/circles/:circle_slug/presentations (api_circle_presentations)
   def create
   end

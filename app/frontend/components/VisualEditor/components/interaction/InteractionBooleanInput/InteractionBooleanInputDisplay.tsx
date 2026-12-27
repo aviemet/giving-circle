@@ -1,7 +1,7 @@
 import { clsx } from "clsx"
 
 import { Text } from "@/components"
-import { Checkbox } from "@/components/Inputs"
+import { Checkbox, HiddenInput } from "@/components/Inputs"
 import { useOptionalMemberInteractionFormContext } from "@/features/presentation/interactions/form"
 
 import { type InteractionBooleanInputComponentProps } from "./InteractionBooleanInput"
@@ -19,13 +19,19 @@ export function InteractionBooleanInputDisplay({ fieldKey, label }: InteractionB
 	const checked = context.getBooleanValue(fieldKey)
 
 	return (
-		<Checkbox
-			label={ label }
-			checked={ checked }
-			onChange={ (event) => {
-				context.setBooleanValue(fieldKey, event.currentTarget.checked)
-			} }
-			name={ `presentation_interaction_response.response_data.${fieldKey}` }
-		/>
+		<>
+			<Checkbox
+				label={ label }
+				checked={ checked }
+				onChange={ (event) => {
+					context.setBooleanValue(fieldKey, event.currentTarget.checked)
+				} }
+			/>
+			{ /* A checkbox sends nothing when unticked, but the server needs an answer either way. */ }
+			<HiddenInput
+				name={ `presentation_interaction_response.response_data.${fieldKey}` }
+				value={ String(checked) }
+			/>
+		</>
 	)
 }

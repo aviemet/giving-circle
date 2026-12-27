@@ -8,6 +8,7 @@ import {
 	createAllocationMemberUi,
 	createCirclePersisted,
 	createFinalistVoteMemberUi,
+	createPledgesMemberUi,
 	createPresentationOrgPersisted,
 	createPresentationPresentation,
 } from "@/tests/helpers/fixtures"
@@ -37,6 +38,7 @@ describe("features/presentation/interactions", () => {
 			<MemberInteractForm
 				circleSlug="circle-1"
 				presentationSlug="presentation-1"
+				submissionId="submission-1"
 				circle={ circle }
 				presentation={ presentation }
 				availableFunds={ { amount: 100, cents: 10_000, currency_iso: "USD" } }
@@ -82,6 +84,7 @@ describe("features/presentation/interactions", () => {
 			<MemberInteractForm
 				circleSlug="circle-1"
 				presentationSlug="presentation-1"
+				submissionId="submission-1"
 				circle={ circle }
 				presentation={ presentation }
 				availableFunds={ { amount: 100, cents: 10_000, currency_iso: "USD" } }
@@ -129,6 +132,7 @@ describe("features/presentation/interactions", () => {
 			<MemberInteractForm
 				circleSlug="circle-1"
 				presentationSlug="presentation-1"
+				submissionId="submission-1"
 				circle={ circle }
 				presentation={ presentation }
 				availableFunds={ null }
@@ -174,6 +178,7 @@ describe("features/presentation/interactions", () => {
 			<MemberInteractForm
 				circleSlug="circle-1"
 				presentationSlug="presentation-1"
+				submissionId="submission-1"
 				circle={ circle }
 				presentation={ presentation }
 				availableFunds={ null }
@@ -217,6 +222,7 @@ describe("features/presentation/interactions", () => {
 			<MemberInteractForm
 				circleSlug="circle-1"
 				presentationSlug="presentation-1"
+				submissionId="submission-1"
 				circle={ circle }
 				presentation={ presentation }
 				availableFunds={ null }
@@ -251,6 +257,7 @@ describe("features/presentation/interactions", () => {
 			<MemberInteractForm
 				circleSlug="circle-1"
 				presentationSlug="presentation-1"
+				submissionId="submission-1"
 				circle={ circle }
 				presentation={ presentation }
 				availableFunds={ { amount: 100, cents: 10_000, currency_iso: "USD" } }
@@ -296,6 +303,7 @@ describe("features/presentation/interactions", () => {
 			<MemberInteractForm
 				circleSlug="circle-1"
 				presentationSlug="presentation-1"
+				submissionId="submission-1"
 				circle={ circle }
 				presentation={ presentation }
 				availableFunds={ { amount: 100, cents: 10_000, currency_iso: "USD" } }
@@ -334,6 +342,7 @@ describe("features/presentation/interactions", () => {
 			<MemberInteractForm
 				circleSlug="circle-1"
 				presentationSlug="presentation-1"
+				submissionId="submission-1"
 				circle={ circle }
 				presentation={ presentation }
 				availableFunds={ null }
@@ -383,6 +392,7 @@ describe("features/presentation/interactions", () => {
 			<MemberInteractForm
 				circleSlug="circle-1"
 				presentationSlug="presentation-1"
+				submissionId="submission-1"
 				circle={ circle }
 				presentation={ presentation }
 				availableFunds={ null }
@@ -421,5 +431,48 @@ describe("features/presentation/interactions", () => {
 		)
 
 		expect(screen.getByRole("button", { name: /update vote/i })).toBeEnabled()
+	})
+
+	test("a pledge can only be submitted with an organization and an amount", async () => {
+		const user = userEvent.setup()
+		const org = createPresentationOrgPersisted({ id: "org-1", name: "Org One", slug: "org-one" })
+
+		render(
+			<MemberInteractForm
+				circleSlug="circle-1"
+				presentationSlug="presentation-1"
+				submissionId="submission-1"
+				circle={ circle }
+				presentation={ presentation }
+				availableFunds={ null }
+				availableVotes={ null }
+				activeInteraction={ {
+					id: "interaction-3",
+					name: "Pledges",
+					slug: "pledges",
+					accepting_responses: true,
+					interaction_ui_template: { id: "ui-3", slug: "pledges", name: "Pledges" },
+					config: {
+						fields: [{ key: "pledges", type: "org_money_map", label: "Pledge to organizations" }],
+						outputs: [{ metric: "pledge_totals", source_field: "pledges", reducer: "sum_by_org" }],
+					},
+					context: { presentation_orgs: [org] },
+					member_ui: createPledgesMemberUi(),
+				} }
+			/>,
+		)
+
+		const submit = screen.getByRole("button", { name: /finalize vote/i })
+		const orgCard = screen.getByRole("button", { name: "Org One" })
+		expect(submit).toBeDisabled()
+
+		await user.type(screen.getByLabelText("Pledge amount"), "25")
+		expect(submit).toBeDisabled()
+
+		await user.click(orgCard)
+		expect(submit).toBeEnabled()
+
+		await user.click(orgCard)
+		expect(submit).toBeDisabled()
 	})
 })

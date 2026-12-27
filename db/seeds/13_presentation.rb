@@ -1,58 +1,93 @@
+# Three presentations, one for each stage worth testing:
+#   Practice Night   - its template has changed since, so template updates are waiting for review
+#   Allocation Night - up to date and ready to start
+#   Live Night       - running, with votes and allocations in and pledges open
 if Rails.env.development?
   circle = Circle.find_by!(slug: "battery-powered")
-  user = User.find_by(email: "aviemet@gmail.com")
-  template = circle.templates.first!
+  template = circle.templates.find_by!(slug: "allocation-night")
   theme = circle.themes.first
 
-  Circle.transaction do
-    if theme.presentations.empty?
-      presentation = template.create_presentation("Allocation Night", theme)
-      presentation.settings = {
-        question: Faker::ChuckNorris.fact,
-        matched_funds_multiplier: 2,
-        finalist_count: 5,
-      }
-      presentation.save!
+  # Must come first, because it changes the template that the others are created from.
+  Presentation.transaction do
+    unless theme.presentations.exists?(name: "Practice Night")
+      practice = template.create_presentation("Practice Night", theme)
+
+      # Changed in both places, so the update must be chosen by hand.
+      practice.slides.find_by!(title: "Results").update!(title: "Our Results")
+      practice.copy_slide(practice.slides.first, title: "Only in this presentation")
+
+      template.slides.find_by!(title: "Results").update!(title: "Final Results")
+      template.slides.find_by!(title: "Timer").update!(title: "Discussion Timer")
+      template.copy_slide(template.slides.first, title: "Thank You")
     end
+  end
 
-    presentation = theme.presentations.first
+  live_settings = {
+    question: Faker::ChuckNorris.fact,
+    matched_funds_multiplier: 2,
+  }
 
-    if presentation.memberships.empty?
-      presentation.memberships << circle.memberships
+  Presentation.transaction do
+    unless theme.presentations.exists?(name: "Allocation Night")
+      template.create_presentation("Allocation Night", theme).update!(settings: live_settings)
     end
+  end
 
-    if user&.person_id.present?
-      admin_membership = circle.memberships.find_by(person_id: user.person_id)
-      if admin_membership.present? && !presentation.memberships.exists?(admin_membership.id)
-        presentation.memberships << admin_membership
+  unless theme.presentations.exists?(name: "Live Night")
+    live = nil
+
+    # Inactive until the responses are committed, so that they do not each schedule a cache refresh.
+    Presentation.transaction do
+      live = template.create_presentation("Live Night", theme)
+      live.update!(settings: live_settings)
+      live.interactions.find_each(&:sync_interaction_memberships!)
+
+      random = Random.new(42)
+      orgs = live.orgs.to_a
+      # The people who can sign in have not answered yet, so they can be used to test the member screens.
+      responders = live.memberships.where.not(person_id: User.select(:person_id)).order(:number).to_a.first(35)
+
+      # Splits a whole number between some organizations.
+      split = lambda do |total, choices|
+        cuts = Array.new(choices.size - 1) { random.rand(0..total) }.sort
+        parts = [0, *cuts, total].each_cons(2).map { |from, to| to - from }
+        choices.zip(parts).map { |org, part| { org_id: org.id, amount_cents: part } }
       end
-    end
 
-    if presentation.orgs.empty?
-      presentation.orgs << theme.orgs
-    end
-
-    if presentation.interactions.empty?
-      %w[allocation-round finalist-vote pledges].each do |config_slug|
-        config_template = circle.interaction_config_templates.find_by!(slug: config_slug)
-        interaction = presentation.interactions.create!({
-          slug: config_slug,
-          name: config_template.name,
-          member_ui: config_template.member_ui.deep_dup,
-          trigger_type: :manual,
-          trigger_conditions: {},
-          results: {},
-          interaction_ui_template: config_template.interaction_ui_template,
-        })
-        interaction.sync_interaction_memberships!
+      vote = live.interactions.find_by!(name: "Finalist vote")
+      responders.each do |membership|
+        total = vote.available_votes_for(membership)
+        vote.interaction_responses.create!(
+          membership:,
+          response_data: { votes: split.call(total, orgs.sample(4, random:)) },
+        )
       end
+
+      snapshot = PresentationValues::Aggregator.call(live)
+      finalists = orgs.select { |org| snapshot[:finalist_org_ids].include?(org.id) }
+
+      allocation = live.interactions.find_by!(name: "Allocation round")
+      responders.each do |membership|
+        allocation.interaction_responses.create!(
+          membership:,
+          response_data: { allocations: split.call(live.available_funds_for(membership).cents, finalists) },
+        )
+      end
+
+      pledges = live.interactions.find_by!(name: "Pledges")
+      responders.first(6).each_with_index do |membership, index|
+        pledges.interaction_responses.create!(
+          membership:,
+          response_data: {
+            pledges: [{ org_id: finalists[index % finalists.size].id, amount_cents: 25_000 * (index + 1) }],
+            anonymous: index.even?,
+          },
+        )
+      end
+
+      pledges.open_responses!
     end
 
-    presentation.presentations_memberships.includes(:membership).find_each do |presentations_membership|
-      presentations_membership.update!(
-        funds_cents: presentations_membership.membership.funds_cents,
-        funds_currency: presentations_membership.membership.funds_currency,
-      )
-    end
+    live.update!(active: true, active_slide: live.slides.find_by!(title: "Allocation"))
   end
 end

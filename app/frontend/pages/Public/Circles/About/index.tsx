@@ -1,7 +1,7 @@
 import { withLayout } from "@/lib"
 
 interface AboutCircleProps {
-	circle: Schema.CirclesShow
+	circle: Schema.CirclesPersisted
 }
 
 // @path: /:circle_slug/about

@@ -10,7 +10,7 @@ class Api::Presentations::SlidesController < Api::ApiController
 
   # @route POST /api/circles/:circle_slug/presentations/:presentation_slug/slides (api_circle_presentation_slides)
   def create
-    authorize Slide.new, policy_class: slide_policy
+    authorize Slide.new(presentation:), policy_class: slide_policy
 
     slide.presentation = presentation
 

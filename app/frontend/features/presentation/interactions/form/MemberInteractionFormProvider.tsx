@@ -119,7 +119,9 @@ export function MemberInteractionFormProvider({
 	}, [])
 
 	const getBooleanValue = useCallback((fieldKey: string) => {
-		return fieldValues[fieldKey] === true
+		const value = fieldValues[fieldKey]
+		// Saved answers hold the text that the form submitted.
+		return value === true || value === "true"
 	}, [fieldValues])
 
 	const setBooleanValue = useCallback((fieldKey: string, value: boolean) => {

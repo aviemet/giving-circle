@@ -30,11 +30,11 @@ class CirclesController < ApplicationController
 
   # @route GET /:circle_slug/about (about_circle)
   def about
+    disable_menu_rendering
     authorize circle
 
     render inertia: "Public/Circles/About", props: {
-      circle: -> { circle.render(:show) },
-      themes: -> { circle.themes.render(:index) }
+      circle: -> { circle.render(:persisted) },
     }
   end
 

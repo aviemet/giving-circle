@@ -37,13 +37,15 @@ RSpec.describe "Templates::Slides", type: :request do
     it "redirects with errors when save fails" do
       circle = @admin.circles.first
       template = create(:template, circle:)
-      allow_any_instance_of(Slide).to receive(:save) do |record|
-        record.slug = "failed-slide"
-        false
+      allow(Slide).to receive(:new).and_wrap_original do |method, *arguments, **keywords, &block|
+        record = method.call(*arguments, **keywords, &block)
+        allow(record).to receive(:save) do
+          record.slug = "failed-slide"
+          false
+        end
+        record.errors.add(:title, "invalid")
+        record
       end
-      errors = ActiveModel::Errors.new(Slide.new)
-      errors.add(:title, "invalid")
-      allow_any_instance_of(Slide).to receive(:errors).and_return(errors)
 
       post settings_templates_create_slide_path(circle, template), params: {
         slide: { title: "Deck slide", data: {} },

@@ -21,7 +21,7 @@ en:
         submit: Create presentation
         theme: Theme
         title: Create presentation from template
-      helperText: Reusable slide layouts for your circle. Create a presentation from a theme to use these at an event.
+      helperText: Everything for a repeatable event, including slides, interactions, messages and the finalist count. Create a presentation from one to use it at an event.
       newTemplate: New Template
       title: Templates
     notices:
@@ -34,4 +34,16 @@ en:
         templates: Templates
       defaultTitle: Template
       emptySlides: No slides yet. Add one to start building this template.
-      settings: Settings
+      event:
+        finalist_count: Number of finalists
+        helper_text: Copied into every presentation created from this template.
+        interactions: Interactions
+        interactions_placeholder: Add an interaction
+        manage_interactions: Manage interaction templates
+        manage_messages: Manage message templates
+        messages: Messages
+        messages_placeholder: Add a message
+        save: Save event setup
+        title: Event setup
+      settings: Rename
+      slides: Slides

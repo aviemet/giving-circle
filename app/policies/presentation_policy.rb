@@ -50,18 +50,15 @@ class PresentationPolicy < ApplicationPolicy
   end
 
   def show?
-    true
+    circle_admin?
   end
 
+  # Anyone who can create a presentation can also turn one into a template.
   def save_as_template?
-    true
+    create? || circle_admin?
   end
 
-  private
-
-  def circle_admin?
-    return false unless user
-
-    user.has_role?(:super_admin) || user.has_role?(:admin, record.circle)
+  def update_from_template?
+    circle_admin?
   end
 end

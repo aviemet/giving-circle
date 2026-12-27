@@ -5,7 +5,7 @@ import { usePageProps } from "@/lib/hooks"
 
 
 interface EditOrgProps {
-	org: Schema.OrgsEdit
+	org: Schema.ThemesOrgsEdit
 }
 
 // @path: /:circle_slug/themes/:theme_slug/orgs/:slug/edit
@@ -20,7 +20,7 @@ const EditThemeOrg = ({ org }: EditOrgProps) => {
 			<Section>
 				<ThemeOrgForm
 					method="put"
-					to={ Routes.editThemeOrg(params.circle_slug, params.theme_slug, params.slug) }
+					to={ Routes.themeOrg(params.circle_slug, params.theme_slug, params.slug) }
 					org={ org }
 				/>
 			</Section>

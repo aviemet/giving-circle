@@ -42,7 +42,11 @@ RSpec.describe "Users::Registrations", type: :request do
     end
 
     it "signs up immediately when the user is active for authentication" do
-      allow_any_instance_of(User).to receive(:active_for_authentication?).and_return(true)
+      allow(User).to receive(:new).and_wrap_original do |method, *arguments, **keywords, &block|
+        record = method.call(*arguments, **keywords, &block)
+        allow(record).to receive(:active_for_authentication?).and_return(true)
+        record
+      end
 
       expect {
         post user_registration_path, params: {

@@ -1,11 +1,14 @@
 import { type MappingItem } from "@/domains/themeOrgs/ImportMapping"
 
+// Blank CSV cells are null, which String() would turn into the text "null".
+const toText = (value: string | number | null | undefined) => value === null || value === undefined ? "" : String(value)
+
 export const headingsMap: MappingItem[] = [
 	{
 		name: "name",
 		label: "Name",
 		forms: ["title", "org", "organization", "name", "org name", "organization name"],
-		type: String,
+		type: toText,
 	},
 	{
 		name: "ask",
@@ -17,6 +20,6 @@ export const headingsMap: MappingItem[] = [
 		name: "description",
 		label: "Description",
 		forms: ["description", "desc", "about", "details", "info", "project overview"],
-		type: String,
+		type: toText,
 	},
 ]

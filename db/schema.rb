@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_04_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_04_140100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -279,7 +279,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_04_140000) do
     t.uuid "membership_id", null: false
     t.uuid "presentation_interaction_id", null: false
     t.jsonb "response_data", default: {}, null: false
+    t.uuid "submission_id"
     t.datetime "updated_at", null: false
+    t.index ["membership_id", "submission_id"], name: "idx_pres_interaction_responses_on_membership_and_submission", unique: true
     t.index ["membership_id"], name: "index_presentation_interaction_responses_on_membership_id"
     t.index ["presentation_interaction_id", "membership_id"], name: "idx_pres_interaction_responses_on_interaction_and_membership"
     t.index ["presentation_interaction_id"], name: "idx_on_presentation_interaction_id_d5003055ab"
@@ -333,6 +335,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_04_140000) do
     t.jsonb "settings", default: {}
     t.string "slug"
     t.uuid "template_id"
+    t.datetime "template_synced_at"
     t.integer "template_version"
     t.uuid "theme_id", null: false
     t.datetime "updated_at", null: false
@@ -399,6 +402,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_04_140000) do
     t.datetime "created_at", null: false
     t.jsonb "data"
     t.string "slug"
+    t.string "source_digest"
     t.uuid "source_slide_id"
     t.string "title"
     t.datetime "updated_at", null: false
@@ -416,6 +420,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_04_140000) do
     t.integer "version", default: 0, null: false
     t.index ["circle_id"], name: "index_templates_on_circle_id"
     t.index ["slug"], name: "index_templates_on_slug", unique: true
+  end
+
+  create_table "templates_interaction_config_templates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.uuid "interaction_config_template_id", null: false
+    t.integer "order", null: false
+    t.uuid "template_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["interaction_config_template_id"], name: "index_templates_interaction_config_templates_on_config"
+    t.index ["template_id", "interaction_config_template_id"], name: "index_templates_interaction_config_templates_uniqueness", unique: true
+    t.index ["template_id"], name: "index_templates_interaction_config_templates_on_template_id"
   end
 
   create_table "templates_message_templates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -450,6 +465,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_04_140000) do
     t.uuid "theme_id", null: false
     t.datetime "updated_at", null: false
     t.index ["org_id"], name: "index_themes_orgs_on_org_id"
+    t.index ["theme_id", "org_id"], name: "index_themes_orgs_on_theme_id_and_org_id", unique: true
     t.index ["theme_id"], name: "index_themes_orgs_on_theme_id"
   end
 
@@ -546,6 +562,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_04_140000) do
   add_foreign_key "slide_parents", "slides"
   add_foreign_key "slides", "slides", column: "source_slide_id"
   add_foreign_key "templates", "circles"
+  add_foreign_key "templates_interaction_config_templates", "interaction_config_templates"
+  add_foreign_key "templates_interaction_config_templates", "templates"
   add_foreign_key "templates_message_templates", "message_templates"
   add_foreign_key "templates_message_templates", "templates"
   add_foreign_key "themes", "circles"

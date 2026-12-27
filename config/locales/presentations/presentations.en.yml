@@ -113,6 +113,7 @@ en:
         partial_submit: Submit without allocating all funds
         partial_votes_submit: Submit without using all votes
         pledge_amount: Pledge amount
+        pledge_required: Choose an organization and enter an amount to pledge.
         submit: Submit
         toggle_keyboard: Enter amount with keyboard
         toggle_slider: Adjust amount with slider
@@ -448,12 +449,8 @@ en:
         confirm: Start
         title: Start presentation
       startPresentation: Start Presentation
-      syncFromTemplateModal:
-        body: This removes all presentation slides and replaces them with slides from the template.
-        confirm: Sync slides
-        title: Sync from Presentation Template
       updateSourceTemplateModal:
-        body: This replaces all slides in %{templateName}. Presentation-specific data is not copied.
+        body: The slides, interactions, messages and finalist count in %{templateName} will match this presentation. Slides you deleted here are deleted there too. Other presentations are not changed.
         confirm: Update template
         title: Update source Presentation Template
     slides:
@@ -468,3 +465,24 @@ en:
         title: Slides
       preview:
         title: Slide preview
+    template_updates:
+      added: New slide
+      apply_one: Update 1 slide
+      apply_other: Update %{count} slides
+      available:
+        body_one: 1 slide in the template was added or changed since you last checked.
+        body_other: "%{count} slides in the template were added or changed since you last checked."
+        review: Review updates
+        title: Template updates available
+      changed: Changed in template
+      choose: Update %{name}
+      current: In this presentation
+      dismiss: Keep my slides
+      edited: You also edited this slide. Updating it replaces your changes.
+      empty: Your slides are up to date with the template.
+      helper_text: Choose which slides to update. Slides you added yourself are never changed.
+      incoming: From the template
+      notices:
+        applied: Slides are up to date with the template.
+        outdated: The template changed while you were reviewing it. Please check the updates again.
+      title: Template updates

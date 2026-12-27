@@ -1,4 +1,5 @@
 import { type Field } from "@puckeditor/core"
+import clsx from "clsx"
 
 import {
 	isTimerDisplayType,
@@ -8,7 +9,6 @@ import { i18n } from "@/lib/i18n"
 
 import * as classes from "./timerDisplayField.css"
 import { IconSegmented, PuckFieldLabel } from "../shared"
-import clsx from "clsx"
 
 function displayText(key: string) {
 	return i18n.t(`slides.editor.fields.timer_display.${key}`)

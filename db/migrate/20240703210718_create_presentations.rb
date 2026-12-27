@@ -6,6 +6,7 @@ class CreatePresentations < ActiveRecord::Migration[7.1]
       t.jsonb :settings, default: {}
       t.jsonb :element_controls, null: false, default: {}
       t.integer :template_version
+      t.datetime :template_synced_at
 
       t.references :active_slide, type: :uuid, foreign_key: { to_table: :slides }
       t.references :theme, type: :uuid, null: false, foreign_key: true

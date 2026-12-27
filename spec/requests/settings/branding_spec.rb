@@ -37,10 +37,12 @@ RSpec.describe "/settings/branding", type: :request do
 
     it "redirects with errors when circle save fails" do
       circle = @admin.circles.first
-      allow_any_instance_of(Circle).to receive(:save).and_return(false)
-      allow_any_instance_of(Circle).to receive(:errors).and_return(
-        ActiveModel::Errors.new(circle).tap { |errors| errors.add(:name, "invalid") },
-      )
+      allow(Circle).to receive(:allocate).and_wrap_original do |method|
+        record = method.call
+        allow(record).to receive(:save).and_return(false)
+        record.errors.add(:name, "invalid")
+        record
+      end
 
       patch settings_branding_path(circle_slug: circle.slug), params: { settings: { primary_color: "grape" } }
 

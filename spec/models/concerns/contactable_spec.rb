@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "Model Contactable concern" do
+RSpec.describe Contactable do
   it "defines contact associations when included" do
     stub_const("ContactablePersonRecord", Class.new(ApplicationRecord) do
       self.table_name = "people"

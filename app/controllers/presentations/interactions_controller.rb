@@ -23,7 +23,7 @@ class Presentations::InteractionsController < ApplicationController
 
   # @route GET /:circle_slug/themes/:theme_slug/presentations/:presentation_slug/interactions (theme_presentation_interactions)
   def index
-    authorize presentation_interactions, policy_class: Presentation::InteractionPolicy
+    authorize Presentation::Interaction.new(presentation:), policy_class: Presentation::InteractionPolicy
 
     paginated_presentation_interactions = paginate(presentation_interactions, :presentation_interactions)
 
@@ -46,7 +46,7 @@ class Presentations::InteractionsController < ApplicationController
 
   # @route GET /:circle_slug/themes/:theme_slug/presentations/:presentation_slug/interactions/new (new_theme_presentation_interaction)
   def new
-    authorize Presentation::Interaction.new, policy_class: Presentation::InteractionPolicy
+    authorize Presentation::Interaction.new(presentation:), policy_class: Presentation::InteractionPolicy
     interaction = presentation.interactions.build(
       config: Presentation::Interaction::BLANK_CONFIG.deep_dup,
     )
@@ -74,7 +74,7 @@ class Presentations::InteractionsController < ApplicationController
 
   # @route POST /:circle_slug/themes/:theme_slug/presentations/:presentation_slug/interactions (theme_presentation_interactions)
   def create
-    authorize Presentation::Interaction.new, policy_class: Presentation::InteractionPolicy
+    authorize Presentation::Interaction.new(presentation:), policy_class: Presentation::InteractionPolicy
     presentation_interaction.presentation = presentation
 
     if save_interaction_and_presentation_settings

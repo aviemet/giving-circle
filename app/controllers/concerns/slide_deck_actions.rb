@@ -11,7 +11,7 @@ module SlideDeckActions
   end
 
   def reorder
-    authorize Slide.new, :update?, policy_class: slide_policy
+    authorize Slide.new(deck.model_name.singular => deck), :update?, policy_class: slide_policy
 
     deck.reorder_slides(params.expect(slide_ids: []))
     render_changed_deck

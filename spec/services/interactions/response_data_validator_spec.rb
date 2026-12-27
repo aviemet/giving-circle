@@ -49,7 +49,7 @@ RSpec.describe Interactions::ResponseDataValidator do
 
   it "rejects when config fields are not an array" do
     interaction = create(:presentation_interaction)
-    interaction.update_column(:config, { "fields" => {}, "outputs" => [] })
+    interaction.config = { "fields" => {}, "outputs" => [] }
     membership = setup_membership(interaction)
     response = build_response(
       interaction: interaction,
@@ -272,15 +272,12 @@ RSpec.describe Interactions::ResponseDataValidator do
 
   it "rejects unknown field types" do
     interaction = create(:presentation_interaction)
-    interaction.update_column(
-      :config,
-      {
-        "fields" => [
-          { "key" => "weird", "type" => "not_a_type", "label" => "Weird" },
-        ],
-        "outputs" => [],
-      },
-    )
+    interaction.config = {
+      "fields" => [
+        { "key" => "weird", "type" => "not_a_type", "label" => "Weird" },
+      ],
+      "outputs" => [],
+    }
     membership = setup_membership(interaction)
     response = build_response(
       interaction: interaction,

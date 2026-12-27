@@ -3,7 +3,7 @@ class Presentations::MessagesController < ApplicationController
   historical_slug_redirect_values Presentation::Message, :slug
 
   expose :circle, id: -> { params[:circle_slug] }, find_by: :slug
-  expose :theme, id: -> { params[:theme_slug] }, find_by: :slug
+  expose :theme, id: -> { params[:theme_slug] }, scope: -> { circle.themes }, find_by: :slug
   expose :presentation, id: -> { params[:presentation_slug] }, scope: -> { theme.presentations }, find_by: :slug
 
   expose :presentation_messages, -> {

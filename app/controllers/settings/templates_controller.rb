@@ -11,7 +11,7 @@ module Admin
       find: ->(id, scope) { scope.friendly.find(id) },
     )
 
-    strong_params :template, permit: [:name, images: [], slides: [
+    strong_params :template, permit: [:name, settings: [:finalist_count], images: [], slides: [
       :slide_index, slide: [
         :id, :name, :order, :data
       ],
@@ -39,6 +39,12 @@ module Admin
       render inertia: "Templates/Show", props: {
         template: -> { template.render(:persisted) },
         slides: -> { template.slides.includes_associated.render(:deck) },
+        themes: -> { circle.themes.order(:name).includes(:circle).render(:index) },
+        finalist_count: -> { template.settings["finalist_count"]&.to_i || Presentation::Settings::FINALIST_COUNT_DEFAULT },
+        interaction_config_template_ids: -> { template.interaction_config_templates.map(&:id) },
+        message_template_ids: -> { template.message_templates.map(&:id) },
+        interaction_config_templates: -> { circle.interaction_config_templates.order(:name).render(:persisted) },
+        message_templates: -> { circle.message_templates.order(:name).render(:persisted) },
       }
     end
 
@@ -65,7 +71,8 @@ module Admin
     # @route PUT /settings/:circle_slug/templates/:slug (settings_template)
     def update
       if template.update(template_params)
-        redirect_to edit_settings_template_path(circle, template), notice: t("templates.notices.updated")
+        update_event_contents
+        redirect_to settings_template_path(circle, template), notice: t("templates.notices.updated")
       else
         redirect_to edit_settings_template_path(circle, template), inertia: { errors: template.errors }
       end
@@ -78,6 +85,22 @@ module Admin
       Template.transaction { doomed_templates.each(&:destroy!) }
 
       redirect_to settings_templates_path(circle), notice: t("templates.notices.destroyed")
+    end
+
+    private
+
+    # Only the lists that were sent are changed.
+    def update_event_contents
+      contents = params.permit(template: [interaction_config_template_ids: [], message_template_ids: []])[:template] || {}
+
+      if (ids = contents[:interaction_config_template_ids])
+        config_templates = circle.interaction_config_templates.where(id: ids).in_order_of(:id, ids)
+        template.replace_interaction_config_templates(config_templates)
+      end
+
+      if (ids = contents[:message_template_ids])
+        template.message_templates = circle.message_templates.where(id: ids)
+      end
     end
   end
 end

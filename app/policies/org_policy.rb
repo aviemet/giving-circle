@@ -3,7 +3,7 @@ class OrgPolicy < ApplicationPolicy
   end
 
   def import?
-    true
+    create?
   end
 
   def about?

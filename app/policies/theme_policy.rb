@@ -8,13 +8,12 @@ class ThemePolicy < ApplicationPolicy
     true
   end
 
-  def update?
-    return false unless user
-
-    user.has_role?(:super_admin) ||
-      user.has_role?(:admin, record.circle) ||
-      THEME_EDIT_ROLES.any? { |role| user.has_role?(role, record) }
+  def show?
+    update?
   end
 
+  def update?
+    circle_admin? || (user.present? && THEME_EDIT_ROLES.any? { |role| user.has_role?(role, record) })
+  end
   alias edit? update?
 end

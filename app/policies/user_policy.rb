@@ -3,10 +3,16 @@ class UserPolicy < ApplicationPolicy
   end
 
   def update_table_preferences?
-    standard_auth(:update)
+    own_record? || circle_admin?
   end
 
   def update_user_preferences?
-    standard_auth(:update)
+    own_record? || circle_admin?
+  end
+
+  private
+
+  def own_record?
+    user.present? && user == record
   end
 end

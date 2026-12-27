@@ -106,10 +106,12 @@ RSpec.describe "Presentations::Slides", type: :request do
 
     it "redirects with errors when save fails" do
       presentation = create(:presentation, theme: create(:theme, circle: @admin.circles.first))
-      allow_any_instance_of(Slide).to receive(:save).and_return(false)
-      allow_any_instance_of(Slide).to receive(:errors).and_return(
-        ActiveModel::Errors.new(Slide.new).tap { |errors| errors.add(:title, "invalid") },
-      )
+      allow(Slide).to receive(:new).and_wrap_original do |method, *arguments, **keywords, &block|
+        record = method.call(*arguments, **keywords, &block)
+        allow(record).to receive(:save).and_return(false)
+        record.errors.add(:title, "invalid")
+        record
+      end
 
       post theme_presentation_slides_url(
         presentation.circle,
@@ -146,10 +148,12 @@ RSpec.describe "Presentations::Slides", type: :request do
       presentation = create(:presentation, theme: create(:theme, circle: @admin.circles.first))
       slide = create(:slide, title: "Intro")
       presentation.slides << slide
-      allow_any_instance_of(Slide).to receive(:update).and_return(false)
-      allow_any_instance_of(Slide).to receive(:errors).and_return(
-        ActiveModel::Errors.new(slide).tap { |errors| errors.add(:title, "invalid") },
-      )
+      allow(Slide).to receive(:allocate).and_wrap_original do |method|
+        record = method.call
+        allow(record).to receive(:update).and_return(false)
+        record.errors.add(:title, "invalid")
+        record
+      end
 
       patch theme_presentation_slide_url(
         presentation.circle,

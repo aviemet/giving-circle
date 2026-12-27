@@ -10,7 +10,7 @@ class Api::Templates::SlidesController < Api::ApiController
 
   # @route POST /api/circles/:circle_slug/templates/:template_slug/slides (api_circle_template_slides)
   def create
-    authorize Slide.new, policy_class: slide_policy
+    authorize Slide.new(template:), policy_class: slide_policy
 
     slide.template = template
 

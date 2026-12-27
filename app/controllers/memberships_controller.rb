@@ -10,7 +10,7 @@ class MembershipsController < ApplicationController
 
   # @route GET /:circle_slug/memberships (circle_memberships)
   def index
-    authorize memberships
+    authorize Membership.new(circle:)
 
     paginated_memberships = paginate(memberships, :memberships)
 
@@ -35,7 +35,7 @@ class MembershipsController < ApplicationController
 
   # @route GET /:circle_slug/memberships/new (new_circle_membership)
   def new
-    authorize Membership.new
+    authorize Membership.new(circle:)
 
     render inertia: "Memberships/New", props: {
       membership: Membership.new.render(:form_data),
@@ -55,7 +55,7 @@ class MembershipsController < ApplicationController
 
   # @route POST /:circle_slug/memberships (circle_memberships)
   def create
-    authorize Membership.new
+    authorize Membership.new(circle:)
 
     membership.circle = circle
 

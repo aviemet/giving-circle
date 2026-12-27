@@ -5,23 +5,20 @@ import { useTranslation } from "react-i18next"
 import { Badge, Button, ButtonLink, Group, Link, Menu, Page, Section, Stack, Text, Title } from "@/components"
 import { TextInput } from "@/components/Inputs"
 import { EndPresentationButton } from "@/domains/presentations/active/EndPresentationButton"
+import { TemplateUpdatesNotice } from "@/domains/presentations/TemplateUpdatesNotice"
 import { Routes } from "@/lib"
 import { usePageProps } from "@/lib/hooks"
-import { useSyncPresentationTemplateSlides } from "@/queries"
 
 interface ShowPresentationProps {
 	presentation: Schema.PresentationsShow
+	template_update_count: number
 }
 
 // @path: /:circle_slug/themes/:theme_slug/presentations/:presentation_slug
 // @route: themePresentation
-const ShowPresentation = ({ presentation }: ShowPresentationProps) => {
+const ShowPresentation = ({ presentation, template_update_count }: ShowPresentationProps) => {
 	const { t } = useTranslation()
 	const { params, active_circle, active_theme } = usePageProps<"themePresentation">()
-
-	const syncSlidesMutation = useSyncPresentationTemplateSlides({
-		params: { circleSlug: params.circle_slug, presentationSlug: presentation.slug },
-	})
 
 	if(!active_circle || !active_theme) return <></>
 
@@ -117,27 +114,6 @@ const ShowPresentation = ({ presentation }: ShowPresentationProps) => {
 		})
 	}
 
-	const openSyncFromTemplateModal = () => {
-		if(!presentation.template_id) return
-
-		modals.openConfirmModal({
-			title: t("presentations.show.syncFromTemplateModal.title"),
-			children: (
-				<Text size="sm">
-					{ t("presentations.show.syncFromTemplateModal.body") }
-				</Text>
-			),
-			labels: {
-				confirm: t("presentations.show.syncFromTemplateModal.confirm"),
-				cancel: t("presentations.show.cancel"),
-			},
-			confirmProps: { color: "red" },
-			onConfirm: () => {
-				syncSlidesMutation.mutate(null)
-			},
-		})
-	}
-
 	const title = presentation.name || t("presentations.show.defaultTitle")
 	const slideCount = presentation.slides_count ?? presentation.slides?.length ?? 0
 
@@ -170,11 +146,6 @@ const ShowPresentation = ({ presentation }: ShowPresentationProps) => {
 									{ t("presentations.show.updateSourceTemplateModal.title") }
 								</Menu.Item>
 							) }
-							{ presentation.template_id && (
-								<Menu.Item onClick={ openSyncFromTemplateModal }>
-									{ t("presentations.show.syncFromTemplateModal.title") }
-								</Menu.Item>
-							) }
 						</Menu.Dropdown>
 					</Menu>
 				</Group>
@@ -189,6 +160,10 @@ const ShowPresentation = ({ presentation }: ShowPresentationProps) => {
 			] }
 		>
 			<Section>
+				<TemplateUpdatesNotice
+					count={ template_update_count }
+					href={ Routes.themePresentationTemplateUpdates(params.circle_slug, params.theme_slug, presentation.slug) }
+				/>
 				<Stack gap="md">
 					{ presentation.template && (
 						<Text size="sm" c="dimmed">

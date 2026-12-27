@@ -43,7 +43,7 @@ module SlideDeck
   # Adds a copy of the slide to the end of this deck.
   def copy_slide(slide, **attributes)
     copy = slide.dup
-    copy.assign_attributes(source_slide: nil, slug: nil, **attributes)
+    copy.assign_attributes(source_slide: nil, source_digest: nil, slug: nil, **attributes)
     copy.public_send("#{model_name.singular}=", self)
     copy.save!
     copy.copy_thumbnail_from(slide)
